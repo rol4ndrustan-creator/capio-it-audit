@@ -1,6 +1,25 @@
 # Phase 1 plan: Capio Audit Quest
 
-Status: waiting for approval. No app code exists yet. Wireframes: `docs/wireframes/phase-1.html`.
+Status: revision 2, waiting for approval. No app code exists yet.
+Wireframes: `docs/wireframes/one-page.html` (working screen, clickable). `docs/wireframes/phase-1.html` is kept only for the client portal; its home map, control card and Mode Rapat are replaced.
+
+## Revision 2: one working screen
+
+Requested by the owner after revision 1: simpler, full checklist on one page, smaller type, less scrolling, easy tracking and input, no moving between pages.
+
+- **One screen, three parts.** A tracker strip with every active control as a small tile, the checklist, and the form of the selected control. Selecting a control never changes the page.
+- **All fields together.** Bukti, Desain, Pelaksanaan, Sampel, Fakta and Putusan sit in one form. The six steps are gone. The footer always says what is still missing.
+- **Moving around:** click a tile or row, use the up and down keys, or press Ctrl+Enter to send and open the next unfinished control. Group by session, regulation or status; search by article.
+- **Bukti** is a second view of the same list. Each document links to the controls that use it.
+- **Profil** opens as a panel over the screen, with all questions on one form.
+- **Type:** 12.5px body and 11px labels, both existing Capio Blue sizes (`small`, `overline`). Targets are at least 24px high, 36px on phones for form controls.
+- **Mode Rapat** becomes one button, "Sembunyikan Putusan".
+- **Capi's tips** become the line "Contoh dan kesalahan umum" in the form.
+- **Removed from phase 1:** separate home map, large gauge, daily goal, badges, celebrations. XP is still calculated in the engine and shown only in the user's menu.
+
+This replaces these parts of `PROMPT.md`: section 5 (one control at a time, one question per step, list not default) and most of section 6. Section 2 rules and section 8 logic do not change.
+
+Known trade-off: a dense form teaches a first-time junior less than guided steps. The junior test will show whether that matters; if it does, the fix is better hints in this form, not new pages.
 
 ## Goal
 
@@ -23,7 +42,7 @@ Design effort goes to the four known pains: knowing what is next, chasing eviden
 7. **Client portal** lists all documents, with those needing action first, then by due date.
 8. **Two SNAP roles** make two linked audits with a copied profile. A document is requested and checked once for both.
 9. **The Lead may be an auditor on the same audit**, with no special mark. The approver's name and date are still recorded, as for every approval. QA stays separate.
-10. **Mode Rapat**: a per-session agenda with quick notes. It shows no verdicts, facts or XP, because the client may see the screen.
+10. **Meetings and desk work** use the same screen. "Sembunyikan Putusan" hides verdicts when the client can see it (revision 2).
 
 ## Approaches
 
@@ -38,7 +57,7 @@ The browser log in phase 1 is not tamper-proof. The log nobody can edit comes in
 ## Calls made by the builder; correct any that are wrong
 
 - **Evidence words.** "Diterima" means *received* in the JSON but *accepted* in the interface. Mapping: Belum diterima → Belum dikirim; Diterima → Sedang dicek; Perlu klarifikasi → Perlu diperbaiki; Valid → Diterima; "Tidak ada (dikonfirmasi klien)" keeps its own words, neutral. The engine uses only the JSON words.
-- **Lanjutkan order:** returned by the Lead; in progress, latest first; ready to test (all evidence Sah), current session first; evidence waiting for a check; marked for later. The card always gives the reason. If nothing can be done, it says who we are waiting for.
+- **Next control order:** returned by the Lead; in progress, latest first; ready to test (all evidence Sah), current session first; evidence waiting for a check; marked for later. The card always gives the reason. If nothing can be done, it says who we are waiting for.
 - **Hidden answers** do not count. If the audit type changes, old answers to hidden questions are kept but ignored.
 - **`minimum_by_package`** (X01 to X08) is shown as written for the client's package. "Tidak disebut" shows "Tanya Lead".
 - **Sessions with no controls** (for example, bank kaji ulang uses only session 1) show "Tidak ada kontrol di sesi ini".
@@ -52,8 +71,8 @@ The browser log in phase 1 is not tamper-proof. The log nobody can edit comes in
 2. `src/audit-engine`, tests first: scope, evidence, sampling, status, findings, three decisions, deadlines, XP. The full engine is built now; phase 2 adds screens.
 3. Storage interface with the browser version and change log.
 4. Profil and Bukti.
-5. Control card, sample helper, Mode Rapat, Lead queue, draft finding.
-6. Home map, progress, Capi panel, role switcher, demo validation.
+5. Working screen: tracker strip, checklist, control form, sample fields, draft finding.
+6. Lead queue on the same screen, role switcher, demo validation.
 7. `data/samples-draft.json` for the 32 SNAP controls, then stop for review.
 8. Browser tests, accessibility, README, junior test script.
 

@@ -1,25 +1,25 @@
 # Phase 1 plan: Capio Audit Quest
 
-Status: revision 2, waiting for approval. No app code exists yet.
-Wireframes: `docs/wireframes/one-page.html` (working screen, clickable). `docs/wireframes/phase-1.html` is kept only for the client portal; its home map, control card and Mode Rapat are replaced.
+Status: revision 3, waiting for approval. No app code exists yet.
+Wireframes: `docs/wireframes/checklist.html` (main page and pop-up, clickable). `docs/wireframes/phase-1.html` is kept only for the client portal; its home map, control card and Mode Rapat are replaced.
 
-## Revision 2: one working screen
+## Revision 3: one main page, details in a pop-up
 
-Requested by the owner after revision 1: simpler, full checklist on one page, smaller type, less scrolling, easy tracking and input, no moving between pages.
+Requested by the owner: fewer pages, full checklist in one place, easy tracking and input, but not cramped. Scrolling is fine.
 
-- **One screen, three parts.** A tracker strip with every active control as a small tile, the checklist, and the form of the selected control. Selecting a control never changes the page.
-- **All fields together.** Bukti, Desain, Pelaksanaan, Sampel, Fakta and Putusan sit in one form. The six steps are gone. The footer always says what is still missing.
-- **Moving around:** click a tile or row, use the up and down keys, or press Ctrl+Enter to send and open the next unfinished control. Group by session, regulation or status; search by article.
-- **Bukti** is a second view of the same list. Each document links to the controls that use it.
-- **Profil** opens as a panel over the screen, with all questions on one form.
-- **Type:** 12.5px body and 11px labels, both existing Capio Blue sizes (`small`, `overline`). Targets are at least 24px high, 36px on phones for form controls.
-- **Mode Rapat** becomes one button, "Sembunyikan Putusan".
-- **Capi's tips** become the line "Contoh dan kesalahan umum" in the form.
+- **Main page, scrolls normally.** Overall progress with one "Lanjutkan" button, four session cards, then the full checklist. Each row shows the full title, full article, evidence count, verdict and status.
+- **Sessions fold open and closed.** A session card jumps to its section. The search and filter bar stays visible while scrolling. Group by session, regulation or status.
+- **Pop-up for one control.** Rule, evidence links, design, operation, sample, facts and verdict in one form. Arrows move to the previous or next control. "Kirim dan Lanjut" sends it and opens the next unfinished one. The footer always says what is still missing. On phones it fills the screen.
+- **Bukti** is a second view of the same page. Each document links to the controls that use it.
+- **Profil** also opens as a pop-up.
+- **A separate page only when a pop-up is too small:** first-time audit setup, the Lead queue, and in phase 2 Temuan, QA and the client portal.
+- **Type:** Capio Blue `body` (14px) for content and `small` (12.5px) for details.
+- **Mode Rapat** becomes one button, "Sembunyikan Putusan". **Capi's tips** become "Contoh dan kesalahan umum" in the pop-up.
 - **Removed from phase 1:** separate home map, large gauge, daily goal, badges, celebrations. XP is still calculated in the engine and shown only in the user's menu.
 
 This replaces these parts of `PROMPT.md`: section 5 (one control at a time, one question per step, list not default) and most of section 6. Section 2 rules and section 8 logic do not change.
 
-Known trade-off: a dense form teaches a first-time junior less than guided steps. The junior test will show whether that matters; if it does, the fix is better hints in this form, not new pages.
+Known trade-off: one form teaches a first-time junior less than guided steps. The junior test will show whether that matters; if it does, the fix is better hints in this form, not new pages.
 
 ## Goal
 
@@ -42,7 +42,7 @@ Design effort goes to the four known pains: knowing what is next, chasing eviden
 7. **Client portal** lists all documents, with those needing action first, then by due date.
 8. **Two SNAP roles** make two linked audits with a copied profile. A document is requested and checked once for both.
 9. **The Lead may be an auditor on the same audit**, with no special mark. The approver's name and date are still recorded, as for every approval. QA stays separate.
-10. **Meetings and desk work** use the same screen. "Sembunyikan Putusan" hides verdicts when the client can see it (revision 2).
+10. **Meetings and desk work** use the same page. "Sembunyikan Putusan" hides verdicts when the client can see it.
 
 ## Approaches
 
@@ -71,8 +71,8 @@ The browser log in phase 1 is not tamper-proof. The log nobody can edit comes in
 2. `src/audit-engine`, tests first: scope, evidence, sampling, status, findings, three decisions, deadlines, XP. The full engine is built now; phase 2 adds screens.
 3. Storage interface with the browser version and change log.
 4. Profil and Bukti.
-5. Working screen: tracker strip, checklist, control form, sample fields, draft finding.
-6. Lead queue on the same screen, role switcher, demo validation.
+5. Main page: progress, session cards, checklist; control pop-up, sample fields, draft finding.
+6. Lead queue, role switcher, demo validation.
 7. `data/samples-draft.json` for the 32 SNAP controls, then stop for review.
 8. Browser tests, accessibility, README, junior test script.
 

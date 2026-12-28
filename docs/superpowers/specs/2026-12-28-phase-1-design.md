@@ -1,6 +1,6 @@
 # Phase 1 plan: Capio Audit Quest
 
-Status: revision 3, waiting for approval. No app code exists yet.
+Status: revision 4, waiting for approval. No app code exists yet.
 Wireframes: `docs/wireframes/checklist.html` (main page and pop-up, clickable). `docs/wireframes/phase-1.html` is kept only for the client portal; its home map, control card and Mode Rapat are replaced.
 
 ## Revision 3: one main page, details in a pop-up
@@ -13,7 +13,8 @@ Requested by the owner: fewer pages, full checklist in one place, easy tracking 
 - **Bukti** is a second view of the same page. Each document links to the controls that use it.
 - **Profil** also opens as a pop-up.
 - **A separate page only when a pop-up is too small:** first-time audit setup, the Lead queue, and in phase 2 Temuan, QA and the client portal.
-- **Type:** Capio Blue `body` (14px) for content and `small` (12.5px) for details.
+- **Two views, one switch** (revision 4). "Nyaman" is the default described above. "Ringkas" shows everything on one screen: a tile for every control, the list, and the form beside it instead of in a pop-up. The choice belongs to the user, is remembered, and never changes data. Both views use the same components and the same form, so rules cannot differ between them. Under 900px wide only Nyaman is available.
+- **Type:** Nyaman uses Capio Blue `body` (14px) and `small` (12.5px). Ringkas uses `small` and `overline` (11px).
 - **Mode Rapat** becomes one button, "Sembunyikan Putusan". **Capi's tips** become "Contoh dan kesalahan umum" in the pop-up.
 - **Removed from phase 1:** separate home map, large gauge, daily goal, badges, celebrations. XP is still calculated in the engine and shown only in the user's menu.
 

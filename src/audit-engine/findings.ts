@@ -1,0 +1,43 @@
+import type { ControlLabel, Finding } from "./types";
+
+export type Level = "Critical" | "High" | "Medium" | "Low";
+
+const validScore = (n: number | null): n is number => n !== null && Number.isInteger(n) && n >= 1 && n <= 4;
+
+/** likelihood (1-4) x impact (1-4): >=12 Critical, >=8 High, >=4 Medium, else Low */
+export function findingLevel(f: Pick<Finding, "likelihood" | "impactScore">): Level | null {
+  if (!validScore(f.likelihood) || !validScore(f.impactScore)) return null;
+  const score = f.likelihood * f.impactScore;
+  return score >= 12 ? "Critical" : score >= 8 ? "High" : score >= 4 ? "Medium" : "Low";
+}
+
+export const findingType = (label: ControlLabel) =>
+  label === "Praktik baik" ? "Saran perbaikan" : label === "Bersyarat" ? "Ketidaksesuaian bersyarat" : "Ketidaksesuaian";
+
+export function draftFinding(controlId: string, condition: string, evidence: string[], at: string): Finding {
+  return {
+    controlId, createdAt: at, condition, cause: "", impact: "", recommendation: "", evidence: evidence.join(", "), likelihood: null,
+    impactScore: null, scoreReason: "", clientResponse: "", noResponseAsOf: "", pic: "", target: "", status: "Open", repairEvidence: "", verifier: "",
+  };
+}
+
+/** Fields still missing. Empty means the finding is complete. "Belum diketahui" is an accepted cause. */
+export function findingProblems(f: Finding): string[] {
+  const out: string[] = [];
+  const need = (value: string, name: string) => value.trim() || out.push(name);
+  need(f.condition, "kondisi");
+  need(f.cause, "penyebab");
+  need(f.impact, "dampak");
+  need(f.recommendation, "rekomendasi");
+  need(f.evidence, "bukti");
+  if (!findingLevel(f)) out.push("kedua skor");
+  need(f.scoreReason, "alasan skor");
+  if (!f.clientResponse.trim() && !f.noResponseAsOf) out.push("tanggapan klien");
+  need(f.pic, "PIC");
+  need(f.target, "target");
+  if (f.status === "Closed terverifikasi") {
+    need(f.repairEvidence, "bukti perbaikan");
+    need(f.verifier, "verifikator");
+  }
+  return out;
+}

@@ -110,6 +110,7 @@ describe("next control", () => {
     expect(next({ D05: {}, E01: { returned: { ...stamp, note: "x" } } })?.id).toBe("E01");
     expect(next({ D05: {} })?.id).toBe("D05");
     expect(next({}, { "BKT-024": sah })?.id).toBe("D05");
+    expect(next({}, { "BKT-024": { ...sah, status: "Diterima", checked: null } })).toEqual({ id: "D05", reason: "Bukti sudah masuk, siap dicek" });
     expect(next({})?.id).toBe("A01");
     expect(next({ D05: { later: true } })?.id).toBe("A01");
   });

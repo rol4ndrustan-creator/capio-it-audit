@@ -140,6 +140,8 @@ export interface ControlView {
   status: Status;
   group: StatusGroup;
   sahCount: number;
+  /** Documents that have arrived, checked or not. */
+  arrivedCount: number;
 }
 
 /** One row per active control, with the text that applies to this client. */
@@ -148,7 +150,8 @@ export function controlViews(ctx: EngineContext, audit: Audit, controls: Control
     const control = effectiveControl(ctx.library, audit.profile, raw);
     const work = workOf(audit, control.id);
     const status = controlStatus(ctx, audit, control);
-    return { control, work, status, group: statusGroup(status, work), sahCount: control.evidence.filter((c) => isSah(evidenceOf(ctx.evidence, c))).length };
+    return { control, work, status, group: statusGroup(status, work), sahCount: control.evidence.filter((c) => isSah(evidenceOf(ctx.evidence, c))).length,
+      arrivedCount: control.evidence.filter((c) => isLinked(evidenceOf(ctx.evidence, c))).length };
   });
 }
 
@@ -157,7 +160,7 @@ export interface NextControl {
   reason: string;
 }
 
-/** The most useful control to open next: returned, in progress, ready to test, then the rest. Controls marked for later come last. */
+/** The most useful control to open next: returned, in progress, ready to test, evidence waiting for a check, then the rest. Controls marked for later come last. */
 export function nextControl(views: ControlView[]): NextControl | null {
   const open = views.filter((v) => ["Dikembalikan", "Sedang dikerjakan", "Belum mulai"].includes(v.group) && !v.work.handover);
   const pick = (reason: string, test: (v: ControlView) => boolean) => {
@@ -168,6 +171,7 @@ export function nextControl(views: ControlView[]): NextControl | null {
     pick("Dikembalikan oleh Lead", (v) => v.group === "Dikembalikan") ??
     pick("Belum selesai", (v) => v.group === "Sedang dikerjakan" && !v.work.later) ??
     pick("Semua bukti sudah diterima", (v) => !v.work.later && v.sahCount === v.control.evidence.length) ??
+    pick("Bukti sudah masuk, siap dicek", (v) => !v.work.later && v.arrivedCount === v.control.evidence.length) ??
     pick("Bukti masih perlu dilengkapi", (v) => !v.work.later) ??
     pick("Ditandai nanti", () => true)
   );

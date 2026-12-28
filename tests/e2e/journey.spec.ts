@@ -159,3 +159,38 @@ test("evidence list: 62 documents, link, repair request", async ({ page }) => {
   await last.getByRole("button", { name: "Simpan" }).click();
   await expect(last.locator(".badge")).toHaveText("Perlu diperbaiki");
 });
+
+test("the junior test script can be completed as written", async ({ page }) => {
+  await openDemo(page, "Contoh SNAP");
+  await expect(page.locator(".next")).toContainText("Bukti sudah masuk, siap dicek");
+  const form = page.locator(".panel-body");
+  const pick = (group: string, name: string) => form.getByRole("group", { name: group, exact: true }).getByRole("button", { name, exact: true }).click();
+  const cases = [
+    { id: "S01", documents: 1, operation: "Ada pengecualian", verdict: "Tidak memenuhi" },
+    { id: "S05", documents: 1, operation: "Tidak diuji", verdict: "Bukti belum cukup" },
+    { id: "S12", documents: 2, operation: "Berjalan", verdict: "Memenuhi" },
+  ];
+  for (const c of cases) {
+    await page.locator(".item").filter({ has: page.getByText(c.id, { exact: true }) }).click();
+    for (let n = 1; n <= c.documents; n++) {
+      await form.getByRole("button", { name: /^Terima / }).first().click();
+      await expect(form.getByText(/^Dicek /)).toHaveCount(n);
+    }
+    await pick("Hasil desain", "Sesuai");
+    await pick("Hasil pelaksanaan", c.operation);
+    if (c.id === "S12") {
+      await form.getByLabel("Jumlah populasi").fill("240");
+      await form.getByLabel("Diuji", { exact: true }).fill("15");
+      await form.getByLabel("Gagal", { exact: true }).fill("0");
+      await form.getByLabel("Populasi sudah dipastikan lengkap").click();
+      await form.getByLabel("Cara memilih").fill("Jarak tetap 16");
+      await form.getByLabel("ID item").fill("AK-001 sampai AK-225");
+    }
+    await form.getByRole("textbox", { name: "Fakta" }).fill("Fakta dari lembar bahan uji.");
+    await pick("Putusan", c.verdict);
+    if (c.id === "S05") await form.getByLabel(/^Batasan/).fill("Catatan pelaksanaan CR-07 belum diterima.");
+    await page.getByRole("button", { name: "Kirim dan Lanjut" }).click();
+    await page.getByRole("button", { name: "Tutup", exact: true }).click();
+  }
+  await expect(page.locator(".overview h2")).toContainText("3 dari 19");
+});

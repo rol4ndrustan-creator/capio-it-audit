@@ -1,26 +1,48 @@
-# Junior test for phase 1
+# Junior test for phase 1: observer's guide
 
 **Question:** can a junior who has never seen the app finish three SNAP controls without asking anyone?
 
-**Setup:** a laptop, a fresh browser profile, "Contoh SNAP", role Konsultan. Use controls S01, S05 and T02. The demo links do not open; tell the tester to treat each document as read and correct.
+Do not show this page to the tester. It contains the expected answers. The tester gets only `docs/junior-test-bahan.md`, printed or on a second screen.
 
-**Say only this:** "Selesaikan S01, S05, dan T02, lalu kirim ke Lead. Tolong bicara sambil bekerja." Do not explain the screen and do not answer questions about it.
+## Setup, for each tester
 
-**Write down for each control**
+1. Laptop, a new browser profile, the app running (see `README.md`).
+2. Choose "Contoh SNAP". Keep the role Konsultan and the view Nyaman.
+3. Give the tester the case material.
 
-| | S01 | S05 | T02 |
+**Say only this:** "Anda konsultan di audit ini. Selesaikan S01, S05, dan S12, lalu kirim ke Lead. Isi dokumennya ada di lembar ini. Tolong bicara sambil bekerja."
+
+Do not explain the screen. If they ask how the app works, note the question, wait a minute, then help. That control then counts as not passed.
+
+## Expected answers
+
+| | S01 | S05 | S12 |
+|---|---|---|---|
+| What it tests | A real problem | Missing proof | Sampling, two documents |
+| Desain | Sesuai | Sesuai | Sesuai |
+| Pelaksanaan | Ada pengecualian or Tidak berjalan | Tidak diuji | Berjalan |
+| Sample | None | None | 240 / 15 / 0 |
+| Putusan | Tidak memenuhi, or Memenuhi sebagian with a reason they can explain | Bukti belum cukup, with the limitation | Memenuhi |
+
+A different verdict is a finding about our hints, not a mistake by the tester. Ask why they chose it. These answers are a proposal; a Lead should agree with them before the first test.
+
+## Write down
+
+| | S01 | S05 | S12 |
 |---|---|---|---|
 | Sent to the Lead? | | | |
 | Minutes | | | |
 | Where did they stop or hesitate? | | | |
-| What did they ask? | | | |
-| Did they open "Contoh dan Kesalahan Umum"? | | | |
-| Are the facts specific (what, how many, result, exception)? | | | |
+| Questions about the app | | | |
+| Questions about the audit | | | |
+| Verdict chosen, and why | | | |
+| Opened "Contoh dan Kesalahan Umum"? | | | |
+| Facts say what, how many, result and exception? | | | |
 
 Time shows where people get stuck. It is not a score.
 
-**Pass:** all three are sent, with no question about how the app works. Questions about audit content are fine, but note them.
+**Pass:** all three sent, with no help on how the app works.
 
-**Afterwards ask:** What was unclear? Did you know what to do next? Which view do you prefer, Nyaman or Ringkas?
+**Ask afterwards:** What was unclear? Did you always know what to do next? Then let them try Ringkas: which view do you prefer?
 
-Use at least two juniors if possible: one person's hesitation may be personal, two the same is a design problem.
+Use two juniors if possible. The same hesitation twice is a design problem.

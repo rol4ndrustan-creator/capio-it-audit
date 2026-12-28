@@ -5,7 +5,7 @@ Status: revision 4, approved by the owner on 28 December 2026. Phase 1 is built;
 Changes made while building:
 - Plain CSS that reads `src/app/tokens.css`, not Tailwind. One dependency fewer; a test keeps raw colours out of other files.
 - All sessions start open, so the full checklist is visible at once. Each can be folded.
-- Next control: returned, in progress, all evidence accepted, evidence incomplete, marked for later. Within each step the library order is used.
+- Next control: returned, in progress, all evidence accepted, all evidence waiting for a check, evidence incomplete, marked for later. Within each step the library order is used.
 - No mascot appears in the phase 1 screens, because the files do not exist yet.
 - An audit with SNAP added also shows the known gaps of the SNAP audit.
 Wireframes: `docs/wireframes/checklist.html` (main page and pop-up, clickable). `docs/wireframes/phase-1.html` is kept only for the client portal; its home map, control card and Mode Rapat are replaced.

@@ -11,7 +11,7 @@ const fits = async (page: Page) => expect(await page.evaluate(() => document.doc
 for (const width of [1440, 768, 390, 375])
   test(`checklist and control at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
-    await page.goto("/");
+    await page.goto("./");
     await fits(page);
     await accessible(page);
     await openDemo(page, "Contoh SNAP");

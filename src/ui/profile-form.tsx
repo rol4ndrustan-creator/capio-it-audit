@@ -73,7 +73,7 @@ export function ProfileForm({ data, role }: { data: AuditData; role: Role }) {
 
   const copy = async () => {
     const newId = crypto.randomUUID();
-    if (!(await dispatch(role, { type: "copyForRole", auditId: audit.id, newId }))) router.push(`/audit/${newId}/profil`);
+    if (!(await dispatch(role, { type: "copyForRole", auditId: audit.id, newId }))) router.push(`/audit/profil?id=${newId}`);
   };
 
   return (

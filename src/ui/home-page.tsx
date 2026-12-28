@@ -20,13 +20,13 @@ export function HomePage() {
     const auditId = crypto.randomUUID();
     const message = await dispatch(role, { type: "createAudit", auditId });
     if (message) setError(message);
-    else router.push(`/audit/${auditId}/profil`);
+    else router.push(`/audit/profil?id=${auditId}`);
   };
   const demo = async (kind: keyof typeof DEMOS) => {
     const auditId = crypto.randomUUID();
     const message = await dispatchAs(demoSteps(kind, auditId));
     if (message) setError(message);
-    else router.push(`/audit/${auditId}`);
+    else router.push(`/audit?id=${auditId}`);
   };
 
   return (
@@ -36,7 +36,7 @@ export function HomePage() {
         {audits.length > 0 && (
           <section className="card group" aria-label="Audit">
             {audits.map((a) => (
-              <Link key={a.id} className="item queue" href={`/audit/${a.id}`}>
+              <Link key={a.id} className="item queue" href={`/audit?id=${a.id}`}>
                 <span className="item-text"><b>{a.profile.nama || "Audit Baru"}</b><span className="muted small">{[a.profile.jenis, a.profile.peran].filter(Boolean).join(" · ") || "Profil belum diisi"}</span></span>
                 <span className="muted small">{formatDate(a.createdAt)}</span>
               </Link>

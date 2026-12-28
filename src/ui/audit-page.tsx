@@ -102,8 +102,8 @@ function Checklist({ data }: { data: AuditData }) {
         )}
         <button type="button" className="pill" onClick={() => setProfileOpen(true)}>Profil Audit</button>
         <button type="button" className="pill" aria-pressed={hideVerdict} onClick={() => setHideVerdict(!hideVerdict)}>Sembunyikan Putusan</button>
-        {role === "Lead" && <Link className="pill" href={`/audit/${audit.id}/lead`}>Antrean Lead ({waiting})</Link>}
-        {linked.map((a) => <Link key={a.id} className="pill" href={`/audit/${a.id}`}>Audit {a.profile.peran || "peran lain"}</Link>)}
+        {role === "Lead" && <Link className="pill" href={`/audit/lead?id=${audit.id}`}>Antrean Lead ({waiting})</Link>}
+        {linked.map((a) => <Link key={a.id} className="pill" href={`/audit?id=${a.id}`}>Audit {a.profile.peran || "peran lain"}</Link>)}
       </Header>
 
       <main>

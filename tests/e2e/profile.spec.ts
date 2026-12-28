@@ -5,7 +5,7 @@ const label = new Map(raw.profile_questions.map((q) => [q.key, q]));
 
 for (const g of raw.golden_tests)
   test(`profile gives the right scope: ${g.name}`, async ({ page }) => {
-    await page.goto("/");
+    await page.goto("./");
     await page.getByRole("button", { name: "Audit Baru" }).click();
     for (const q of raw.profile_questions) {
       const value = (g.profile as Record<string, string | undefined>)[q.key];
@@ -17,7 +17,7 @@ for (const g of raw.golden_tests)
   });
 
 test("scope approval needs the known gaps to be checked, and testing stays locked until then", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("./");
   await page.getByRole("button", { name: "Audit Baru" }).click();
   await page.getByRole("combobox", { name: "Jenis audit", exact: true }).selectOption("SNAP saja");
   await setRole(page, "Lead");

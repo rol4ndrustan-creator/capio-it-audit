@@ -2,6 +2,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import logo from "../../public/mascots/capio-logo.jpeg";
 import { totalXp, type Role } from "@/audit-engine";
 import { TEAM } from "./demo";
 import { Badge } from "./parts";
@@ -11,7 +12,7 @@ export function Header({ title, subtitle, data, children }: { title: string; sub
   const [role, setRole] = useRole();
   return (
     <header className="header">
-      <Link href="/" aria-label="Daftar Audit"><Image src="/mascots/capio-logo.jpeg" alt="Capio" width={96} height={32} priority /></Link>
+      <Link href="/" aria-label="Daftar Audit"><Image src={logo} alt="Capio" width={96} height={32} priority /></Link>
       <div className="grow"><h1>{title}</h1>{subtitle && <p className="muted small">{subtitle}</p>}</div>
       <Badge tone="warning">Data fiktif</Badge>
       {children}

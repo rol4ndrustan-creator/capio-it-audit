@@ -14,7 +14,7 @@ export function ProfilePage({ id }: { id: string }) {
       <Header title="Profil Audit" subtitle="Jawaban tersimpan otomatis. Pertanyaan yang tidak perlu akan hilang sendiri." data={data} />
       <main className="stack">
         <ProfileForm data={data} role={role} />
-        <p><Link className="btn primary" href={`/audit/${id}`}>Buka Daftar Periksa</Link></p>
+        <p><Link className="btn primary" href={`/audit?id=${id}`}>Buka Daftar Periksa</Link></p>
       </main>
     </div>
   );

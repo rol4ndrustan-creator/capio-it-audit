@@ -15,6 +15,20 @@ Open http://localhost:3000 and choose "Contoh SNAP" or "Contoh BI PJP Tahunan". 
 
 `npm run build` then `npm start` runs the production version. The build output in `.next/standalone` needs only Node.js, so it can go into a container.
 
+## Public demo
+
+https://rol4ndrustan-creator.github.io/capio-it-audit/
+
+`.github/workflows/pages.yml` publishes it on every push to `main`, after the types, lint and engine tests pass. The site is static: each visitor's data stays in their own browser. It has no sign-in, so anyone with the link can read the whole audit library. Fictional data only.
+
+One-time setup: Settings, Pages, Source: GitHub Actions. To stop the site, choose Unpublish site on the same page.
+
+To run the browser tests against it:
+
+```bash
+SITE_URL=https://rol4ndrustan-creator.github.io/capio-it-audit/ npm run e2e
+```
+
 ## Check it
 
 `npm run check` runs types, lint, engine tests, the build and the browser tests. The browser tests use the production build, so run `npm run build` before `npm run e2e` on its own. On a new machine, run `npx playwright install chromium` once.

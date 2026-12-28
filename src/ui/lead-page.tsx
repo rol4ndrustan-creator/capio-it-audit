@@ -14,7 +14,7 @@ export function LeadPage({ id }: { id: string }) {
   if (!data) return <Notice status={status === "ready" ? "missing" : status} />;
   return (
     <div className="page narrow">
-      <Header title="Antrean Lead" subtitle={data.audit.profile.nama} data={data}><Link className="pill" href={`/audit/${id}`}>Daftar Periksa</Link></Header>
+      <Header title="Antrean Lead" subtitle={data.audit.profile.nama} data={data}><Link className="pill" href={`/audit?id=${id}`}>Daftar Periksa</Link></Header>
       <main className="stack">{role === "Lead" ? <Queue data={data} /> : <p className="card pad">Halaman ini untuk Lead. Untuk demo, ganti peran di kanan atas.</p>}</main>
     </div>
   );

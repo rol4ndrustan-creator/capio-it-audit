@@ -8,6 +8,8 @@ Changes made while building:
 - Next control: returned, in progress, all evidence accepted, all evidence waiting for a check, evidence incomplete, marked for later. Within each step the library order is used.
 - No mascot appears in the phase 1 screens, because the files do not exist yet.
 - An audit with SNAP added also shows the known gaps of the SNAP audit.
+- The audit id is in the query (`/audit?id=`), so the app also builds as static files.
+- 28 December 2026: the owner chose an open GitHub Pages link for the demo, without sign-in, knowing the library is readable there. Fictional data only. This is not the hosting approval that phase 3 needs.
 Wireframes: `docs/wireframes/checklist.html` (main page and pop-up, clickable). `docs/wireframes/phase-1.html` is kept only for the client portal; its home map, control card and Mode Rapat are replaced.
 
 ## Revision 3: one main page, details in a pop-up

@@ -13,7 +13,7 @@ export const test = base.extend<{ noErrors: void }>({
 export { expect };
 
 export async function openDemo(page: Page, name: "Contoh SNAP" | "Contoh BI PJP Tahunan") {
-  await page.goto("/");
+  await page.goto("./");
   await page.getByRole("button", { name }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("PT Contoh Pay Indonesia");
 }

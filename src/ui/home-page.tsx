@@ -3,9 +3,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { DEMOS, demoSteps } from "./demo";
-import { Notice } from "./parts";
+import { scenarioSteps } from "./demo-scenarios";
+import { Dialog, Notice } from "./parts";
 import { Header } from "./shell";
-import { dispatch, dispatchAs, useRole, useWorkspace } from "./store";
+import { clearAll, dispatch, dispatchAs, useRole, useWorkspace } from "./store";
 import { formatDate } from "./words";
 
 export function HomePage() {
@@ -13,8 +14,9 @@ export function HomePage() {
   const [role] = useRole();
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
+  const [clearing, setClearing] = useState(false);
   if (status !== "ready") return <Notice status={status} />;
-  const audits = Object.values(ws.audits).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  const audits = Object.values(ws.audits).sort((a, b) => b.createdAt.localeCompare(a.createdAt) || (a.profile.nama ?? "").localeCompare(b.profile.nama ?? ""));
 
   const create = async () => {
     const auditId = crypto.randomUUID();
@@ -49,8 +51,28 @@ export function HomePage() {
           {(Object.keys(DEMOS) as (keyof typeof DEMOS)[]).map((k) => <button key={k} type="button" className="btn" onClick={() => void demo(k)}>Contoh {DEMOS[k]}</button>)}
           {role !== "Konsultan" && <span className="muted small">Audit baru dibuat oleh konsultan.</span>}
         </div>
+        <section className="card pad stack">
+          <h2>Data untuk Uji Coba</h2>
+          <p className="muted">Memuat 13 audit fiktif dengan keadaan berbeda, sesuai lembar use case. Untuk mengulang uji dari awal, hapus semua data dulu.</p>
+          <div className="row">
+            <button type="button" className="btn" onClick={() => void dispatchAs(scenarioSteps(() => crypto.randomUUID())).then(setError)}>Muat Data Uji</button>
+            {audits.length > 0 && <button type="button" className="link" onClick={() => setClearing(true)}>Hapus Semua Data</button>}
+          </div>
+        </section>
         {error && <p className="error" role="alert">{error}</p>}
       </main>
+      {clearing && (
+        <Dialog labelledBy="clear-title" onClose={() => setClearing(false)}>
+          <div className="panel-body stack">
+            <h2 id="clear-title">Hapus Semua Data?</h2>
+            <p>{audits.length} audit di browser ini, termasuk riwayat dan validasi pasal, akan dihapus. Ini tidak bisa dibatalkan.</p>
+            <div className="row">
+              <button type="button" className="btn primary" onClick={() => void clearAll().then((m) => { setError(m); setClearing(false); })}>Hapus {audits.length} Audit</button>
+              <button type="button" className="btn" onClick={() => setClearing(false)}>Batal</button>
+            </div>
+          </div>
+        </Dialog>
+      )}
     </div>
   );
 }

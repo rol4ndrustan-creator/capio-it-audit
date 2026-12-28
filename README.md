@@ -29,6 +29,12 @@ To run the browser tests against it:
 SITE_URL=https://rol4ndrustan-creator.github.io/capio-it-audit/ npm run e2e
 ```
 
+## Test data and use cases
+
+"Muat Data Uji" on the start page loads 13 fictional audits in different states (`src/ui/demo-scenarios.ts`). They are built with normal actions, so each state is one the app can really reach. "Hapus Semua Data" clears the browser, log included.
+
+`docs/use-case-test.xlsx` has 42 use cases for a person to run. `tests/e2e/use-cases.spec.ts` runs the same cases, with the same numbers. Change both together.
+
 ## Check it
 
 `npm run check` runs types, lint, engine tests, the build and the browser tests. The browser tests use the production build, so run `npm run build` before `npm run e2e` on its own. On a new machine, run `npx playwright install chromium` once.
@@ -61,4 +67,4 @@ Article validations belong to one library version, so a Lead validates again aft
 - Data stays in one browser on one device. Clearing browser data deletes it.
 - Roles are a demo switch, not access control. The change log is not tamper-proof.
 - Not built yet: full Temuan, QA and release screens, calendar, client portal, Excel export. Their rules are already in the engine and tested.
-- Remove the "Validasi Semua untuk Demo" action before phase 3.
+- Remove "Validasi Semua untuk Demo", "Muat Data Uji" and "Hapus Semua Data" before phase 3.

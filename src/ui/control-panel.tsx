@@ -36,6 +36,8 @@ export function ControlPanel({ data, view, role, hideVerdict, onStep, onDone, on
     setError(message);
     return message;
   }, [role]);
+  /** For forms that show the error themselves. */
+  const submit = useCallback((action: Action) => dispatch(role, action), [role]);
 
   const problem = profileProblems(library, audit)[0];
   const handed = work.handover?.state === "dikerjakan";
@@ -95,20 +97,20 @@ export function ControlPanel({ data, view, role, hideVerdict, onStep, onDone, on
       <div className="panel-body" key={id} tabIndex={-1}>
         {work.returned && !work.sent && <p className="alert danger"><b>Dikembalikan {work.returned.by}.</b> {work.returned.note}</p>}
         {work.handover && <p className="alert info"><b>{handed ? "Diserahkan ke junior." : "Junior selesai. Tinjau, lalu kirim."}</b> {work.handover.note}</p>}
-        <Question data={data} view={view} role={role} run={run} />
+        <Question data={data} view={view} role={role} run={submit} />
         <Rule data={data} view={view} />
-        {role === "Lead" && <LeadBox data={data} view={view} run={run} />}
+        {role === "Lead" && <LeadBox data={data} view={view} run={submit} />}
         <Form data={data} view={view} role={role} editable={editable} hideVerdict={hideVerdict} run={run} />
         <History auditId={audit.id} controlId={id} version={JSON.stringify(work)} />
       </div>
 
       <div className="panel-foot">
-        {helping && <Help view={view} role={role} auditId={audit.id} run={run} onClose={() => setHelping(false)} />}
+        {helping && <Help view={view} role={role} auditId={audit.id} run={submit} onClose={() => setHelping(false)} />}
         {error && <p className="error" role="alert">{error}</p>}
         <div className="row">
           {role === "Konsultan" && <button type="button" className="btn primary" disabled={!canSend} title="Ctrl + Enter" onClick={() => void pass()}>Kirim dan Lanjut</button>}
           {role === "Junior" && <button type="button" className="btn primary" disabled={!canFinish} title="Ctrl + Enter" onClick={() => void pass()}>Serahkan ke Konsultan</button>}
-          {role === "Lead" && <LeadStep view={view} auditId={audit.id} run={run} onDone={onDone} />}
+          {role === "Lead" && <LeadStep view={view} auditId={audit.id} run={run} submit={submit} onDone={onDone} />}
           <span className="muted small grow" role="status">{hint}</span>
           {role === "Konsultan" && handed && <button type="button" className="btn" onClick={() => void run({ type: "takeBack", auditId: audit.id, controlId: id })}>Ambil Kembali</button>}
           {role === "Konsultan" && !waiting && !handed && (
@@ -286,7 +288,7 @@ function Help({ view, role, auditId, run, onClose }: { view: ControlView; role: 
 }
 
 /** The Lead's next step on this control. Only one is primary at a time. */
-function LeadStep({ view, auditId, run, onDone }: { view: ControlView; auditId: string; run: Run; onDone: () => void }) {
+function LeadStep({ view, auditId, run, submit, onDone }: { view: ControlView; auditId: string; run: Run; submit: Run; onDone: () => void }) {
   const [returning, setReturning] = useState(false);
   const target = { auditId, controlId: view.control.id };
   const steps: Partial<Record<typeof view.status.code, [string, Action]>> = {
@@ -297,7 +299,7 @@ function LeadStep({ view, auditId, run, onDone }: { view: ControlView; auditId: 
   const step = steps[view.status.code];
   if (returning)
     return <NoteForm label="Catatan untuk konsultan" button="Kembalikan" onCancel={() => setReturning(false)} onSubmit={async (note) => {
-      const message = await run({ type: "return", ...target, note });
+      const message = await submit({ type: "return", ...target, note });
       if (!message) { setReturning(false); onDone(); }
       return message;
     }} />;

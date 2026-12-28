@@ -74,6 +74,18 @@ export async function dispatchAs(steps: [Role, Action][]): Promise<string | null
   }
 }
 
+/** Deletes all audits in this browser. For test data only: remove before phase 3. */
+export async function clearAll(): Promise<string | null> {
+  try {
+    await store!.clear();
+    publish({ status: "ready", ws: EMPTY_WORKSPACE });
+    return null;
+  } catch (error) {
+    console.error(error);
+    return "Data gagal dihapus. Muat ulang halaman, lalu coba lagi.";
+  }
+}
+
 export const history = (auditId: string, controlId: string) => store?.history(auditId, controlId) ?? Promise.resolve([]);
 
 export interface AuditData {

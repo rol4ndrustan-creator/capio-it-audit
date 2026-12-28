@@ -50,7 +50,8 @@ export type Action =
   | { type: "requestEvidence"; auditId: string; due: string }
   | { type: "send"; auditId: string; controlId: string }
   | { type: "readArticle"; auditId: string; controlId: string }
-  | { type: "validateArticle"; auditId: string; controlId: string }
+  /** demo marks a validation that was not a real reading of the article. It never replaces an existing one. */
+  | { type: "validateArticle"; auditId: string; controlId: string; demo?: boolean }
   | { type: "validateAllDemo"; auditId: string }
   | { type: "approve"; auditId: string; controlId: string }
   | { type: "return"; auditId: string; controlId: string; note: string };
@@ -324,8 +325,10 @@ export function applyAction(
 
     case "validateArticle": {
       if (!workOf(audit, controlId).articleRead) deny("Tandai pasal sudah dibaca dulu.");
-      note("Pasal divalidasi", control().legal_basis);
-      return done({ ...ws, validations: { ...ws.validations, [articleKey(library, audit.profile, control())]: { ...stamp, demo: false } } });
+      const key = articleKey(library, audit.profile, control());
+      if (action.demo && ws.validations[key]) return unchanged;
+      note(action.demo ? "DEMO: pasal ditandai tervalidasi" : "Pasal divalidasi", control().legal_basis);
+      return done({ ...ws, validations: { ...ws.validations, [key]: { ...stamp, demo: !!action.demo } } });
     }
 
     case "validateAllDemo": {

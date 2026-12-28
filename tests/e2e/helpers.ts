@@ -35,8 +35,11 @@ export async function fillControl(page: Page) {
   await expect(async () => expect((await accept.count()) + (await form.getByText(/^Dicek /).count())).toBe(rows)).toPass();
   for (let n = await accept.count(); n > 0; n--) { await accept.first().click(); await expect(accept).toHaveCount(n - 1); }
   await form.getByRole("button", { name: "Sesuai", exact: true }).click();
-  await form.getByRole("button", { name: "Berjalan", exact: true }).click();
-  if (await form.getByLabel("Hasil pelaksanaan").isVisible() && await page.getByRole("heading", { name: "Sampel" }).isVisible()) {
+  const works = form.getByRole("button", { name: "Berjalan", exact: true });
+  await works.click();
+  // The sample fields appear once this answer is saved.
+  await expect(works).toHaveAttribute("aria-pressed", "true");
+  if (await page.getByRole("heading", { name: "Sampel" }).isVisible()) {
     await form.getByLabel("Jumlah populasi").fill("2");
     await form.getByLabel("Diuji", { exact: true }).fill("2");
     await form.getByLabel("Gagal", { exact: true }).fill("0");

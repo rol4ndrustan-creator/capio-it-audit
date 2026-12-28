@@ -70,6 +70,11 @@ export function browserStore(): AuditStore {
         throw error;
       }
     },
+    async clear() {
+      const tx = (await db()).transaction(["state", "log"], "readwrite");
+      await Promise.all([tx.objectStore("state").clear(), tx.objectStore("log").clear(), tx.done]);
+      channel.postMessage("changed");
+    },
     async history(auditId, controlId) {
       return (await (await db()).getAllFromIndex("log", "control", [auditId, controlId])).reverse();
     },

@@ -29,6 +29,11 @@ describe("one control from start to finish", () => {
     expect(run(ws, { type: "setWork", ...id, patch: { facts: "Fakta." } })).toEqual({ workspace: ws, log: [] });
   });
 
+  it("saves sample fields one by one", () => {
+    const ws = steps(done(), [[{ type: "setWork", ...id, patch: { sample: { tested: 5 } } }], [{ type: "setWork", ...id, patch: { sample: { failed: 1 } } }]]);
+    expect(ws.audits.a1.work.D05.sample).toEqual({ ...goodSample, tested: 5, failed: 1 });
+  });
+
   it("a changed evidence link or high-risk mark also resets it", () => {
     expect(code(run(done(), { type: "setEvidence", auditId: "a1", code: "BKT-024", patch: { link: "https://contoh.example/baru" } }).workspace)).toBe("evidence-not-sah");
     expect(code(run(done(), { type: "setHighRisk", ...id, on: true, reason: "x" }, "Lead").workspace)).toBe("sample");

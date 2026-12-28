@@ -1,6 +1,13 @@
 # Phase 1 plan: Capio Audit Quest
 
-Status: revision 4, waiting for approval. No app code exists yet.
+Status: revision 4, approved by the owner on 28 December 2026. Phase 1 is built; the junior test is still open.
+
+Changes made while building:
+- Plain CSS that reads `src/app/tokens.css`, not Tailwind. One dependency fewer; a test keeps raw colours out of other files.
+- All sessions start open, so the full checklist is visible at once. Each can be folded.
+- Next control: returned, in progress, all evidence accepted, evidence incomplete, marked for later. Within each step the library order is used.
+- No mascot appears in the phase 1 screens, because the files do not exist yet.
+- An audit with SNAP added also shows the known gaps of the SNAP audit.
 Wireframes: `docs/wireframes/checklist.html` (main page and pop-up, clickable). `docs/wireframes/phase-1.html` is kept only for the client portal; its home map, control card and Mode Rapat are replaced.
 
 ## Revision 3: one main page, details in a pop-up

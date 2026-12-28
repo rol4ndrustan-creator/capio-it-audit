@@ -1,0 +1,161 @@
+import { expect, fillControl, openDemo, setRole, test } from "./helpers";
+
+test("one control from start to finish survives a reload", async ({ page }) => {
+  await openDemo(page, "Contoh SNAP");
+  await page.locator(".item").first().click();
+  const id = await page.locator(".panel-head .muted.small").first().innerText();
+  const title = await page.locator("#panel-title").innerText();
+  await fillControl(page);
+  await page.getByRole("button", { name: "Kirim dan Lanjut" }).click();
+  await expect(page.locator("#panel-title")).not.toHaveText(title);
+  await page.getByRole("button", { name: "Tutup", exact: true }).click();
+  await expect(page.locator(".overview h2")).toContainText("1 dari");
+
+  await setRole(page, "Lead");
+  await page.getByRole("link", { name: "Antrean Lead (1)" }).click();
+  await page.locator(".item", { hasText: title }).click();
+  await page.getByRole("button", { name: "Pasal Sudah Dibaca" }).click();
+  await page.getByRole("button", { name: "Validasi Pasal", exact: true }).click();
+  await page.getByRole("button", { name: "Setujui", exact: true }).click();
+  await expect(page.getByText("Belum ada kontrol yang dikirim.")).toBeVisible();
+
+  await page.getByRole("link", { name: "Daftar Periksa" }).click();
+  await expect(page.locator(".sessions")).toBeVisible();
+  await page.reload();
+  const row = page.locator(".item", { hasText: title });
+  await expect(row).toContainText("Lengkap");
+  await setRole(page, "Konsultan");
+  await row.click();
+  await expect(page.getByRole("textbox", { name: "Fakta" })).toHaveValue("Saya memeriksa daftar API, 2 item, hasilnya sesuai, pengecualian tidak ada.");
+  await page.getByText("Riwayat Perubahan").click();
+  await expect(page.locator(".history")).toContainText("Disetujui Lead");
+  // A change after approval withdraws it.
+  await page.getByRole("textbox", { name: "Fakta" }).fill("Saya memeriksa ulang.");
+  await expect(page.locator(".panel-head")).toContainText("Sedang dikerjakan");
+  expect(id).toMatch(/^[ST]\d\d$/);
+});
+
+test("a failed verdict drafts a finding, a conflicting one cannot be sent", async ({ page }) => {
+  await openDemo(page, "Contoh SNAP");
+  await page.locator(".item").first().click();
+  await fillControl(page);
+  const send = page.getByRole("button", { name: "Kirim dan Lanjut" });
+  await expect(send).toBeEnabled();
+  await page.getByRole("button", { name: "Tidak memenuhi", exact: true }).click();
+  await expect(page.getByText("Belum ada: putusan yang cocok dengan hasil uji.")).toBeVisible();
+  await expect(send).toBeDisabled();
+  await page.getByRole("button", { name: "Tidak sesuai", exact: true }).click();
+  await expect(page.getByText("Draf temuan dibuat otomatis")).toBeVisible();
+  await expect(send).toBeEnabled();
+});
+
+test("return, hand-over and questions reach the right person", async ({ page }) => {
+  await openDemo(page, "Contoh SNAP");
+  await page.locator(".item").first().click();
+  const title = await page.locator("#panel-title").innerText();
+  await page.getByRole("button", { name: "Minta Bantuan" }).click();
+  await page.getByLabel("Serahkan ke junior, dengan catatan").fill("Tolong cek");
+  await page.getByRole("button", { name: "Serahkan", exact: true }).click();
+  await expect(page.getByText("Diserahkan ke junior.")).toBeVisible();
+  await page.getByRole("button", { name: "Tutup", exact: true }).click();
+
+  await setRole(page, "Junior");
+  await expect(page.locator(".item")).toHaveCount(1);
+  await page.locator(".item").click();
+  await expect(page.getByRole("button", { name: /^Terima / })).toHaveCount(0);
+  await page.getByRole("button", { name: "Sesuai", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Serahkan ke Konsultan" })).toBeDisabled();
+  await page.getByRole("button", { name: "Minta Bantuan" }).click();
+  await page.getByLabel("Tanya Lead").fill("Bukti mana yang dipakai?");
+  await page.getByRole("button", { name: "Kirim Pertanyaan" }).click();
+  await expect(page.getByText("Menunggu jawaban Lead.")).toBeVisible();
+  await page.getByRole("button", { name: "Tutup", exact: true }).click();
+
+  await setRole(page, "Konsultan");
+  await page.locator(".item", { hasText: title }).click();
+  await page.getByRole("button", { name: "Ambil Kembali" }).click();
+  await fillControl2(page);
+  await page.getByRole("button", { name: "Kirim dan Lanjut" }).click();
+  await page.getByRole("button", { name: "Tutup", exact: true }).click();
+
+  await setRole(page, "Lead");
+  await page.getByRole("link", { name: /Antrean Lead/ }).click();
+  await page.locator(".item", { hasText: "Bukti mana yang dipakai?" }).click();
+  await page.getByLabel("Jawaban").fill("Pakai daftar API.");
+  await page.getByRole("button", { name: "Kirim Jawaban" }).click();
+  await expect(page.getByText("Jawaban Lead:")).toBeVisible();
+  await page.getByRole("button", { name: "Kembalikan" }).click();
+  await page.getByLabel("Catatan untuk konsultan").fill("Lengkapi fakta");
+  await page.getByRole("button", { name: "Kembalikan" }).click();
+  await page.getByRole("link", { name: "Daftar Periksa" }).click();
+  await setRole(page, "Konsultan");
+  await expect(page.locator(".overview")).toContainText("Dikembalikan oleh Lead");
+});
+
+/** The design was already answered by the junior. */
+async function fillControl2(page: import("@playwright/test").Page) {
+  await page.getByRole("button", { name: "Sesuai", exact: true }).click();
+  await fillControl(page);
+}
+
+test("answers stay when the view changes, and the choice is remembered", async ({ page }) => {
+  await openDemo(page, "Contoh BI PJP Tahunan");
+  await expect(page.locator(".item")).toHaveCount(65);
+  await page.locator(".item").nth(4).click();
+  const title = await page.locator("#panel-title").innerText();
+  await page.getByRole("textbox", { name: "Fakta" }).fill("Catatan awal");
+  await page.getByRole("button", { name: "Tutup", exact: true }).click();
+  await page.getByRole("button", { name: "Ringkas" }).click();
+  await page.locator(".item", { hasText: title }).click();
+  await expect(page.getByRole("textbox", { name: "Fakta" })).toHaveValue("Catatan awal");
+  expect(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight)).toBe(true);
+  await page.reload();
+  await expect(page.locator(".compact .item")).toHaveCount(65);
+  await expect(page.locator(".tiles button")).toHaveCount(65);
+});
+
+test("text typed just before a reload is kept", async ({ page }) => {
+  await openDemo(page, "Contoh SNAP");
+  await page.locator(".item").first().click();
+  await page.getByRole("textbox", { name: "Fakta" }).fill("Belum sempat disimpan");
+  let asked = false;
+  page.once("dialog", async (d) => {
+    asked = d.type() === "beforeunload";
+    await d.accept();
+  });
+  await page.reload();
+  expect(asked).toBe(true);
+  await page.locator(".item").first().click();
+  await expect(page.getByRole("textbox", { name: "Fakta" })).toHaveValue("Belum sempat disimpan");
+});
+
+test("two tabs do not overwrite each other", async ({ page, context }) => {
+  await openDemo(page, "Contoh SNAP");
+  const other = await context.newPage();
+  await other.goto(page.url());
+  await other.locator(".item").nth(1).click();
+  await other.getByRole("textbox", { name: "Fakta" }).fill("Dari tab kedua");
+  await other.getByRole("textbox", { name: "Fakta" }).blur();
+  await expect(page.locator(".item").nth(1)).toContainText("Sedang dikerjakan");
+  await page.locator(".item").first().click();
+  await page.getByRole("textbox", { name: "Fakta" }).fill("Dari tab pertama");
+  await page.getByRole("textbox", { name: "Fakta" }).blur();
+  await expect(other.locator(".item").first()).toContainText("Sedang dikerjakan");
+  await expect(other.getByRole("textbox", { name: "Fakta" })).toHaveValue("Dari tab kedua");
+});
+
+test("evidence list: 62 documents, link, repair request", async ({ page }) => {
+  await openDemo(page, "Contoh BI PJP Tahunan");
+  await page.getByRole("button", { name: "Bukti", exact: true }).click();
+  await expect(page.locator(".document")).toHaveCount(62);
+  const last = page.locator(".document").last();
+  await last.getByPlaceholder("Tempel tautan").fill("javascript:alert(1)");
+  await last.getByPlaceholder("Tempel tautan").blur();
+  await expect(last.getByText("Tautan harus diawali")).toBeVisible();
+  await last.getByPlaceholder("Tempel tautan").fill("https://contoh.example/z");
+  await expect(last.locator(".badge")).toHaveText("Sedang dicek");
+  await last.getByRole("button", { name: "Minta Perbaikan" }).click();
+  await last.getByLabel("Apa yang perlu diperbaiki?").fill("Halaman 2 tidak terbaca");
+  await last.getByRole("button", { name: "Simpan" }).click();
+  await expect(last.locator(".badge")).toHaveText("Perlu diperbaiki");
+});

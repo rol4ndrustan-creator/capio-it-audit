@@ -28,7 +28,8 @@ export interface Actor {
   role: Role;
 }
 
-export type WorkPatch = Partial<Pick<Work, "design" | "operation" | "sample" | "facts" | "verdict" | "reason">>;
+/** Sample fields are saved one by one, so two quick edits never overwrite each other. */
+export type WorkPatch = Partial<Pick<Work, "design" | "operation" | "facts" | "verdict" | "reason"> & { sample: Partial<Work["sample"]> }>;
 export type EvidencePatch = Partial<Pick<Evidence, "status" | "link" | "note" | "due">>;
 
 export type Action =
@@ -211,13 +212,15 @@ export function applyAction(
       if (!activeControls(library, audit).some((x) => x.id === c.id)) deny("Kontrol ini di luar lingkup.");
       const w = workOf(audit, controlId);
       if (actor.role === "Junior" && w.handover?.state !== "dikerjakan") deny("Kontrol ini tidak diserahkan kepada junior.");
-      const diff = changed(w, action.patch);
+      const { sample, ...rest } = action.patch;
+      const patch: Partial<Work> = sample ? { ...rest, sample: { ...w.sample, ...sample } } : rest;
+      const diff = changed(w, patch);
       if (!diff.length) return unchanged;
       for (const [k, v] of diff) note(`${FIELD_NAMES[k]} diubah`, `${show(w[k as keyof Work])} → ${show(v)}`);
       const reset = withdraw(w);
       if (w.approval) note("Persetujuan kontrol dibatalkan", "Jawaban berubah setelah disetujui");
       else if (w.sent) note("Ditarik dari Lead", "Jawaban berubah setelah dikirim");
-      const next: Audit = { ...audit, work: { ...audit.work, [controlId]: { ...reset, ...action.patch, later: false } } };
+      const next: Audit = { ...audit, work: { ...audit.work, [controlId]: { ...reset, ...patch, later: false } } };
       return done(saveAudit({ ...next, findings: syncFinding(next, c, at) }));
     }
 

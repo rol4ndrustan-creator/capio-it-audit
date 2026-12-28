@@ -59,7 +59,6 @@ describe("control status, in the order of the brief", () => {
   });
 
   it("the form footer is empty exactly when the control can be sent", () => {
-    for (const [, , run] of cases) void run;
     for (const patch of [{}, { facts: "" }, { verdict: "" as const }, { operation: "Tidak diuji" as const }, { verdict: "Bukti belum cukup" as const }, { sample: { ...goodSample, failed: 1 } }, { verdict: "Tidak berlaku" as const }]) {
       const a = { ...audit(), work: { D05: { ...goodWork, sent: null, ...patch } } };
       expect(missingItems(ctx(), a, c).length === 0).toBe(controlStatus(ctx(), a, c).code === "to-send");

@@ -1,0 +1,182 @@
+{
+ "status": "Draf, belum dicek Lead",
+ "library_version": "0.5",
+ "note": "Fictional samples. Based only on pass_if, fail_if and rule_summary of each control. Not regulation.",
+ "samples": {
+  "S01": {
+   "Memenuhi": "9 API masuk cakupan SNAP. Semuanya sudah memakai format SNAP pada pratransaksi, inisiasi, dan otorisasi.",
+   "Tidak memenuhi": "9 API masuk cakupan SNAP. API riwayat transaksi masih memakai format lama.",
+   "Bukti belum cukup": "Daftar API belum memuat API transfer debit, jadi cakupannya belum bisa dipastikan."
+  },
+  "S02": {
+   "Memenuhi": "5 mitra non-PJP diuji. Semuanya punya bukti pemenuhan kewajiban dan pengkinian.",
+   "Tidak memenuhi": "5 mitra non-PJP diuji. 1 mitra aktif tidak punya bukti pemenuhan.",
+   "Bukti belum cukup": "Klien menyebut 5 mitra non-PJP, tetapi daftar mitra aktif belum diserahkan."
+  },
+  "S03": {
+   "Memenuhi": "9 API diperiksa. Semuanya punya hasil uji positif dan negatif di Developer Site.",
+   "Tidak memenuhi": "9 API diperiksa. 1 API baru tidak punya hasil uji sama sekali.",
+   "Bukti belum cukup": "Hasil uji diserahkan tanpa nama API, jadi belum bisa dicocokkan dengan daftar API."
+  },
+  "S04": {
+   "Memenuhi": "Berita acara memuat uji internal, uji mitra, dan uji keamanan. 6 skenario ditelusuri ke log dan cocok.",
+   "Tidak memenuhi": "Berita acara hanya memuat uji internal. Uji dengan mitra tidak dilakukan.",
+   "Bukti belum cukup": "Berita acara ada, tetapi log uji untuk 6 skenario sampel belum diterima."
+  },
+  "S05": {
+   "Memenuhi": "SOP memuat delapan aspek. 1 perubahan API ditelusuri dan mengikuti semuanya.",
+   "Tidak memenuhi": "SOP tidak mengatur pemeliharaan, dan sampel perubahan API tidak punya analisis dampak.",
+   "Bukti belum cukup": "SOP memuat delapan aspek, tetapi catatan pelaksanaan untuk sampel belum diterima."
+  },
+  "S06": {
+   "Memenuhi": "6 sub-API diperiksa. Tanggal surat rekomendasi semuanya sebelum transaksi pertama.",
+   "Tidak memenuhi": "6 sub-API diperiksa. 1 sub-API aktif sebelum surat rekomendasinya terbit.",
+   "Bukti belum cukup": "Surat rekomendasi ada, tetapi tanggal transaksi pertama belum bisa dibuktikan."
+  },
+  "S07": {
+   "Memenuhi": "Empat dokumen kesiapan lengkap. Persetujuan BI ada untuk pengembangan yang diuji.",
+   "Tidak memenuhi": "1 pengembangan Open API berjalan tanpa persetujuan atau laporan ke BI.",
+   "Bukti belum cukup": "Klien menyatakan sudah melapor ke BI, tetapi tanda terimanya belum diserahkan."
+  },
+  "S08": {
+   "Memenuhi": "5 Pengguna Layanan diuji. Semuanya dinilai lengkap sebelum onboarding.",
+   "Tidak memenuhi": "5 Pengguna Layanan diuji. Asesmen 1 Pengguna dibuat setelah onboarding.",
+   "Bukti belum cukup": "SOP asesmen ada, tetapi berkas uji tuntas untuk sampel belum diterima."
+  },
+  "S09": {
+   "Memenuhi": "4 kontrak diuji. Semuanya memuat sembilan klausul minimum.",
+   "Tidak memenuhi": "4 kontrak diuji. 1 kontrak tidak memuat klausul kerahasiaan data.",
+   "Bukti belum cukup": "4 kontrak dipilih, tetapi 2 lampirannya belum diterima, jadi klausulnya belum bisa dicek semua."
+  },
+  "S10": {
+   "Memenuhi": "3 Pengguna baru pada satu triwulan. Semuanya ada di laporan triwulan itu.",
+   "Tidak memenuhi": "3 Pengguna baru pada satu triwulan. 1 Pengguna tidak ada di laporan.",
+   "Bukti belum cukup": "Laporan triwulanan ada, tetapi daftar Pengguna baru dari sistem belum diterima."
+  },
+  "S11": {
+   "Memenuhi": "3 transaksi uji tanpa otorisasi sah dikirim. Semuanya ditolak.",
+   "Tidak memenuhi": "1 transaksi uji tetap diproses setelah otorisasinya berakhir.",
+   "Bukti belum cukup": "Klien menunjukkan tangkapan layar penolakan tanpa tanggal dan ID transaksi."
+  },
+  "S12": {
+   "Memenuhi": "15 akses data diuji. Semuanya punya persetujuan aktif dengan tujuan yang sesuai.",
+   "Tidak memenuhi": "15 akses data diuji. 1 akses terjadi sebelum persetujuan diberikan.",
+   "Bukti belum cukup": "Log akses diterima, tetapi catatan persetujuan untuk sampel belum diserahkan."
+  },
+  "S12:non-pjp": {
+   "Memenuhi": "Kontrak mengatur mekanisme persetujuan. 15 sampel diuji dan semuanya sesuai kontrak.",
+   "Tidak memenuhi": "Kontrak mewajibkan mekanisme persetujuan, tetapi klien belum menjalankannya.",
+   "Bukti belum cukup": "Kontrak dengan Penyedia Layanan belum diterima, jadi kewajibannya belum bisa dibaca."
+  },
+  "S13": {
+   "Memenuhi": "Pencabutan uji selesai pada hari yang sama. Akses data berikutnya ditolak.",
+   "Tidak memenuhi": "Pencabutan uji tercatat selesai, tetapi akses data berikutnya masih berhasil.",
+   "Bukti belum cukup": "Sarana pencabutan ada, tetapi waktu selesai permintaan tidak tercatat di log yang diterima."
+  },
+  "S13:non-pjp": {
+   "Memenuhi": "Pencabutan uji selesai dalam batas kontrak. Akses data berikutnya ditolak.",
+   "Tidak memenuhi": "Pencabutan uji tercatat selesai, tetapi akses data berikutnya masih berhasil.",
+   "Bukti belum cukup": "Halaman kontrak yang memuat batas waktu pencabutan belum diterima."
+  },
+  "S14": {
+   "Memenuhi": "1 kejadian pada periode audit. Pemberitahuan ke Konsumen dan mitra dikirim dalam batas, dan laporan insidental ke BI ada.",
+   "Tidak memenuhi": "1 kejadian tercatat di register, tetapi tidak ada pemberitahuan kepada Konsumen terdampak.",
+   "Bukti belum cukup": "Klien menyatakan nihil, tetapi register insiden dan log belum diterima."
+  },
+  "S14:non-pjp": {
+   "Memenuhi": "1 kejadian pada periode audit. Laporan ke Penyedia Layanan dikirim dalam batas kontrak.",
+   "Tidak memenuhi": "1 kejadian tercatat di register, tetapi tidak dilaporkan ke Penyedia Layanan.",
+   "Bukti belum cukup": "Klien menyatakan nihil, tetapi register insiden dan log belum diterima."
+  },
+  "S15": {
+   "Memenuhi": "2 kasus diuji. Keduanya ditindaklanjuti dan pemberitahuan tertulisnya dalam batas.",
+   "Tidak memenuhi": "2 kasus diuji. 1 kasus tidak ditindaklanjuti sampai tanggal pemeriksaan.",
+   "Bukti belum cukup": "Daftar peringatan ada, tetapi waktu kasus diketahui tidak tercatat."
+  },
+  "S16": {
+   "Memenuhi": "8 pengaduan diuji. Semuanya selesai dalam batas dan Konsumen tidak dikenai biaya.",
+   "Tidak memenuhi": "8 pengaduan diuji. 1 pengaduan melewati batas tanpa perpanjangan sah.",
+   "Bukti belum cukup": "Daftar pengaduan diterima tanpa tanggal selesai, jadi lamanya belum bisa dihitung."
+  },
+  "S17": {
+   "Memenuhi": "DPO ditunjuk lewat surat resmi. 1 hasil tugasnya diperiksa dan sesuai penunjukan.",
+   "Tidak memenuhi": "Nama DPO ada di dokumen, tetapi orangnya tidak menjalankan tugas itu.",
+   "Bukti belum cukup": "Klien menyebut nama DPO, tetapi surat penunjukannya belum diterima."
+  },
+  "S18": {
+   "Memenuhi": "2 laporan pemantauan diuji. Keduanya mencakup transaksi, sistem, dan keluhan, serta ada tindak lanjutnya.",
+   "Tidak memenuhi": "Laporan mencatat gangguan berulang, tetapi tidak ada tindak lanjut.",
+   "Bukti belum cukup": "1 dari 2 laporan pemantauan yang dipilih belum diterima."
+  },
+  "S19": {
+   "Memenuhi": "Versi yang dipakai klien cocok dengan versi berlaku di Developer Site pada tanggal pemeriksaan.",
+   "Tidak memenuhi": "Klien masih memakai versi lama setelah batas transisi.",
+   "Bukti belum cukup": "Klien menyebut versi yang dipakai, tetapi bukti dari sistem produksi belum diterima."
+  },
+  "S20": {
+   "Memenuhi": "1 kerja sama dengan pihak asing diperiksa. Persetujuan BI tersedia.",
+   "Tidak memenuhi": "2 kerja sama dengan pihak asing diperiksa. 1 berjalan tanpa persetujuan.",
+   "Bukti belum cukup": "Data pemilik 1 mitra belum diterima, jadi statusnya sebagai pihak asing belum jelas."
+  },
+  "S21": {
+   "Memenuhi": "Semua dokumen permohonan diperiksa. Isinya lengkap dan nama sub-API konsisten.",
+   "Tidak memenuhi": "Matriks penjelasan SOP tidak ada di berkas permohonan.",
+   "Bukti belum cukup": "Berkas diserahkan sebagian. Berita acara uji fungsionalitas masih ditunggu."
+  },
+  "S22": {
+   "Memenuhi": "Kontrak Pengembang berlaku. Nama badan hukumnya sama di kontrak dan surat permohonan.",
+   "Tidak memenuhi": "Open API dibuat pihak ketiga, tetapi nama Pengembang tidak ada di surat permohonan.",
+   "Bukti belum cukup": "Klien menyebut nama Pengembang, tetapi kontraknya belum diterima."
+  },
+  "T01": {
+   "Memenuhi": "7 endpoint dicek. Semuanya memakai TLS 1.3 dan menolak TLS 1.2.",
+   "Tidak memenuhi": "7 endpoint dicek setelah 30 Juni 2026. 1 endpoint masih menerima TLS 1.2.",
+   "Bukti belum cukup": "Hasil pindai mencakup 5 dari 7 endpoint. 2 endpoint belum bisa diakses."
+  },
+  "T02": {
+   "Memenuhi": "Masa berlaku token uji sesuai konfigurasi standar. Token kedaluwarsa ditolak.",
+   "Tidak memenuhi": "Token B2B uji masih diterima setelah masa berlakunya habis.",
+   "Bukti belum cukup": "Konfigurasi masa berlaku ditunjukkan, tetapi uji token kedaluwarsa belum dilakukan."
+  },
+  "T03": {
+   "Memenuhi": "Algoritma sesuai untuk token dan transaksi. 3 permintaan dengan signature salah ditolak.",
+   "Tidak memenuhi": "3 permintaan dengan signature salah dikirim. 1 tetap diproses.",
+   "Bukti belum cukup": "Dokumen teknis menyebut algoritmanya, tetapi log verifikasi signature belum diterima."
+  },
+  "T04": {
+   "Memenuhi": "Format timestamp sesuai. Permintaan kedua dengan X-EXTERNAL-ID yang sama ditolak.",
+   "Tidak memenuhi": "Dua permintaan dengan X-EXTERNAL-ID yang sama diproses dua kali.",
+   "Bukti belum cukup": "Contoh header diterima, tetapi uji ID ganda belum dilakukan."
+  },
+  "T05": {
+   "Memenuhi": "Prosedur kunci mencakup pembuatan sampai penghapusan. Log menunjukkan pembaruan kunci dan orang yang berwenang.",
+   "Tidak memenuhi": "Kunci mitra dibagikan lewat grup percakapan dan tidak ada log aksesnya.",
+   "Bukti belum cukup": "Prosedur ada, tetapi log penggunaan kunci belum diterima."
+  },
+  "T06": {
+   "Memenuhi": "Akses dari IP di luar daftar ditolak. WAF memblokir permintaan uji.",
+   "Tidak memenuhi": "Akses dari IP di luar daftar berhasil masuk.",
+   "Bukti belum cukup": "Daftar IP diterima, tetapi bukti bahwa WAF memblokir belum ada."
+  },
+  "T07": {
+   "Memenuhi": "Kanal Open API masuk pemantauan. Skenario uji memicu peringatan.",
+   "Tidak memenuhi": "Fraud detection system berjalan, tetapi kanal Open API tidak dipantau.",
+   "Bukti belum cukup": "Daftar skenario ada, tetapi hasil uji di kanal Open API belum diterima."
+  },
+  "T08": {
+   "Memenuhi": "Uji DRP menunjukkan RTO dan RPO di bawah 1 jam. Data dan log lama bisa dibuka sesuai retensi.",
+   "Tidak memenuhi": "Uji DRP menunjukkan RTO di atas 1 jam.",
+   "Bukti belum cukup": "Laporan uji DRP tidak mencantumkan RPO aktual."
+  },
+  "T09": {
+   "Memenuhi": "Enam topik ada di kebijakan yang sah. Dua ketentuan diuji dan dijalankan.",
+   "Tidak memenuhi": "Kebijakan tidak mengatur manajemen perubahan.",
+   "Bukti belum cukup": "Kebijakan diterima tanpa halaman pengesahan, jadi keabsahannya belum bisa dipastikan."
+  },
+  "T10": {
+   "Memenuhi": "Audit SNAP dilakukan sesuai jadwal klien. Auditornya tidak ikut membangun API.",
+   "Tidak memenuhi": "Implementasi SNAP belum pernah diaudit.",
+   "Bukti belum cukup": "Laporan audit ada, tetapi keterlibatan auditornya dalam pembangunan API belum dijelaskan."
+  }
+ }
+}

@@ -95,3 +95,9 @@ export const profileReady = (library: EngineLibrary, audit: Pick<Audit, "profile
 
 export const isDesignOnly = (library: EngineLibrary, profile: Profile) =>
   visibleProfile(library, profile).answers.tingkat === "Uji desain saja";
+
+/** Known gaps for this audit type. An audit with SNAP added also gets the gaps of the SNAP audit. */
+export function knownGaps<T extends { audit_types: string[] }>(gaps: T[], library: EngineLibrary, profile: Profile): T[] {
+  const { answers } = visibleProfile(library, profile);
+  return gaps.filter((g) => g.audit_types.includes(answers.jenis) || (answers.addS === "Ya" && g.audit_types.includes("SNAP saja")));
+}

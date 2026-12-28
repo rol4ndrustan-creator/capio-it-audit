@@ -1,0 +1,79 @@
+"use client";
+import Link from "next/link";
+import { useState } from "react";
+import { activeControls, profileReady } from "@/audit-engine";
+import { ControlPanel } from "./control-panel";
+import { Dialog, NoteForm, Notice } from "./parts";
+import { LeadApproval } from "./profile-form";
+import { Header } from "./shell";
+import { dispatch, useAudit, useRole, type AuditData } from "./store";
+
+export function LeadPage({ id }: { id: string }) {
+  const { status, data } = useAudit(id);
+  const [role] = useRole();
+  if (!data) return <Notice status={status === "ready" ? "missing" : status} />;
+  return (
+    <div className="page narrow">
+      <Header title="Antrean Lead" subtitle={data.audit.profile.nama} data={data}><Link className="pill" href={`/audit/${id}`}>Daftar Periksa</Link></Header>
+      <main className="stack">{role === "Lead" ? <Queue data={data} /> : <p className="card pad">Halaman ini untuk Lead. Untuk demo, ganti peran di kanan atas.</p>}</main>
+    </div>
+  );
+}
+
+function Queue({ data }: { data: AuditData }) {
+  const { audit, library, ctx, views } = data;
+  const [openId, setOpenId] = useState<string | null>(null);
+  const [message, setMessage] = useState("");
+  const waiting = views.filter((v) => v.group === "Menunggu Lead");
+  const questions = views.filter((v) => v.work.question && !v.work.question.answer);
+  const open = views.find((v) => v.control.id === openId);
+  const at = waiting.findIndex((v) => v.control.id === openId);
+  const step = (d: 1 | -1) => { const t = waiting[at + d]; if (t) setOpenId(t.control.id); };
+  const validated = Object.keys(ctx.validations).length;
+  const row = (id: string, title: string, note: string) => (
+    <button key={id} type="button" className="item queue" onClick={() => setOpenId(id)}><span className="muted">{id}</span><span className="item-text"><b>{title}</b><span className="muted small">{note}</span></span></button>
+  );
+
+  return (
+    <>
+      {!profileReady(library, audit) && <LeadApproval data={data} role="Lead" />}
+      {questions.length > 0 && <section className="card group"><h2 className="pad">Pertanyaan ({questions.length})</h2>{questions.map((v) => row(v.control.id, v.control.title, v.work.question!.text))}</section>}
+      <section className="card group">
+        <h2 className="pad">Menunggu Tinjauan ({waiting.length})</h2>
+        {!waiting.length && <p className="pad muted">Belum ada kontrol yang dikirim.</p>}
+        {library.sessions.map((s) => {
+          const list = waiting.filter((v) => v.control.session === s.id);
+          return list.length > 0 && <div key={s.id}><h3 className="pad">{s.name}</h3>{list.map((v) => row(v.control.id, v.control.title, `${v.work.verdict} · ${v.status.message}`))}</div>;
+        })}
+      </section>
+      <ScopeChanges data={data} />
+      <section className="card pad">
+        <h2>Validasi untuk Demo</h2>
+        <p className="muted">Hanya untuk mencoba alur. Tombol ini tidak berarti pasal sudah dibaca, dan akan dihapus sebelum dipakai untuk audit nyata.</p>
+        <p><button type="button" className="btn" onClick={() => void dispatch("Lead", { type: "validateAllDemo", auditId: audit.id }).then((e) => setMessage(e ?? "Semua pasal ditandai tervalidasi (demo)."))}>Validasi Semua untuk Demo</button> <span className="muted small" role="status">{message || `${validated} pasal sudah divalidasi`}</span></p>
+      </section>
+      {open && <Dialog labelledBy="panel-title" onClose={() => setOpenId(null)}><ControlPanel data={data} view={open} role="Lead" hideVerdict={false} onStep={step} onDone={() => setOpenId((waiting[at + 1] ?? waiting[at - 1])?.control.id ?? null)} onClose={() => setOpenId(null)} /></Dialog>}
+    </>
+  );
+}
+
+/** Controls the Lead moved in or out of scope, always with a reason. */
+function ScopeChanges({ data: { audit, library } }: { data: AuditData }) {
+  const [added, setAdded] = useState("");
+  const active = new Set(activeControls(library, audit).map((c) => c.id));
+  const changes = Object.entries(audit.leadScope);
+  const set = (controlId: string, decision: "in" | null, reason: string) => dispatch("Lead", { type: "setLeadScope", auditId: audit.id, controlId, decision, reason });
+  return (
+    <section className="card pad stack">
+      <h2>Perubahan Lingkup</h2>
+      {changes.map(([id, c]) => <p key={id} className="row"><span className="grow">{id} {c.decision === "in" ? "ditambahkan" : "dikeluarkan"}: {c.reason}</span><button type="button" className="btn small" onClick={() => void set(id, null, "")}>Ikuti Aturan Lagi</button></p>)}
+      <details>
+        <summary>Tambah Kontrol ke Lingkup</summary>
+        <label className="field"><span>Kontrol</span>
+          <select value={added} onChange={(e) => setAdded(e.target.value)}><option value="">Pilih</option>{library.controls.filter((c) => !active.has(c.id)).map((c) => <option key={c.id} value={c.id}>{c.id} {c.title}</option>)}</select>
+        </label>
+        {added && <NoteForm label="Alasan" button="Tambahkan" onSubmit={async (reason) => { const m = await set(added, "in", reason); if (!m) setAdded(""); return m; }} />}
+      </details>
+    </section>
+  );
+}

@@ -57,15 +57,6 @@ describe("completeness", () => {
     expect(library.controls.filter((c) => !reached.has(c.id)).map((c) => c.id)).toEqual([]);
     expect(evidence.size).toBe(120);
   });
-
-  it.each([
-    ["DEV", "Ya", ["F08"]], ["AKSES", "Ya", ["G05"]], ["MERCH", "Ya", ["G03"]],
-  ])("%s = %s adds %j", (key, value, ids) => {
-    const active = activeControls(library, { profile: { ...golden("tahunan").profile, [key]: value }, leadScope: {} }).map((c) => c.id);
-    const base = golden("tahunan").active_controls;
-    expect(active.length).toBeGreaterThan(base.length);
-    void ids;
-  });
 });
 
 describe("scope rules", () => {

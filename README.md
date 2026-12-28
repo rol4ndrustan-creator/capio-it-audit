@@ -1,0 +1,50 @@
+# Capio Audit Quest
+
+Guided IT audit workspace for PT Capio Teknologi Indonesia. Phase 1 is a prototype with fictional data only: everything is stored in the browser, and there is no sign-in or server storage.
+
+## Run it
+
+Needs Node.js 22.
+
+```bash
+npm install
+npm run dev
+```
+
+Open http://localhost:3000 and choose "Contoh SNAP" or "Contoh BI PJP Tahunan". Switch between Konsultan, Junior and Lead in the menu at the top right.
+
+`npm run build` then `npm start` runs the production version. The build output in `.next/standalone` needs only Node.js, so it can go into a container.
+
+## Check it
+
+`npm run check` runs types, lint, engine tests, the build and the browser tests. The browser tests use the production build, so run `npm run build` before `npm run e2e` on its own. On a new machine, run `npx playwright install chromium` once.
+
+## Where things are
+
+| Path | Holds |
+|---|---|
+| `data/audit-library.json` | All audit content. The only source of controls, articles and limits |
+| `data/samples-draft.json` | Draft samples for the SNAP controls, waiting for a Lead's review |
+| `src/library` | Schema and integrity check of the library |
+| `src/audit-engine` | All audit logic. Pure, no UI code. `applyAction` is the only way state changes |
+| `src/storage` | Storage interface and the browser version |
+| `src/ui`, `src/app` | Screens and styles. Raw colours and fonts live only in `src/app/tokens.css` |
+
+## Update the library
+
+An audit keeps the library version it started with.
+
+1. Copy the current file to `data/audit-library-<version>.json`.
+2. Replace `data/audit-library.json`. Raise `meta.version` and update `meta.integrity`.
+3. In `src/library/index.ts`, import the old copy and add it to `versions`, so older audits still open.
+4. Update `library_version` in `data/samples-draft.json` after checking the samples against the new text.
+5. Run `npm run check`. The build stops if the file does not match its schema or its own counts.
+
+Article validations belong to one library version, so a Lead validates again after an update.
+
+## Limits of phase 1
+
+- Data stays in one browser on one device. Clearing browser data deletes it.
+- Roles are a demo switch, not access control. The change log is not tamper-proof.
+- Not built yet: full Temuan, QA and release screens, calendar, client portal, Excel export. Their rules are already in the engine and tested.
+- Remove the "Validasi Semua untuk Demo" action before phase 3.

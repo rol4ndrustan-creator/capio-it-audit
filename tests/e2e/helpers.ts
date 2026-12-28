@@ -1,0 +1,54 @@
+import { test as base, expect, type Page } from "@playwright/test";
+
+/** Every test fails on a console error or an uncaught exception. */
+export const test = base.extend<{ noErrors: void }>({
+  noErrors: [async ({ page }, use) => {
+    const errors: string[] = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
+    await use();
+    expect(errors).toEqual([]);
+  }, { auto: true }],
+});
+export { expect };
+
+export async function openDemo(page: Page, name: "Contoh SNAP" | "Contoh BI PJP Tahunan") {
+  await page.goto("/");
+  await page.getByRole("button", { name }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("PT Contoh Pay Indonesia");
+}
+
+export async function setRole(page: Page, role: "Konsultan" | "Junior" | "Lead") {
+  await page.locator(".menu summary").click();
+  await page.getByLabel("Peran untuk demo").selectOption(role);
+  await page.locator(".menu summary").click();
+}
+
+/** Fills the open control form with a passing result. */
+export async function fillControl(page: Page) {
+  const form = page.locator(".panel-body");
+  for (const link of await form.getByPlaceholder("Tempel tautan").all()) {
+    if (!(await link.inputValue())) { await link.fill("https://contoh.example/berkas"); await link.blur(); }
+  }
+  const accept = form.getByRole("button", { name: /^Terima / });
+  const rows = await form.locator(".evidence").count();
+  await expect(async () => expect((await accept.count()) + (await form.getByText(/^Dicek /).count())).toBe(rows)).toPass();
+  for (let n = await accept.count(); n > 0; n--) { await accept.first().click(); await expect(accept).toHaveCount(n - 1); }
+  await form.getByRole("button", { name: "Sesuai", exact: true }).click();
+  await form.getByRole("button", { name: "Berjalan", exact: true }).click();
+  if (await form.getByLabel("Hasil pelaksanaan").isVisible() && await page.getByRole("heading", { name: "Sampel" }).isVisible()) {
+    await form.getByLabel("Jumlah populasi").fill("2");
+    await form.getByLabel("Diuji", { exact: true }).fill("2");
+    await form.getByLabel("Gagal", { exact: true }).fill("0");
+    await form.getByLabel("Populasi sudah dipastikan lengkap").click();
+    await expect(form.getByLabel("Populasi sudah dipastikan lengkap")).toBeChecked();
+    await form.getByLabel("Cara memilih").fill("Semua item");
+    await form.getByLabel("ID item").fill("A, B");
+  }
+  await form.getByLabel("Apa yang diperiksa").fill("daftar API");
+  await form.getByLabel("Jumlah", { exact: true }).fill("2 item");
+  await form.getByLabel("Hasilnya").fill("sesuai");
+  await form.getByLabel("Pengecualian (atau tidak ada)").fill("tidak ada");
+  await form.getByRole("button", { name: "Susun Kalimat" }).click();
+  await form.getByRole("button", { name: "Memenuhi", exact: true }).click();
+}

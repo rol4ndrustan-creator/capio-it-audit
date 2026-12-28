@@ -1,0 +1,43 @@
+/* Capio Blue tokens, from docs/capio-blue.md. The only file with raw colours, radii and font values. */
+:root {
+  --font: "Plus Jakarta Sans Variable", system-ui, sans-serif;
+  --primary: #2454e0;
+  --primary-hover: #1c42c2;
+  --primary-deep: #1c379c;
+  --primary-soft: #eff5ff;
+  --primary-tint: #93b6fb;
+  --on-primary: #ffffff;
+  --canvas: #f2f3f6;
+  --surface: #ffffff;
+  --surface-muted: #f7f8fa;
+  --line: #e4e6eb;
+  --line-button: #b9bec8;
+  --line-strong: #8b92a0;
+  --ink: #14161b;
+  --ink-muted: #5e6573;
+  --success: #177a45;
+  --success-soft: #e5f5ec;
+  --warning: #9a5b00;
+  --warning-soft: #fff3dc;
+  --danger: #c2343a;
+  --danger-soft: #fdecec;
+  --violet: #5b3cc4;
+  --violet-soft: #f1ecfe;
+  --orange: #a4461a;
+  --orange-soft: #fdeee4;
+  --teal: #0e6b66;
+  --teal-soft: #e2f4f2;
+  --scrim: rgb(20 22 27 / 0.4);
+  --shadow-card: 0 1px 2px rgb(20 22 27 / 0.04), 0 4px 16px -6px rgb(20 22 27 / 0.06);
+  --shadow-dialog: 0 12px 32px -8px rgb(20 22 27 / 0.18);
+  --radius-card: 20px;
+  --radius-dialog: 28px;
+  --radius-field: 12px;
+  --radius-badge: 8px;
+  --radius-pill: 999px;
+  --text-title: 600 22px/30px var(--font);
+  --text-heading: 600 17px/24px var(--font);
+  --text-body: 400 14px/20px var(--font);
+  --text-small: 400 12.5px/18px var(--font);
+  --text-overline: 400 11px/16px var(--font);
+}

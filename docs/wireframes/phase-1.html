@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Capio Audit Quest: Wireframe Fase 1</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--p:#2454E0;--p7:#1C42C2;--p8:#1C379C;--soft:#EFF5FF;--tint:#93B6FB;--cv:#F2F3F6;--sf:#fff;--mu:#F7F8FA;--ln:#E4E6EB;--lb:#B9BEC8;--ls:#8B92A0;--ink:#14161B;--im:#5E6573;--ok:#177A45;--oks:#E5F5EC;--wa:#9A5B00;--was:#FFF3DC;--da:#C2343A;--das:#FDECEC;--vi:#5B3CC4;--vis:#F1ECFE}
+*{box-sizing:border-box;margin:0}body{font:14px/20px "Plus Jakarta Sans",system-ui,sans-serif;color:var(--ink);background:#fff;padding:32px}
+h1{font-size:32px;line-height:40px;font-weight:600}h2{font-size:22px;line-height:30px;font-weight:600}h3{font-size:17px;line-height:24px;font-weight:600}b{font-weight:600}
+.m{color:var(--im)}.s{font-size:12.5px;line-height:18px}
+section{max-width:1240px;margin:0 auto 64px}.note{max-width:760px;margin:6px 0 18px;color:var(--im)}
+.fr{background:var(--cv);border:1px solid var(--ln);border-radius:28px;padding:20px}
+.top{display:flex;align-items:center;gap:16px;margin-bottom:20px;flex-wrap:wrap}.top img{height:32px;mix-blend-mode:multiply}.sp{flex:1}
+.c{background:var(--sf);border-radius:20px;padding:20px;box-shadow:0 1px 2px rgba(20,22,27,.04),0 4px 16px -6px rgba(20,22,27,.06)}
+.g{display:grid;gap:16px}.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.st>*+*{margin-top:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:44px;padding:0 20px;border-radius:999px;font-weight:600;border:1px solid var(--lb);background:#fff;white-space:nowrap}
+.btn.pr{background:var(--p);border-color:var(--p);color:#fff}.btn.gh{border-color:transparent;background:transparent;color:var(--p7);padding:0 10px}.btn.sm{height:32px;padding:0 14px;font-size:12.5px}
+.bd{display:inline-block;border-radius:8px;padding:3px 9px;font-size:12.5px;line-height:18px;font-weight:600;background:var(--mu);color:var(--im);white-space:nowrap}
+.ok{background:var(--oks);color:var(--ok)}.wa{background:var(--was);color:var(--wa)}.da{background:var(--das);color:var(--da)}.in{background:var(--soft);color:var(--p7)}.vi{background:var(--vis);color:var(--vi)}
+.bar{height:10px;border-radius:99px;background:var(--ln);display:flex;overflow:hidden}.bar i{display:block;height:100%}.a{background:var(--p8)}.w{background:var(--tint)}.gr{background:var(--ok)}
+.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}.step{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:14px}.step.on{background:var(--soft)}
+.dot{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--p);font-size:13px;font-weight:600;color:var(--p7)}.dot.d{background:var(--ok);border-color:var(--ok);color:#fff}.dot.l{border:2px dashed var(--ls);background:var(--mu);color:var(--im)}
+.capi{display:flex;gap:12px}.ph{flex:none;width:52px;height:52px;border-radius:14px;border:2px dashed var(--ls);display:grid;place-items:center;font-size:11px;color:var(--im);background:var(--mu)}
+.ans{border:1.5px solid var(--lb);border-radius:14px;padding:14px 16px;font-weight:600}.ans span{display:block;font-weight:400;font-size:12.5px;line-height:18px;color:var(--im)}.ans.on{border-color:var(--p);background:var(--soft)}.ans.no{background:var(--mu);border-color:var(--ln);color:var(--im)}
+.box{background:var(--mu);border-radius:12px;padding:14px 16px}.inp{border:1px solid var(--lb);border-radius:12px;padding:11px 14px;background:#fff;min-height:44px}
+.seg{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.seg div{font-size:12.5px;color:var(--im);border-top:4px solid var(--ln);padding-top:6px}.seg .d{border-color:var(--ok)}.seg .n{border-color:var(--p);color:var(--ink);font-weight:600}
+.doc{align-items:start;display:grid;grid-template-columns:1fr auto;gap:6px 16px}.phone{width:375px;max-width:100%}
+.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}.gm{grid-template-columns:minmax(0,1fr) 320px;align-items:start}
+.gc{grid-template-columns:minmax(0,1fr) 377px;align-items:start}
+@media(max-width:900px){body{padding:16px}.fr{padding:12px}.gc,.g2,.g3,.g4,.gm,.steps{grid-template-columns:minmax(0,1fr)!important}.seg{grid-template-columns:repeat(3,1fr)}}
+</style></head><body>
+
+<section id="home"><h1>1. Peta Audit</h1>
+<p class="note">One primary button: Lanjutkan. It always says why this control is next. The gauge separates finished work from Lead-approved work.</p>
+<div class="fr">
+<div class="top"><img src="../../public/mascots/capio-logo.jpeg" alt="Capio"><b>PT Contoh Pay Indonesia</b><span class="m">BI PJP tahunan</span><span class="bd wa">Data fiktif</span><span class="sp"></span><span class="btn sm">Peran: Konsultan ▾</span></div>
+<div class="c" style="margin-bottom:16px"><div class="steps">
+<div class="step"><span class="dot d">✓</span><div><b>Profil</b><div class="s m">Lingkup disetujui</div></div></div>
+<div class="step"><span class="dot" style="font-size:10px">50%</span><div><b>Bukti</b><div class="s m">31 dari 62 diterima</div></div></div>
+<div class="step on"><span class="dot" style="font-size:10px">34%</span><div><b>Uji</b><div class="s m">22 dari 65 selesai</div></div></div>
+<div class="step"><span class="dot">2</span><div><b>Temuan</b><div class="s m">2 draf dibuat otomatis</div></div></div>
+<div class="step"><span class="dot l">🔒</span><div class="m">QA dan Rilis<div class="s">Terbuka setelah semua kontrol dan temuan lengkap</div></div></div>
+</div></div>
+<div class="g gm" style="margin-bottom:16px">
+<div class="c st"><div class="s m">Tugas berikutnya · Sesi Keamanan</div><h2 style="color:var(--p7)">Otentikasi dan akun istimewa sesuai profil risiko</h2>
+<div class="row"><span class="bd vi">Wajib</span><span class="bd in">Sedang dikerjakan</span><span class="m">Langkah 5 dari 6: Tulis fakta</span></div>
+<p><b>Kenapa ini?</b> Anda berhenti di sini kemarin, dan semua buktinya sudah diterima.</p>
+<div class="row" style="margin-top:20px"><span class="btn pr">Lanjutkan</span><span class="btn">Pilih Kontrol Lain</span></div></div>
+<div class="c st" style="text-align:center"><h3>Kemajuan Audit</h3>
+<svg viewBox="0 0 200 108" width="210" role="img" aria-label="22 dari 65 selesai, 12 disetujui Lead"><g fill="none" stroke-width="18" stroke-linecap="round"><path d="M16 100A84 84 0 0 1 184 100" stroke="#E4E6EB"/><path d="M16 100A84 84 0 0 1 184 100" stroke="#93B6FB" pathLength="100" stroke-dasharray="33.8 200"/><path d="M16 100A84 84 0 0 1 184 100" stroke="#1C379C" pathLength="100" stroke-dasharray="18.5 200"/></g><text x="100" y="88" text-anchor="middle" font-size="34" font-weight="600" fill="#14161B">22</text><text x="100" y="105" text-anchor="middle" font-size="11" fill="#5E6573">dari 65 selesai</text></svg>
+<div class="s m"><span style="color:var(--p8)">●</span> 12 disetujui Lead &nbsp; <span style="color:var(--tint)">●</span> 10 menunggu Lead</div></div></div>
+<div class="g g4" style="margin-bottom:16px">
+<div class="c st"><h3>Direksi dan Kepatuhan</h3><div class="m">14 dari 22</div><div class="bar"><i class="a" style="width:41%"></i><i class="w" style="width:23%"></i></div></div>
+<div class="c st"><h3>Operasional TI</h3><div class="m">3 dari 11</div><div class="bar"><i class="a" style="width:9%"></i><i class="w" style="width:18%"></i></div></div>
+<div class="c st" style="outline:2px solid var(--p)"><h3>Keamanan</h3><div class="m">5 dari 17</div><div class="bar"><i class="a" style="width:12%"></i><i class="w" style="width:17%"></i></div></div>
+<div class="c st"><h3>Produk, Vendor, dan Hukum</h3><div class="m">0 dari 15</div><div class="bar"></div></div></div>
+<div class="g g3">
+<div class="c st"><h3>Perlu Perhatian</h3><div class="row"><span class="bd da">Dikembalikan</span>1 kontrol dari Lead</div><div class="row"><span class="bd wa">Sedang dicek</span>9 bukti menunggu Anda</div><div class="row"><span class="bd">Ditandai nanti</span>3 kontrol</div></div>
+<div class="c st"><h3>Target Hari Ini</h3><div>2 dari 4 kontrol</div><div class="bar"><i style="width:50%;background:var(--p)"></i></div><div class="s m">Anda yang memilih target. 140 XP, hanya terlihat oleh Anda dan Lead.</div></div>
+<div class="c capi"><div class="ph">Capi</div><div class="st"><b>Capi bantu</b><p class="m">Rapat Keamanan besok? Buka Mode Rapat untuk daftar pertanyaan sesi ini.</p><span class="btn sm">Buka Mode Rapat</span></div></div></div>
+</div></section>
+
+<section id="card"><h1>2. Kartu Kontrol</h1>
+<p class="note">Two of the six steps are shown, because writing facts and choosing a verdict are where juniors get stuck. All rule text is copied from control D05. The five verdicts stay in a fixed order and all can be chosen; a conflicting one saves, but cannot be sent to the Lead.</p>
+<div class="fr" style="margin-bottom:24px">
+<div class="top"><span class="btn gh sm">← Peta</span><b>D05 · Otentikasi dan akun istimewa sesuai profil risiko</b><span class="bd vi">Wajib</span><span class="sp"></span><span class="s m">Tersimpan 14:02</span></div>
+<div class="g gm"><div class="c st"><div class="seg"><div class="d">✓ Pahami</div><div class="d">✓ Bukti</div><div class="d">✓ Desain</div><div class="d">✓ Pelaksanaan</div><div class="n">5 Tulis fakta</div><div>6 Putusan</div></div>
+<h2 style="margin-top:24px">Apa yang Anda Lihat?</h2><p class="m">Isi empat bagian. Kalimatnya tersusun sendiri.</p>
+<div class="g g2"><div><b class="s">Saya memeriksa</b><div class="inp">konfigurasi login akun istimewa</div></div><div><b class="s">Jumlah</b><div class="inp">6 akun, 2 bulan</div></div><div><b class="s">Hasilnya</b><div class="inp">MFA aktif di 5 akun</div></div><div><b class="s">Pengecualian</b><div class="inp">1 akun hanya memakai kata sandi</div></div></div>
+<div class="box"><b class="s">Kalimat akhir (bisa diedit)</b><p>Saya memeriksa konfigurasi login akun istimewa, 6 akun, 2 bulan, hasilnya MFA aktif di 5 akun, pengecualian 1 akun hanya memakai kata sandi.</p></div>
+<div class="box"><b class="s">Catatan dari Mode Rapat, 10:20</b><p class="m">“Akun root lama belum dipindah, kata tim TI.” &nbsp;<span style="color:var(--p7);font-weight:600">Pakai di Fakta</span></p></div>
+<div class="row" style="margin-top:20px"><span class="btn pr">Lanjut ke Putusan</span><span class="s m">atau tekan Enter</span><span class="sp"></span><span class="btn gh">Tandai Nanti</span><span class="btn">Minta Bantuan</span></div></div>
+<div class="c st"><div class="capi"><div class="ph">Scout</div><div><b>Capi bantu</b><p class="s m">Berubah di setiap langkah</p></div></div>
+<div><b>Kesalahan umum</b><p>Pasal ini tidak menyebut MFA. Jika MFA tidak ada, nilai terhadap profil risiko dan kebijakan klien.</p></div>
+<div class="box"><span class="bd">Contoh fiktif</span><p style="margin-top:8px">6 akun istimewa di cloud. MFA aktif di 6 akun, dilihat langsung 12/12/2026.</p></div></div></div></div>
+
+<div class="fr" style="margin-bottom:24px">
+<div class="top"><span class="btn gh sm">← Peta</span><b>D05 · Otentikasi dan akun istimewa sesuai profil risiko</b><span class="bd vi">Wajib</span><span class="sp"></span><span class="s m">Tersimpan 14:05</span></div>
+<div class="g gm"><div class="c st"><div class="seg"><div class="d">✓ Pahami</div><div class="d">✓ Bukti</div><div class="d">✓ Desain</div><div class="d">✓ Pelaksanaan</div><div class="d">✓ Fakta</div><div class="n">6 Putusan</div></div>
+<h2 style="margin-top:24px">Apa Putusan Anda?</h2>
+<div class="row"><span class="bd ok">Desain: Sesuai</span><span class="bd wa">Pelaksanaan: Ada pengecualian</span><span class="bd ok">Sampel: Cukup, 2 dari minimum 2</span></div>
+<div class="g g2"><div class="box"><b>Memenuhi jika</b><p>Metode sesuai profil risiko dan aktif di semua akun istimewa.</p></div><div class="box"><b>Tidak memenuhi jika</b><p>Akun berisiko tinggi memakai otentikasi yang lebih lemah dari kebijakan.</p></div></div>
+<div class="g g3"><div class="ans">Memenuhi <span style="color:var(--wa)">Bertentangan dengan langkah 4: ada pengecualian</span></div><div class="ans on">Memenuhi sebagian <span>Cocok dengan jawaban Anda</span></div><div class="ans">Tidak memenuhi <span>Cocok dengan jawaban Anda</span></div><div class="ans">Bukti belum cukup <span>Tulis batasannya</span></div><div class="ans">Tidak berlaku <span>Tulis alasannya</span></div></div>
+<div class="row" style="margin-top:20px"><span class="btn pr">Kirim ke Lead</span><span class="s m">Putusan apa pun mendapat XP yang sama.</span><span class="sp"></span><span class="btn">Minta Bantuan</span></div></div>
+<div class="c st"><b>Setelah Dikirim</b><p>Draf temuan dibuat otomatis dengan judul, pasal, dan fakta Anda.</p><div class="box"><b class="s">Pasal</b><p>PADG 24/2024 Pasal 23 huruf e</p><p class="s" style="color:var(--p7);font-weight:600">Buka Sumber Resmi</p></div><p class="s m">Tidak yakin? Pilih Minta Bantuan untuk bertanya kepada Lead.</p></div></div></div>
+
+<h2>Mode Rapat</h2><p class="note">New since your answer on live use. One list per session, and quick notes only. No verdicts here, because the client can see the screen.</p>
+<div class="fr"><div class="top"><b>Mode Rapat · Keamanan</b><span class="m">17 kontrol</span><span class="sp"></span><span class="btn pr sm">Selesai Rapat</span></div>
+<div class="g" style="gap:8px"><div class="c doc"><div><b>D05 · Otentikasi dan akun istimewa sesuai profil risiko</b><p class="m">Lihat konfigurasi langsung. Coba login akun uji.</p><div class="inp" style="margin-top:8px">Akun root lama belum dipindah, kata tim TI.</div></div><span class="bd in">1 catatan</span></div>
+<div class="c doc"><div><b>D06 · Data aman saat disimpan, dikirim, dan dimusnahkan</b><p class="m">Lihat konfigurasi TLS, enkripsi penyimpanan, dan rotasi kunci.</p><div class="inp m" style="margin-top:8px">Tulis catatan singkat</div></div><span class="bd">Belum ditanya</span></div></div></div></section>
+
+<section id="client"><h1>3. Portal Klien</h1>
+<p class="note">All documents in one list, as you chose. Items that need the client come first, sorted by due date. Built in phase 2. “Kenapa diminta” and “Berkas yang baik” are drafted texts; the client sees them only after a Lead approves them.</p>
+<div class="g gc">
+<div class="fr"><div class="top"><img src="../../public/mascots/capio-logo.jpeg" alt="Capio"><span class="sp"></span><b>PT Contoh Pay Indonesia</b></div>
+<div class="c st" style="margin-bottom:16px"><h1>Anda perlu menyiapkan 22 dokumen lagi</h1><div class="bar"><i class="gr" style="width:50%"></i><i class="w" style="width:14.5%"></i></div><div class="m">31 diterima · 9 sedang dicek · 2 perlu diperbaiki · 20 belum dikirim</div></div>
+<div class="row" style="margin-bottom:16px"><span class="bd in">Semua 62</span><span class="bd">Perlu Anda 22</span><span class="bd">Sedang dicek 9</span><span class="bd">Diterima 31</span></div>
+<div class="g"><div class="c st"><div class="row"><h3>Konfigurasi otentikasi dan daftar akun istimewa</h3><span class="sp"></span><span class="bd da">Perlu diperbaiki</span></div><div class="box"><b>Yang perlu diperbaiki</b><p>Daftar akun belum memuat akun cloud. Mohon lengkapi.</p></div><p><b>Kenapa diminta:</b> untuk memeriksa cara masuk akun yang punya akses penuh.</p><p><b>Berkas yang baik:</b> memuat semua akun istimewa, termasuk akun cloud, dan metode login tiap akun.</p><p class="m">Batas: 14 Jan 2027</p><div class="inp m">Tempel tautan dokumen</div><div class="row"><span class="btn pr">Kirim Tautan</span><span class="btn gh">Dokumen Ini Tidak Ada</span></div></div>
+<div class="c row"><h3>Matriks kompetensi dan sertifikat personel</h3><span class="sp"></span><span class="m">Batas: 15 Jan 2027</span><span class="bd">Belum dikirim</span><span class="btn sm">Buka</span></div>
+<div class="c row"><h3>Laporan audit internal atau kaji ulang independen</h3><span class="sp"></span><span class="m">Batas: 15 Jan 2027</span><span class="bd">Belum dikirim</span><span class="btn sm">Buka</span></div>
+<div class="c row"><h3>SBP, RBSP, dan surat persetujuan RBSP</h3><span class="sp"></span><span class="m">Dikirim 12 Jan 2027</span><span class="bd wa">Sedang dicek</span></div></div></div>
+<div class="fr phone"><div class="c st" style="margin-bottom:12px"><h2>Anda perlu menyiapkan 22 dokumen lagi</h2><div class="bar"><i class="gr" style="width:50%"></i><i class="w" style="width:14.5%"></i></div><div class="s m">31 dari 62 diterima</div></div>
+<div class="c st" style="margin-bottom:12px"><span class="bd da">Perlu diperbaiki</span><h3>Konfigurasi otentikasi dan daftar akun istimewa</h3><p>Daftar akun belum memuat akun cloud. Mohon lengkapi.</p><p class="m s">Batas: 14 Jan 2027</p><div class="inp m">Tempel tautan dokumen</div><span class="btn pr" style="width:100%">Kirim Tautan</span><span class="btn gh" style="width:100%">Dokumen Ini Tidak Ada</span></div>
+<div class="c st"><span class="bd">Belum dikirim</span><h3>Matriks kompetensi dan sertifikat personel</h3><p class="m s">Batas: 15 Jan 2027</p></div></div>
+</div></section></body></html>

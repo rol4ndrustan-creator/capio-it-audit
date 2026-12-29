@@ -33,7 +33,11 @@ SITE_URL=https://rol4ndrustan-creator.github.io/capio-it-audit/ npm run e2e
 
 "Muat Data Uji" on the start page loads 13 fictional audits in different states (`src/ui/demo-scenarios.ts`). They are built with normal actions, so each state is one the app can really reach. "Hapus Semua Data" clears the browser, log included.
 
-`docs/use-case-test.xlsx` has 42 use cases for a person to run. `tests/e2e/use-cases.spec.ts` runs the same cases, with the same numbers. Change both together.
+`docs/use-case-test.xlsx` has 45 use cases for a person to run. `tests/e2e/use-cases.spec.ts` runs the same cases, with the same numbers. Change both together.
+
+## Excel export
+
+"Ekspor Excel" downloads the checklist as it stands: summary, one row per control, all details, and the documents (`src/ui/export.ts`). It is an internal file and holds verdicts and facts, so it must not go to a client. The file is made in the browser with `write-excel-file`, loaded only on click. This is not yet the full working paper of phase 2: complete findings, QA and release are missing.
 
 ## Check it
 

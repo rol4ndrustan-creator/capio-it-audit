@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import type { Page } from "@playwright/test";
 import { expect, fillControl, setRole, test } from "./helpers";
 
@@ -472,4 +473,40 @@ test("UC-42 two tabs stay in step", async ({ page, context }) => {
   await open(other, "V17");
   await pick(other, "Hasil desain", "Sesuai");
   await expect(row(page, "V17")).toContainText("Sedang dikerjakan");
+});
+
+test("UC-43 export the checklist to Excel", async ({ page }) => {
+  await audit(page, "U02");
+  const [file] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Ekspor Excel" }).click()]);
+  expect(file.suggestedFilename()).toMatch(/^Daftar Periksa U02 .*\.xlsx$/);
+  const bytes = await readFile(await file.path());
+  expect(bytes.subarray(0, 2).toString()).toBe("PK");
+  if (process.env.EXPORT_COPY) await file.saveAs(process.env.EXPORT_COPY);
+  await setRole(page, "Junior");
+  await expect(page.getByRole("button", { name: "Ekspor Excel" })).toHaveCount(0);
+});
+
+test("UC-44 the app explains what each role can do", async ({ page }) => {
+  await audit(page, "U02");
+  for (const [role, line] of [["Konsultan", "Tidak bisa menyetujui."], ["Junior", "Tidak bisa mengirim ke Lead."], ["Lead", "Tidak bisa mengubah jawaban."]] as const) {
+    await setRole(page, role);
+    await page.locator(".menu summary").click();
+    await expect(page.locator(".menu-body")).toContainText(line);
+    await page.locator(".menu summary").click();
+  }
+  await open(page, "A03");
+  await expect(page.getByText("Anda melihat sebagai Lead.")).toBeVisible();
+});
+
+test("UC-45 high risk is offered only where a sample is needed", async ({ page }) => {
+  await audit(page, "U02");
+  await setRole(page, "Lead");
+  await open(page, "D07");
+  await page.getByText("Lingkup", { exact: true }).click();
+  await expect(page.getByLabel("Alasan di luar lingkup")).toBeVisible();
+  await expect(page.getByLabel("Alasan risiko tinggi")).toHaveCount(0);
+  await close(page);
+  await open(page, "D05");
+  await page.getByText("Risiko dan Lingkup").click();
+  await expect(page.getByLabel("Alasan risiko tinggi")).toBeVisible();
 });

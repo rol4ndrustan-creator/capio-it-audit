@@ -7,6 +7,7 @@ import { totalXp, type Role } from "@/audit-engine";
 import { TEAM } from "./demo";
 import { Badge } from "./parts";
 import { ROLES, useRole, type AuditData } from "./store";
+import { ROLE_HELP } from "./words";
 
 export function Header({ title, subtitle, data, children }: { title: string; subtitle?: string; data?: AuditData; children?: ReactNode }) {
   const [role, setRole] = useRole();
@@ -22,6 +23,7 @@ export function Header({ title, subtitle, data, children }: { title: string; sub
           <label className="field"><span>Peran untuk demo</span>
             <select value={role} onChange={(e) => setRole(e.target.value as Role)}>{ROLES.map((r) => <option key={r}>{r}</option>)}</select>
           </label>
+          <p className="small muted">{ROLE_HELP[role]}</p>
           {data && role !== "Junior" && <p className="small">XP audit ini: <b>{totalXp(data.library, data.audit, data.views)}</b><br /><span className="muted">Hanya terlihat oleh konsultan dan Lead. Putusan tidak memengaruhi XP.</span></p>}
         </div>
       </details>

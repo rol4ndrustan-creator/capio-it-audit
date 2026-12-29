@@ -29,7 +29,7 @@ export function EvidenceRow({ data, code, role, editable }: { data: AuditData; c
             <button type="button" className="link" onClick={() => pick({ status: "Tidak ada (dikonfirmasi klien)" })} title="Klien menyatakan dokumen tidak ada. Tautan harus berisi surat pernyataannya.">Dokumen Tidak Ada</button>
           </>
         )}
-        {isSah(record) && <span className="muted small">Dicek {record.checked!.by}, {formatDate(record.checked!.at)}</span>}
+        {isSah(record) && <span className="muted small">Sudah dicek oleh {record.checked!.by}, {formatDate(record.checked!.at)}</span>}
       </div>
       {record.status === "Perlu klarifikasi" && <p className="small wide">Perlu diperbaiki: {record.note}</p>}
       {asking && (

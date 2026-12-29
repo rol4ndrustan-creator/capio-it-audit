@@ -12,6 +12,12 @@ import { formatTime, LABEL_TONE, STATUS_TONE } from "./words";
 
 const DRAFTS = drafts.samples as Record<string, Record<string, string>>;
 
+/** Why the answers cannot be changed, per role. */
+const READ_ONLY: Partial<Record<Role, string>> = {
+  Lead: "Anda melihat sebagai Lead. Jawaban diisi konsultan. Lead memvalidasi pasal, lalu menyetujui atau mengembalikan kontrol.",
+  Junior: "Kontrol ini sudah diserahkan ke konsultan, jadi tidak bisa diubah lagi.",
+};
+
 interface PanelProps {
   data: AuditData;
   view: ControlView;
@@ -70,7 +76,7 @@ export function ControlPanel({ data, view, role, hideVerdict, onStep, onDone, on
 
   const hint = problem ? `Terkunci. ${problem.message}`
     : group === "Lengkap" ? `Disetujui ${work.approval!.by}, ${formatTime(work.approval!.at)}. Mengubah jawaban membatalkan persetujuan.`
-    : group === "Menunggu Lead" ? `${status.message}.`
+    : group === "Menunggu Lead" ? `Sudah dikirim ke Lead. Langkah berikutnya: ${status.message.replace("Lead: ", "")}.`
     : role === "Konsultan" && handed ? "Sedang dikerjakan junior."
     : missing.length ? `Belum ada: ${missing.join(", ")}.`
     : "Lengkap, siap dikirim.";
@@ -100,6 +106,7 @@ export function ControlPanel({ data, view, role, hideVerdict, onStep, onDone, on
         <Question data={data} view={view} role={role} run={submit} />
         <Rule data={data} view={view} />
         {role === "Lead" && <LeadBox data={data} view={view} run={submit} />}
+        {!editable && !problem && <p className="alert info">{READ_ONLY[role]}</p>}
         <Form data={data} view={view} role={role} editable={editable} hideVerdict={hideVerdict} run={run} />
         <History auditId={audit.id} controlId={id} version={JSON.stringify(work)} />
       </div>
@@ -180,6 +187,7 @@ function Form({ data, view, role, editable, hideVerdict, run }: { data: AuditDat
     <>
       <section className="question" aria-labelledby="q-evidence">
         <h3 id="q-evidence">Bukti</h3>
+        <p className="muted">{editable ? "Tempel tautan ke dokumen klien, misalnya di Google Drive atau SharePoint. File tidak diunggah ke sini." : "Tautan ke dokumen klien. File disimpan di luar aplikasi ini."}</p>
         {control.evidence.map((code) => <EvidenceRow key={code} data={data} code={code} role={role} editable={editable} />)}
       </section>
       <section className="question" aria-labelledby="q-design">
@@ -316,12 +324,19 @@ function LeadBox({ data, view, run }: { data: AuditData; view: ControlView; run:
   const risk = data.audit.highRisk[view.control.id];
   return (
     <details className="box">
-      <summary>Risiko dan Lingkup{risk ? " (risiko tinggi)" : ""}</summary>
+      <summary>{view.control.sample_frequency || risk ? "Risiko dan Lingkup" : "Lingkup"}{risk ? " (risiko tinggi)" : ""}</summary>
       <div className="two">
-        {risk ? (
-          <div><p>Risiko tinggi: {risk.reason} ({risk.by})</p><button type="button" className="btn small" onClick={() => void run({ type: "setHighRisk", ...target, on: false, reason: "" })}>Jadikan Normal</button></div>
-        ) : <NoteForm label="Alasan risiko tinggi" button="Tandai Risiko Tinggi" onSubmit={(reason) => run({ type: "setHighRisk", ...target, on: true, reason })} />}
-        <NoteForm label="Alasan di luar lingkup" button="Keluarkan dari Lingkup" onSubmit={(reason) => run({ type: "setLeadScope", ...target, decision: "out", reason })} />
+        {(view.control.sample_frequency || risk) && (
+          <div>
+            <p className="muted small">Risiko tinggi: jumlah sampel minimum naik. Pakai jika kontrol ini lebih rawan gagal atau dampaknya besar.</p>
+            {risk ? <><p>{risk.reason} ({risk.by})</p><button type="button" className="btn small" onClick={() => void run({ type: "setHighRisk", ...target, on: false, reason: "" })}>Jadikan Normal</button></>
+              : <NoteForm label="Alasan risiko tinggi" button="Tandai Risiko Tinggi" onSubmit={(reason) => run({ type: "setHighRisk", ...target, on: true, reason })} />}
+          </div>
+        )}
+        <div>
+          <p className="muted small">Di luar lingkup: kontrol ini tidak diperiksa di audit ini. Pakai jika memang tidak berlaku bagi klien, bukan karena bukti sulit didapat. Bisa dibatalkan di Antrean Lead.</p>
+          <NoteForm label="Alasan di luar lingkup" button="Keluarkan dari Lingkup" onSubmit={(reason) => run({ type: "setLeadScope", ...target, decision: "out", reason })} />
+        </div>
       </div>
     </details>
   );

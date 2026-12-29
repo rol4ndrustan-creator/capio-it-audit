@@ -5,7 +5,9 @@ import {
   addDays, evidenceOf, isFinished, isSah, jakartaDate, nextControl, profileProblems, requestedEvidence, type ControlView, type Role, type StatusGroup,
 } from "@/audit-engine";
 import { ControlPanel } from "./control-panel";
+import { TEAM } from "./demo";
 import { EvidenceRow } from "./evidence-row";
+import { downloadChecklist } from "./export";
 import { AutoField, Badge, Bar, Dialog, Notice } from "./parts";
 import { ProfileForm } from "./profile-form";
 import { Header } from "./shell";
@@ -42,6 +44,8 @@ function Checklist({ data }: { data: AuditData }) {
   const [openId, setOpenId] = useState<string | null>(null);
   const [profileOpen, setProfileOpen] = useState(false);
   const [hideVerdict, setHideVerdict] = useState(false);
+  const [exporting, setExporting] = useState(false);
+  const [exportError, setExportError] = useState<string | null>(null);
 
   // A junior sees only what was handed over.
   const views = role === "Junior" ? data.views.filter((v) => v.work.handover) : data.views;
@@ -88,6 +92,10 @@ function Checklist({ data }: { data: AuditData }) {
   };
 
   const panel = current && <ControlPanel data={data} view={current} role={role} hideVerdict={hideVerdict} onStep={step} onDone={done} onClose={compact ? undefined : () => setOpenId(null)} />;
+  const exportButton = role !== "Junior" && data.views.length > 0 && (
+    <button type="button" className="pill" disabled={exporting} title="Unduh daftar periksa, detail, dan status. File internal, jangan dikirim ke klien."
+      onClick={() => { setExporting(true); void downloadChecklist(data, TEAM[role]).then((m) => { setExportError(m); setExporting(false); }); }}>{exporting ? "Menyiapkan…" : "Ekspor Excel"}</button>
+  );
   const waiting = data.views.filter((v) => v.group === "Menunggu Lead").length;
 
   return (
@@ -102,11 +110,13 @@ function Checklist({ data }: { data: AuditData }) {
         )}
         <button type="button" className="pill" onClick={() => setProfileOpen(true)}>Profil Audit</button>
         <button type="button" className="pill" aria-pressed={hideVerdict} onClick={() => setHideVerdict(!hideVerdict)}>Sembunyikan Putusan</button>
+        {(compact || !wide) && exportButton}
         {role === "Lead" && <Link className="pill" href={`/audit/lead?id=${audit.id}`}>Antrean Lead ({waiting})</Link>}
         {linked.map((a) => <Link key={a.id} className="pill" href={`/audit?id=${a.id}`}>Audit {a.profile.peran || "peran lain"}</Link>)}
       </Header>
 
       <main>
+        {exportError && <p className="error" role="alert">{exportError}</p>}
         {problem && (
           <div className={`alert row ${problem.stop ? "danger" : "warning"}`}>
             <span className="grow"><b>Pengujian terkunci.</b> {problem.message}</span>
@@ -172,6 +182,7 @@ function Checklist({ data }: { data: AuditData }) {
                   </select>
                 </>
               )}
+              {wide && !compact && exportButton}
             </div>
             <div className="list">
               {tab === "bukti" ? <EvidenceList data={data} codes={codes} query={q} role={role} locked={!!problem} onOpen={setOpenId} />

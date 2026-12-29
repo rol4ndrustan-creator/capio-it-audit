@@ -32,7 +32,7 @@ export async function fillControl(page: Page) {
   }
   const accept = form.getByRole("button", { name: /^Terima / });
   const rows = await form.locator(".evidence").count();
-  await expect(async () => expect((await accept.count()) + (await form.getByText(/^Dicek /).count())).toBe(rows)).toPass();
+  await expect(async () => expect((await accept.count()) + (await form.getByText(/^Sudah dicek oleh /).count())).toBe(rows)).toPass();
   for (let n = await accept.count(); n > 0; n--) { await accept.first().click(); await expect(accept).toHaveCount(n - 1); }
   await form.getByRole("button", { name: "Sesuai", exact: true }).click();
   const works = form.getByRole("button", { name: "Berjalan", exact: true });

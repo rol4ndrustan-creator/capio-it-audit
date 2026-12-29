@@ -1,4 +1,4 @@
-import type { ControlLabel, EvidenceStatus, StatusGroup, Verdict } from "@/audit-engine";
+import type { ControlLabel, EvidenceStatus, Role, StatusGroup, Verdict } from "@/audit-engine";
 
 export type Tone = "neutral" | "info" | "warning" | "danger" | "success" | "violet" | "orange" | "teal";
 
@@ -19,6 +19,12 @@ export const EVIDENCE_WORD: Record<EvidenceStatus, { word: string; tone: Tone }>
   "Perlu klarifikasi": { word: "Perlu diperbaiki", tone: "danger" },
   Valid: { word: "Diterima", tone: "success" },
   "Tidak ada (dikonfirmasi klien)": { word: "Tidak ada (dikonfirmasi klien)", tone: "neutral" },
+};
+/** What each demo role can do, shown in the role menu. */
+export const ROLE_HELP: Partial<Record<Role, string>> = {
+  Konsultan: "Mengisi profil, mengecek bukti, menguji kontrol, dan mengirimnya ke Lead. Tidak bisa menyetujui.",
+  Junior: "Mengisi hanya kontrol yang diserahkan konsultan, lalu mengembalikannya ke konsultan. Tidak bisa mengirim ke Lead.",
+  Lead: "Menyetujui lingkup, memvalidasi pasal, menjawab pertanyaan, dan menyetujui atau mengembalikan kontrol. Tidak bisa mengubah jawaban.",
 };
 export const LABEL_TONE: Record<ControlLabel, Tone> = { Wajib: "violet", Bersyarat: "orange", "Praktik baik": "teal", "Pasal belum dicek": "warning" };
 

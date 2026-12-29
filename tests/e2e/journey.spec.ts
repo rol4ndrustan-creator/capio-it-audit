@@ -174,7 +174,7 @@ test("the junior test script can be completed as written", async ({ page }) => {
     await page.locator(".item").filter({ has: page.getByText(c.id, { exact: true }) }).click();
     for (let n = 1; n <= c.documents; n++) {
       await form.getByRole("button", { name: /^Terima / }).first().click();
-      await expect(form.getByText(/^Dicek /)).toHaveCount(n);
+      await expect(form.getByText(/^Sudah dicek oleh /)).toHaveCount(n);
     }
     await pick("Hasil desain", "Sesuai");
     await pick("Hasil pelaksanaan", c.operation);

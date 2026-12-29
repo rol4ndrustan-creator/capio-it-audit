@@ -90,7 +90,7 @@ ul { padding-left: 20px; }
 /* Header */
 .header { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 24px; }
 .header img { display: block; width: auto; height: 32px; mix-blend-mode: multiply; }
-.menu { position: relative; }
+.menu { position: relative; margin-left: auto; }
 .menu summary { height: 36px; padding: 8px 14px; border-radius: var(--radius-pill); background: var(--surface); font: var(--text-small); font-weight: 600; list-style: none; white-space: nowrap; }
 .menu summary::-webkit-details-marker { display: none; }
 .menu-body { position: absolute; right: 0; z-index: 5; width: 260px; margin-top: 8px; padding: 16px; display: grid; gap: 12px; border-radius: var(--radius-field); background: var(--surface); box-shadow: var(--shadow-dialog); }

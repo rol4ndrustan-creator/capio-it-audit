@@ -39,7 +39,7 @@ Scope from `PROMPT.md` section 11, phase 2. Started at the owner's request on 29
 - **The AI file follows Capio's report template BI-02** (`src/audit-engine/report.ts`, `src/ui/report-pack.ts`): same chapters, numbers and tables. The template itself is not in this public repository. Its fixed sentences are marked "[SALIN DARI TEMPLATE]", so attach the template together with the file.
 - **The link from control to template area is a draft** until a Lead checks it. Other audit types keep the chapters and use the control groups as areas.
 - **Articles come only from the library,** also where the template prints its own.
-- **Area conclusions are proposals.** The app proposes the four template words from verdicts and levels. An open Medium finding, or open advice, always goes to the Lead.
+- **Area conclusions are proposals.** The app proposes the four template words from verdicts and levels. An open Medium finding, or open advice, always goes to the Lead. An area with an unfinished control has no conclusion yet.
 
 ## Still open
 

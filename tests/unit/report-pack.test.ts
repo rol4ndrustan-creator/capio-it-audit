@@ -61,6 +61,12 @@ describe("report material for an AI", () => {
 
   it("asks for the draft mark in every file", () => { for (const a of audits) expect(reportPack(dataOf(a), AT)).toContain("- Naskah laporan: DRAF"); });
 
+  it("gives the writer a place for every area in the data", () => {
+    for (const a of audits) {
+      const [plan, results] = reportPack(dataOf(a), AT).split("## 3. Data Audit");
+      for (const [, area] of results.matchAll(/^#### (4\.\d+ .+)$/gm)) expect(plan).toContain(area);
+    }
+  });
   it("names the file without the client", () => expect(packName(AT)).toMatch(/^Bahan Laporan \d{4}-\d\d-\d\d\.md$/));
 });
 
@@ -131,5 +137,10 @@ describe("report outline from the template", () => {
     const good = byCode("U02");
     const e07 = good.views.filter((v) => v.control.id === "E07");
     expect(areaConclusion(good.audit, e07)).toBe("Putusan Lead");
+    // One failed sample next to "Memenuhi": never "Memadai", and the file says why.
+    const d04 = good.views.filter((v) => v.control.id === "D04");
+    expect(d04[0].work.verdict).toBe("Memenuhi");
+    expect(areaConclusion(good.audit, d04)).toBe("Belum dapat disimpulkan");
+    expect(reportPack(dataOf(good.audit), AT)).toContain("belum selesai (Ada sampel gagal, jadi pelaksanaan bukan Berjalan)");
   });
 });

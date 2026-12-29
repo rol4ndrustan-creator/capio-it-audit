@@ -1,7 +1,8 @@
 import {
-  areaConclusion, articleKey, evidenceOf, findingLevel, findingStep, isSah, knownGaps, readyForQa, reportCanIssue, reportConclusion, reportItems, reportOutline, requestedEvidence, visibleProfile, type ControlView, type Level, type ReportOutline, type Verdict,
+  areaConclusion, articleKey, evidenceOf, findingLevel, findingStep, isSah, isFinished, knownGaps, readyForQa, reportCanIssue, reportConclusion, reportItems, reportOutline, requestedEvidence, visibleProfile, type ControlView, type Level, type ReportOutline, type Verdict,
 } from "@/audit-engine";
 import type { AuditData } from "./store";
+import { termsIn } from "./terms";
 import { EVIDENCE_WORD, formatDate, VERDICT_TONE } from "./words";
 
 const LEVELS: Level[] = ["Critical", "High", "Medium", "Low"];
@@ -55,9 +56,9 @@ Jika template laporan Capio dilampirkan, isi template itu. Pakai kalimat tetap, 
 2. Salin dasar aturan persis seperti tertulis di Bagian 3. Jangan mengubah nomor pasal atau meringkas namanya. Jika pasal, angka, atau tenggat di template tidak ada di Bagian 3 atau berbeda, pakai Bagian 3 dan catat perbedaannya setelah laporan.
 3. Kontrol berlabel "Praktik baik" adalah saran perbaikan (OFI). Jangan menulisnya sebagai pelanggaran aturan dan jangan menyebut kontrol itu wajib. Dasarnya tetap disalin persis, juga jika memuat kata "Pendukung".
 4. Jangan mengubah putusan, tingkat temuan, status, atau kesimpulan. Jangan melunakkan atau memperberatnya.
-5. Data yang kosong ditulis ${TODO} di tempatnya. Kalimat tetap yang hanya ada di template ditulis ${COPY} jika template tidak dilampirkan.
+5. Data yang kosong ditulis ${TODO} di tempatnya, kecuali format memberi kalimat lain. Kalimat tetap yang hanya ada di template ditulis ${COPY} jika template tidak dilampirkan.
 6. Biarkan kode dalam kurung siku, seperti [NAMA KLIEN], apa adanya. Tim audit akan menggantinya.
-7. Kontrol bertanda "belum disetujui Lead" dan pasal bertanda "belum divalidasi" harus tetap ditandai di laporan.
+7. Kontrol bertanda "belum selesai" atau "belum disetujui Lead" dan pasal bertanda "belum divalidasi" harus tetap ditandai di laporan.
 8. Jangan menulis bahwa hasil audit menjamin penerimaan, izin, atau persetujuan regulator.
 9. "Panduan uji" di 3.7 adalah panduan kerja, bukan bukti bahwa langkah itu dilakukan. Yang dilakukan tim audit tertulis di "Fakta" dan "Sampel".
 10. Temuan bertanda "belum dirilis Lead" tetap ditulis, dengan catatan itu di bawah judulnya.
@@ -75,7 +76,7 @@ Jika template laporan Capio dilampirkan, isi template itu. Pakai kalimat tetap, 
 
 /** The outline of Capio's report template. Its fixed sentences stay in the template: this repository is public. */
 const format = ({ yearly, areas, findings, improvements }: ReportOutline) => {
-  const tested = areas.filter((a) => a.views.length && !a.views.every((v) => v.control.minimum_by_package || v.control.id === "B08"));
+  const tested = areas.filter((a) => (yearly ? !["4.14", "4.15"].includes(a.no) : a.views.length) && !a.name.startsWith("Pemeriksaan Tambahan"));
   const minimum = areas.find((a) => a.no === "4.14" && yearly);
   const previous = areas.find((a) => a.name.startsWith("Tindak Lanjut"))!;
   const extra = yearly ? areas.filter((a) => a.name.startsWith("Pemeriksaan Tambahan")) : [];
@@ -95,42 +96,42 @@ ${yearly ? "Susunan ini mengikuti template BI-02, Laporan Audit Tahunan PJP." : 
 - Objek dan Dasar Audit: sistem, klien, jenis audit, dan batas penerimaan bukti.
 - Kesimpulan Audit: satu usulan dari 3.4 dan alasannya.
 - Tabel 3 Status per area: Area, Kesimpulan, Butir terkait. Satu baris untuk ${yearly ? `4.2 sampai 4.13${extra.length ? ` dan ${extra.map((a) => a.no).join(", ")}` : ""}` : "setiap area di 3.7"}.
-- Tabel 4 Jumlah butir: Temuan Open dan Temuan Closed terverifikasi, per Critical, High, Medium, Low. Lalu satu kalimat jumlah butir klarifikasi dan butir yang buktinya belum diberikan.
+- Tabel 4 Jumlah butir: Temuan Open dan Temuan Closed terverifikasi, per Critical, High, Medium, Low. Tambah kolom Belum dinilai jika ada. Lalu satu kalimat jumlah butir klarifikasi dan butir yang buktinya belum diberikan.
 - Tempat tanda tangan Lead IT Auditor.
 
 **BAB I PENDAHULUAN.**
 - 1.1 Latar Belakang. Kewajiban audit hanya dari kontrol di 3.7 yang mengaturnya${yearly ? " (B05 atau B06, dan I02)" : ""}.
 - 1.2 Tujuan Audit: ${COPY}.
 - 1.3 Ruang Lingkup: Tabel 5, Komponen dan Cakupan.
-- 1.4 Pelaksanaan dan Tim: Tabel 6 Prosedur (Prosedur, Jumlah, Rincian), tahapan audit, dan Tabel 7 Tim audit (Nama, Peran, Sertifikasi dan masa berlaku).
+- 1.4 Pelaksanaan dan Tim: Tabel 6 Prosedur (Prosedur, Jumlah, Rincian) dengan baris pemeriksaan dokumen, uji desain, uji pelaksanaan, dan uji sampel, dihitung dari 3.7 dan 3.8; baris wawancara dan kunjungan ditulis ${TODO}. Lalu tahapan audit, dan Tabel 7 Tim audit (Nama, Peran, Sertifikasi dan masa berlaku).
 - 1.5 Kriteria Penilaian: Tabel 8 Kesimpulan aspek, Tabel 9 Kategori butir, Tabel 10 Tingkat risiko, dan matriks kemungkinan x dampak. Skor 12-16 Critical, 8-11 High, 4-7 Medium, 1-3 Low. Temuan berstatus Closed hanya jika bukti perbaikan sudah diverifikasi auditor.
 - 1.6 Keterbatasan: batas pengujian di 3.2, bukti yang belum diterima, dan butir R.
 
 **BAB II GAMBARAN UMUM.** 2.1 Profil dan Status Izin (Tabel 11), 2.2 Struktur Organisasi, 2.3 Proses Bisnis dan Alur Transaksi, 2.4 Arsitektur dan Topologi, 2.5 Perubahan sejak Audit Sebelumnya (Tabel 12). Aplikasi tidak menyimpan data untuk 2.2 sampai 2.5. Tulis ${TODO}, jangan mengarang.
 
-**BAB III DASAR HUKUM DAN STANDAR ACUAN.** Tabel 13: No, Peraturan, Dipakai untuk. Isi dari 3.5 saja. Lalu Daftar Singkatan untuk singkatan yang dipakai di laporan.
+**BAB III DASAR HUKUM DAN STANDAR ACUAN.** Tabel 13: No, Peraturan, Dipakai untuk. Isi dari 3.5 saja, dengan keterangan di sana sebagai "Dipakai untuk". Lalu Daftar Singkatan dari 3.9. Singkatan yang tidak ada di 3.9 ditulis ${TODO}.
 
 **BAB IV HASIL AUDIT.**
 - 4.1 Rekapitulasi: jumlah kontrol dan jumlah tiap putusan.
-- ${tested.length ? `${tested.map((a) => `${a.no} ${a.name}`).join("; ")}. ` : ""}Setiap area satu tabel dua kolom: Kriteria, Prosedur audit, Bukti, Kondisi, Keterbatasan, Kesimpulan, Butir terkait. Kriteria memuat semua dasar kontrol di area itu. Kondisi menyebut fakta setiap kontrol dengan kodenya.${yearly ? " Area tanpa kontrol tetap ditulis, dengan kesimpulan Di luar lingkup." : ""}
+- ${tested.length ? `${tested.map((a) => `${a.no} ${a.name}`).join("; ")}. ` : ""}Setiap area satu tabel dua kolom: Kriteria, Prosedur audit, Bukti, Kondisi, Keterbatasan, Kesimpulan, Butir terkait. Kriteria memuat semua dasar kontrol di area itu. Kondisi menyebut fakta setiap kontrol dengan kodenya. Jika ada "Angka minimum paket", tulis di Kriteria.${yearly ? " Area tanpa kontrol tetap ditulis, dengan kesimpulan Di luar lingkup." : ""}
 ${minimum ? `- 4.14 ${minimum.name}: Tabel 14 dengan kolom Persyaratan, Ketentuan untuk paket klien, Bukti, Putusan. Isi dari "Angka minimum paket" di 3.7. ${minimum.views.length ? "" : "Tidak ada kontrol ini di audit ini. Tulis Di luar lingkup."}
 ` : ""}- ${previous.no} ${previous.name}: Tabel 15 dengan kolom Kode, Temuan lama, Bukti yang diverifikasi, Status. Daftar temuan lama tidak ada di aplikasi. Tulis ${TODO}${previous.views.length ? " dan tambahkan hasil kontrol B08" : ""}.
 - ${findings} Temuan dan Butir Pemeriksaan: rekap (No, Temuan, Kriteria, Tingkat, Status, PIC dan target), lalu satu subbab per temuan, "T-01 Judul" dan seterusnya, dengan tabel di bawah. Setelah itu tabel butir R: Kode, Kontrol, Batasan, Dampak pada kesimpulan.
-- ${improvements} Peluang Perbaikan: Kode (OFI-01 dan seterusnya), Saran, Manfaat.
+- ${improvements} Peluang Perbaikan: Kode (OFI-01 dan seterusnya), Saran, Manfaat. Di bawah tabel, tulis kondisi, dasar, bukti, dan status setiap OFI dari 3.6.
 ${extra.length ? `- ${extra.map((a) => `${a.no} ${a.name}`).join("; ")}: bagian di luar template, dengan tabel area yang sama.
 ` : ""}
 Tabel untuk setiap temuan:
 
 | Bagian | Isi |
 |---|---|
-| Kategori | Temuan terkonfirmasi |
+| Kategori | Temuan terkonfirmasi. Jika belum dirilis Lead, tulis Draf temuan |
 | Tingkat dan skor | Tingkat, kemungkinan x dampak = skor, dan alasan skor |
 | Kriteria | Dasar aturan persis, lalu ringkasan aturannya |
 | Kondisi | Apa yang ditemukan, dengan jumlah, sampel, dan kode bukti |
 | Sebab | Sesuai data |
 | Dampak | Sesuai data |
 | Rekomendasi | Sesuai data |
-| Tanggapan manajemen | Tanggapan, PIC, dan target. Jika belum ada, tulis pernyataan belum ada per tanggal |
+| Tanggapan manajemen | Tanggapan, PIC, dan target. Jika data berbunyi "Belum ada per" sebuah tanggal, salin kalimat itu |
 | Verifikasi auditor | Sesuai data |
 | Status | Sesuai data |
 
@@ -174,7 +175,7 @@ export function reportPack(data: AuditData, at: string): string {
   function score(v: ControlView) { const f = audit.findings[v.control.id]; return (f.likelihood ?? 0) * (f.impactScore ?? 0); }
   const count = <T,>(list: T[], test: (x: T) => boolean) => list.filter(test).length;
   const docs = (codes: string[]) => codes.map((c) => `${c} ${names.get(c)}`).join("; ");
-  const flags = (v: ControlView) => [v.group !== "Lengkap" && "belum disetujui Lead", !ctx.validations[articleKey(library, audit.profile, v.control)] && "pasal belum divalidasi"].filter(Boolean).join(", ");
+  const flags = (v: ControlView) => [!isFinished(v.group) && `belum selesai (${m(v.status.message)})`, v.group !== "Lengkap" && "belum disetujui Lead", !ctx.validations[articleKey(library, audit.profile, v.control)] && "pasal belum divalidasi"].filter(Boolean).join(", ");
   const sample = ({ control, work: { sample: s, operation } }: ControlView) =>
     control.sample_frequency && operation && operation !== "Tidak diuji" ? `populasi ${s.population ?? TODO}, diuji ${s.tested ?? TODO}, gagal ${s.failed ?? TODO}, cara memilih: ${or(s.method)}, item: ${or(s.items)}` : control.sample_frequency ? "" : "tidak diminta untuk kontrol ini";
   const field = (label: string, value: string) => (value ? [`- ${label}: ${value}`] : []);
@@ -253,6 +254,9 @@ export function reportPack(data: AuditData, at: string): string {
       const e = evidenceOf(ctx.evidence, c);
       return `- ${c} ${names.get(c)}: ${EVIDENCE_WORD[e.status].word}${isSah(e) ? `, dicek ${formatDate(e.checked!.at)}` : ""}`;
     }), "",
+    "### 3.9 Istilah dan Singkatan", "",
+    "Penjelasan ini draf Capio, belum dicek Lead, dan bukan kutipan aturan.", "",
+    ...termsIn(views.map(({ control: c }) => [c.title, c.rule_summary, c.pass_if, c.fail_if, c.test_design, c.test_operation].join("\n")).join("\n")).map((t) => `- ${t.term}: ${t.meaning}${t.check ? " (belum dicek ke teks resmi)" : ""}`), "",
   ];
   return lines.join("\n");
 }

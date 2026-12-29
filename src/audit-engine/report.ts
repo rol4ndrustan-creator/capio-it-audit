@@ -1,5 +1,5 @@
 import { findingLevel, findingType } from "./findings";
-import type { ControlView } from "./status";
+import { isFinished, type ControlView } from "./status";
 import type { Audit } from "./types";
 
 /**
@@ -81,7 +81,8 @@ export function areaConclusion(audit: Audit, views: ControlView[]): AreaConclusi
   const open = unsolved.filter((v) => findingType(v.control.label) !== "Saran perbaikan").map((v) => audit.findings[v.control.id]);
   const levels = open.map(findingLevel);
   if (levels.some((l) => l === "Critical" || l === "High")) return "Belum memadai";
-  if (rows.some((v) => !v.work.verdict || v.work.verdict === "Bukti belum cukup")) return "Belum dapat disimpulkan";
+  // A control still on the consultant's desk may contradict itself, such as a failed sample next to "Memenuhi".
+  if (rows.some((v) => !isFinished(v.group) || !v.work.verdict || v.work.verdict === "Bukti belum cukup")) return "Belum dapat disimpulkan";
   // Open advice breaks no rule, but the area is not simply fine either.
   if (!unsolved.length) return "Memadai";
   if (open.length < unsolved.length) return "Putusan Lead";

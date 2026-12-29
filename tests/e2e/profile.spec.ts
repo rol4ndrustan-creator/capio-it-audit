@@ -7,7 +7,6 @@ for (const g of raw.golden_tests)
   test(`profile gives the right scope: ${g.name}`, async ({ page }) => {
     await page.goto("./");
     await page.getByRole("button", { name: "Audit Baru" }).click();
-  await openSteps(page);
     for (const q of raw.profile_questions) {
       const value = (g.profile as Record<string, string | undefined>)[q.key];
       if (!value || label.get(q.key)!.answered_by === "lead") continue;

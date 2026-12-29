@@ -23,7 +23,11 @@ export async function openDemo(page: Page, name: "Contoh SNAP" | "Contoh BI PJP 
 export async function openSteps(page: Page) {
   const closed = page.locator(".step-head[aria-expanded=false]");
   await page.locator(".step").first().waitFor();
-  for (let n = await closed.count(); n > 0; n--) { await closed.first().click(); await expect(closed).toHaveCount(n - 1); }
+  // An answer can add a section a moment later, so look again until none is closed.
+  await expect(async () => {
+    while (await closed.count()) await closed.first().click({ timeout: 1000 });
+    await expect(closed).toHaveCount(0, { timeout: 200 });
+  }).toPass({ timeout: 8000 });
 }
 
 /** The steps at the top of an audit. Their names also hold the current count. */

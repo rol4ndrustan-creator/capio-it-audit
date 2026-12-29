@@ -1,12 +1,12 @@
-# Proposed simpler wording for the controls
+# Simpler wording for the controls, library 0.6
 
-**Status: proposal, not applied.** The library is the source of truth, so nothing changes until the owner approves. 42 texts, titles and test instructions only.
+**Status: approved by the owner and applied on 29 December 2026.** 42 texts, titles and test instructions only.
 
 The rule summary, "Memenuhi jika" and "Tidak memenuhi jika" are left out on purpose: CLAUDE.md rule 1 forbids rewording them. The app explains their terms under "Arti Istilah" instead.
 
-If approved, the texts go into a new library version. Audits and article validations belong to one library version, so this should happen before real audits start.
+Audits started on version 0.5 keep the old texts, from `data/audit-library-0.5.json`. Article validations belong to one library version, so a Lead validates again for 0.6.
 
-| Kontrol | Bagian | Sekarang | Usulan |
+| Kontrol | Bagian | Versi 0.5 | Versi 0.6 |
 |---|---|---|---|
 | B08 | Cara uji pelaksanaan | Uji ulang temuan berstatus Closed. Lihat kondisi hari ini. | Uji ulang temuan yang sudah ditandai selesai. Lihat kondisi hari ini. |
 | C02 | Judul | Risk register siber lengkap dan mutakhir | Daftar risiko siber lengkap dan terbaru |

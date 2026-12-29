@@ -1,6 +1,6 @@
 {
  "status": "Draf, belum dicek Lead",
- "library_version": "0.5",
+ "library_version": "0.6",
  "note": "Fictional samples. Based only on pass_if, fail_if and rule_summary of each control. Not regulation.",
  "samples": {
   "S01": {

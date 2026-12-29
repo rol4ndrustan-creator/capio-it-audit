@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { activeControls, articleKey, effectiveControl, evaluate, requestedEvidence, unknownControls, visibleProfile, type Profile, type Rule } from "@/audit-engine";
+import { currentLibrary, getLibrary } from "@/library";
 import { integrityProblems, parseLibrary, type Library } from "@/library/schema";
 import raw from "../../data/audit-library.json";
 import { audit, control, golden, library } from "./helpers";
@@ -20,6 +21,17 @@ describe("library", () => {
     broken.controls[0].evidence = ["BKT-999"];
     expect(() => parseLibrary(broken)).toThrow(/unknown evidence BKT-999/);
     expect(() => parseLibrary({ ...copy(), extra: 1 })).toThrow();
+  });
+});
+
+describe("library versions", () => {
+  it("0.6 differs from 0.5 only in 42 titles and test instructions, never in a rule", () => {
+    const old = getLibrary("0.5")!;
+    expect(currentLibrary.meta.version).toBe("0.6");
+    const editable = ["title", "test_design", "test_operation"] as const;
+    const blank = (l: Library) => ({ ...l, meta: null, controls: l.controls.map((c) => ({ ...c, title: "", test_design: "", test_operation: "" })) });
+    expect(blank(currentLibrary)).toEqual(blank(old));
+    expect(old.controls.flatMap((c, i) => editable.filter((k) => c[k] !== currentLibrary.controls[i][k]))).toHaveLength(42);
   });
 });
 

@@ -1,6 +1,6 @@
 {
  "status": "Draf, belum dicek Lead",
- "library_version": "0.5",
+ "library_version": "0.6",
  "note": "Help texts in plain words. Not regulation and not from the library. Terms with check=true must be compared with the official text by a Lead.",
  "terms": [
   {

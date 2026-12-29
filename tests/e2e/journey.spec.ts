@@ -192,3 +192,30 @@ test("the junior test script can be completed as written", async ({ page }) => {
   }
   await expect(page.locator(".overview h2")).toContainText("3 dari 19");
 });
+
+test("an audit started on library 0.5 still opens and saves, with its own texts", async ({ page }) => {
+  await openDemo(page, "Contoh BI PJP Tahunan");
+  await expect(page.locator(".item", { hasText: "D08" })).toContainText("Batas jaringan");
+  await page.evaluate(() => new Promise<void>((resolve, reject) => {
+    const open = indexedDB.open("capio-audit");
+    open.onerror = () => reject(open.error);
+    open.onsuccess = () => {
+      const tx = open.result.transaction("state", "readwrite");
+      const cursor = tx.objectStore("state").openCursor();
+      cursor.onsuccess = () => {
+        const c = cursor.result;
+        if (!c) return;
+        if (String(c.key).startsWith("audits/")) c.update({ ...c.value, libraryVersion: "0.5" });
+        c.continue();
+      };
+      tx.oncomplete = () => { open.result.close(); resolve(); };
+    };
+  }));
+  await page.reload();
+  const row = page.locator(".item", { hasText: "D08" });
+  await expect(row).toContainText("Perimeter jaringan");
+  await row.click();
+  await page.getByRole("group", { name: "Hasil desain" }).getByRole("button", { name: "Sesuai", exact: true }).click();
+  await page.getByRole("button", { name: "Tutup", exact: true }).click();
+  await expect(row).toContainText("Sedang dikerjakan");
+});

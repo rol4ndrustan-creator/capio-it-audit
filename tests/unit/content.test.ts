@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { knownGaps } from "@/audit-engine";
+import { getLibrary } from "@/library";
 import help from "../../data/help-draft.json";
 import { termsIn } from "@/ui/terms";
 import drafts from "../../data/samples-draft.json";
@@ -17,7 +18,7 @@ describe("draft samples", () => {
 });
 
 describe("help texts", () => {
-  const texts = library.controls.map((c) => [
+  const texts = [library, getLibrary("0.5")!].flatMap((l) => l.controls).map((c) => [
     c.title, c.rule_summary, c.pass_if, c.fail_if, c.test_design, c.test_operation, c.common_mistake, c.example_note,
     ...Object.values(c.minimum_by_package ?? {}), ...c.evidence.map((code) => library.evidence.find((e) => e.code === code)!.name),
   ].join("\n"));
@@ -26,7 +27,7 @@ describe("help texts", () => {
     expect(Object.keys(help.evidence).sort()).toEqual(library.evidence.map((e) => e.code).sort());
     for (const [code, h] of Object.entries(help.evidence)) expect(h.contains && h.example, code).toBeTruthy();
   });
-  it("hold no term that the library does not use", () => {
+  it("hold no term that no library version uses", () => {
     const used = new Set(texts.flatMap((t) => termsIn(t).map((x) => x.term)));
     expect(help.terms.map((t) => t.term).filter((t) => !used.has(t))).toEqual([]);
   });

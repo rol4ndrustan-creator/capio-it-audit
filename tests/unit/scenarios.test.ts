@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { activeControls, applyAction, controlViews, EMPTY_WORKSPACE, positiveConclusion, profileProblems, readyForQa, type Workspace } from "@/audit-engine";
+import { activeControls, applyAction, controlViews, EMPTY_WORKSPACE, findingStep, positiveConclusion, profileProblems, readyForQa, type Workspace } from "@/audit-engine";
 import { TEAM } from "@/ui/demo";
 import { scenarioSteps } from "@/ui/demo-scenarios";
 import { AT, library } from "./helpers";
@@ -16,8 +16,8 @@ const status = (code: string, id: string) => views(code).find((v) => v.control.i
 const tally = (code: string) => views(code).reduce<Record<string, number>>((t, v) => ({ ...t, [v.group]: (t[v.group] ?? 0) + 1 }), {});
 
 describe("test data", () => {
-  it("has 13 audits, all fictional and all types of library profile it promises", () => {
-    expect(Object.values(ws.audits).map((a) => a.profile.nama.slice(0, 3)).sort()).toEqual(["U01", "U02", "U03", "U04", "U05", "U06", "U07", "U08", "U09", "U09", "U10", "U11", "U12"]);
+  it("has 16 audits, all fictional and all types of library profile it promises", () => {
+    expect(Object.values(ws.audits).map((a) => a.profile.nama.slice(0, 3)).sort()).toEqual(["U01", "U02", "U03", "U04", "U05", "U06", "U07", "U08", "U09", "U09", "U10", "U11", "U12", "U13", "U14", "U15"]);
     expect(Object.values(ws.audits).every((a) => a.profile.nama.includes("PT Contoh Pay Indonesia"))).toBe(true);
     expect(new Set(Object.values(ws.audits).map((a) => a.profile.jenis)).size).toBe(library.profile_questions.find((q) => q.key === "jenis")!.options!.length);
   });
@@ -148,6 +148,15 @@ describe("test data", () => {
     expect(readyForQa(ctx("U03"), find("U03")).answer).toBe("Ya");
     expect(positiveConclusion(ctx("U03"), find("U03")).answer).toBe("Ya");
     for (const c of ["U01", "U02", "U04", "U08"]) expect(readyForQa(ctx(c), find(c)).answer).toBe("Tidak");
+  });
+  it("has findings in every stage, an audit ready for QA, and an issued report", () => {
+    const f = Object.values(find("U13").findings);
+    expect(f.map(findingStep)).toEqual(["Draf", "Dikembalikan", "Menunggu Lead", "Dirilis", "Dirilis", "Dirilis", "Dirilis"]);
+    expect(f.slice(3).map((x) => x.status)).toEqual(["Open", "In Progress", "In Progress", "Closed terverifikasi"]);
+    expect(readyForQa(ctx("U14"), find("U14")).answer).toBe("Ya");
+    expect(positiveConclusion(ctx("U14"), find("U14")).answer).toBe("Putusan Lead");
+    expect(Object.keys(find("U14").qa)).toHaveLength(4);
+    expect(find("U15").release.issued?.conclusion).toBe("Tidak");
   });
   it("marks seeded article validations as demo", () => {
     expect(Object.values(ws.validations).every((v) => v.demo)).toBe(true);

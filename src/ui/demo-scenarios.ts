@@ -1,5 +1,5 @@
 import {
-  activeControls, addDays, jakartaDate, requestedEvidence, type Action, type Control, type EvidencePatch, type Role, type WorkPatch,
+  activeControls, addDays, jakartaDate, requestedEvidence, type Action, type Control, type EvidencePatch, type FindingPatch, type Role, type WorkPatch,
 } from "@/audit-engine";
 import { currentLibrary as library } from "@/library";
 import { approveScope, demoProfile } from "./demo";
@@ -64,9 +64,32 @@ class Builder {
     for (const controlId of ids) this.add("Lead", { type: "approve", auditId: this.id, controlId });
     return this;
   }
+  /** Every control passes, except the ones named, and all are approved. */
+  everything(failed: Record<string, Result> = {}) {
+    const ids = this.controls.map((c) => c.id);
+    this.evidence(this.evidenceOf(ids));
+    for (const id of ids) this.work(id, failed[id]);
+    return this.approved(...ids);
+  }
+  finding(controlId: string, patch: FindingPatch) {
+    return this.add("Konsultan", { type: "setFinding", auditId: this.id, controlId, patch });
+  }
+  sendFinding(controlId: string, patch: FindingPatch = WRITTEN) {
+    return this.finding(controlId, patch).add("Konsultan", { type: "sendFinding", auditId: this.id, controlId });
+  }
+  releaseFinding(controlId: string, patch: FindingPatch = WRITTEN) {
+    return this.sendFinding(controlId, patch).add("Lead", { type: "releaseFinding", auditId: this.id, controlId });
+  }
 }
 
-/** Thirteen fictional audits for the use case tests in docs/use-case-test.xlsx. */
+const WRITTEN: FindingPatch = {
+  cause: "Belum ada orang yang ditunjuk untuk memeriksa hasilnya setiap bulan.", impact: "Kesalahan bisa terlambat diketahui.",
+  recommendation: "Tunjuk penanggung jawab dan catat hasil pemeriksaan bulanan.", likelihood: 2, impactScore: 3, scoreReason: "Pernah terjadi satu kali pada periode audit, dampaknya terbatas (contoh fiktif).",
+};
+const FAILED: Result = { operation: "Ada pengecualian", verdict: "Tidak memenuhi", facts: facts("catatan pelaksanaan", "4 catatan", "3 sesuai", "catatan CTH-04 tidak lengkap") };
+const PARTLY: Result = { ...FAILED, verdict: "Memenuhi sebagian" };
+
+/** Sixteen fictional audits for the use case tests in docs/use-case-test.xlsx. */
 export function scenarioSteps(newId: () => string, now = new Date()): Step[] {
   const today = jakartaDate(now);
   const start = (code: string, name: string, golden: string, profile: Record<string, string> = {}) =>
@@ -172,6 +195,36 @@ export function scenarioSteps(newId: () => string, now = new Date()): Step[] {
 
   // U12: the largest scope, before any work.
   all.push(start("U12", "Lingkup Terbesar", "tahunan_snap").open());
+
+  // U13: one finding in every stage.
+  const u13 = start("U13", "Semua Tahap Temuan", "umum").open();
+  const [a, b, c, d, e, f, g] = u13.controls.map((x) => x.id);
+  u13.everything({ [a]: FAILED, [b]: FAILED, [c]: PARTLY, [d]: FAILED, [e]: PARTLY, [f]: FAILED, [g]: PARTLY })
+    .sendFinding(b).add("Lead", { type: "returnFinding", auditId: u13.id, controlId: b, note: "Tulis siapa yang seharusnya memeriksa." })
+    .sendFinding(c)
+    .releaseFinding(d, { ...WRITTEN, likelihood: 3, impactScore: 4 })
+    .releaseFinding(e, { ...WRITTEN, likelihood: 1, impactScore: 2 }).finding(e, { clientResponse: "Kami setuju dan sedang menyusun jadwal pemeriksaan.", pic: "Tono Contoh", target: addDays(today, 45), status: "In Progress" })
+    .releaseFinding(f, { ...WRITTEN, likelihood: 2, impactScore: 4 }).finding(f, { clientResponse: "Kami setuju. Catatan sudah dilengkapi.", pic: "Tono Contoh", target: addDays(today, 7), status: "In Progress", repairEvidence: link("perbaikan-1") })
+    .releaseFinding(g).finding(g, { clientResponse: "Kami setuju. Sudah diperbaiki.", pic: "Tono Contoh", target: today, status: "In Progress", repairEvidence: link("perbaikan-2") })
+    .add("Lead", { type: "closeFinding", auditId: u13.id, controlId: g });
+  all.push(u13);
+
+  // U14: ready for QA. One finding leaves the conclusion to the Lead, and four checks are done.
+  const answered: FindingPatch = { clientResponse: "Kami setuju dan akan memperbaikinya.", pic: "Tono Contoh", target: addDays(today, 30) };
+  const u14 = start("U14", "Siap untuk QA", "umum").open();
+  const partly = u14.controls.find((x) => x.label !== "Wajib")!.id;
+  u14.everything({ [partly]: FAILED }).releaseFinding(partly).finding(partly, answered);
+  for (const { no } of library.qa_checks.slice(0, 4)) u14.add("QA", { type: "setQa", auditId: u14.id, no, result: "Lulus", reason: "" });
+  all.push(u14);
+
+  // U15: a BI PJP audit whose report is out.
+  const u15 = start("U15", "Laporan Sudah Terbit", "perubahan").open();
+  const minor = u15.controls.find((x) => x.label !== "Wajib")!.id;
+  u15.everything({ [minor]: PARTLY }).releaseFinding(minor).finding(minor, answered);
+  for (const { no } of library.qa_checks) u15.add("QA", { type: "setQa", auditId: u15.id, no, result: "Lulus", reason: "" });
+  u15.add("Lead", { type: "sign", auditId: u15.id, as: "lead" }).add("QA", { type: "sign", auditId: u15.id, as: "qa" }).add("Penandatangan", { type: "sign", auditId: u15.id, as: "signatory" })
+    .add("Lead", { type: "issueReport", auditId: u15.id });
+  all.push(u15);
 
   return all.flatMap((b) => b.steps);
 }

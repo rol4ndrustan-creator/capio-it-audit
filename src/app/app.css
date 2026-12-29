@@ -116,6 +116,9 @@ a.item.queue { grid-template-columns: minmax(0, 1fr) auto; }
 .item-text b { font-weight: 500; }
 .document { display: grid; gap: 6px; padding: 14px 24px; border-top: 1px solid var(--line); }
 
+.decision { display: grid; grid-template-columns: 180px 150px minmax(0, 1fr); gap: 4px 12px; align-items: baseline; padding: 14px 24px; border-top: 1px solid var(--line); }
+.stack.tight { gap: 4px; }
+
 /* Control panel */
 dialog { display: flex; flex-direction: column; width: 780px; max-width: calc(100vw - 32px); max-height: calc(100dvh - 48px); margin: auto; padding: 0; border: 0; border-radius: var(--radius-dialog); color: var(--ink); background: var(--surface); box-shadow: var(--shadow-dialog); overflow: hidden; }
 dialog:not([open]) { display: none; }
@@ -159,6 +162,8 @@ details > :not(summary) { margin-top: 8px; }
   .sessions button { padding: 12px 14px; }
   .pad, .document, .item, .group > h2 > button { padding-left: 14px; padding-right: 14px; }
   .item { gap: 8px; }
+  .decision { grid-template-columns: minmax(0, 1fr) auto; padding: 14px; }
+  .decision ul { grid-column: 1 / -1; }
   .tools { flex-wrap: nowrap; overflow-x: auto; }
   .tools > * { flex: none; }
   .next { text-align: left; }

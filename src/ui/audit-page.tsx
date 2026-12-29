@@ -2,10 +2,11 @@
 import Link from "next/link";
 import { useState } from "react";
 import {
-  addDays, evidenceOf, isFinished, isSah, jakartaDate, nextControl, profileProblems, requestedEvidence, type ControlView, type Role, type StatusGroup,
+  addDays, can, evidenceOf, findingStep, isFinished, isObsolete, isSah, jakartaDate, nextControl, profileProblems, requestedEvidence, type ControlView, type Role, type StatusGroup,
 } from "@/audit-engine";
 import { ControlPanel } from "./control-panel";
 import { TEAM } from "./demo";
+import { FindingDialog, FindingRow } from "./finding-panel";
 import { EvidenceRow } from "./evidence-row";
 import { downloadChecklist } from "./export";
 import { AutoField, Badge, Bar, Dialog, Notice } from "./parts";
@@ -35,13 +36,14 @@ function Checklist({ data }: { data: AuditData }) {
   const compact = density === "ringkas" && wide;
   const { ws } = useWorkspace();
 
-  const [tab, setTab] = useState<"kontrol" | "bukti">("kontrol");
+  const [tab, setTab] = useState<"kontrol" | "bukti" | "temuan">("kontrol");
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<StatusGroup | "junior" | "">("");
   const [label, setLabel] = useState("");
   const [grouping, setGrouping] = useState<Grouping>("sesi");
   const [closed, setClosed] = useState<string[]>([]);
   const [openId, setOpenId] = useState<string | null>(null);
+  const [findingId, setFindingId] = useState<string | null>(null);
   const [profileOpen, setProfileOpen] = useState(false);
   const [hideVerdict, setHideVerdict] = useState(false);
   const [exporting, setExporting] = useState(false);
@@ -89,12 +91,15 @@ function Checklist({ data }: { data: AuditData }) {
     requestAnimationFrame(() => document.getElementById(`grup-${name}`)?.scrollIntoView());
   };
 
-  const panel = current && <ControlPanel data={data} view={current} role={role} hideVerdict={hideVerdict} onStep={step} onDone={done} onClose={compact ? undefined : () => setOpenId(null)} />;
+  const panel = current && <ControlPanel data={data} view={current} role={role} hideVerdict={hideVerdict} onStep={step} onDone={done} onFinding={() => setFindingId(current.control.id)} onClose={compact ? undefined : () => setOpenId(null)} />;
   const exportButton = data.views.length > 0 && (
     <button type="button" className="pill" disabled={exporting} title="Unduh daftar periksa, detail, dan status. File internal, jangan dikirim ke klien."
       onClick={() => { setExporting(true); void downloadChecklist(data, TEAM[role]).then((m) => { setExportError(m); setExporting(false); }); }}>{exporting ? "Menyiapkan…" : "Ekspor Excel"}</button>
   );
-  const waiting = data.views.filter((v) => v.group === "Menunggu Lead").length;
+  const findings = views.filter((v) => audit.findings[v.control.id]);
+  const waiting = data.views.filter((v) => v.group === "Menunggu Lead").length + findings.filter((v) => findingStep(audit.findings[v.control.id]) === "Menunggu Lead").length;
+  const tester = can(role, "setWork");
+  const finding = views.find((v) => v.control.id === findingId);
 
   return (
     <div className={compact ? "page compact" : "page"}>
@@ -110,11 +115,13 @@ function Checklist({ data }: { data: AuditData }) {
         <button type="button" className="pill" aria-pressed={hideVerdict} onClick={() => setHideVerdict(!hideVerdict)}>Sembunyikan Putusan</button>
         {(compact || !wide) && exportButton}
         {role === "Lead" && <Link className="pill" href={`/audit/lead?id=${audit.id}`}>Antrean Lead ({waiting})</Link>}
+        <Link className="pill" href={`/audit/rilis?id=${audit.id}`}>QA dan Rilis</Link>
         {linked.map((a) => <Link key={a.id} className="pill" href={`/audit?id=${a.id}`}>Audit {a.profile.peran || "peran lain"}</Link>)}
       </Header>
 
       <main>
         {exportError && <p className="error" role="alert">{exportError}</p>}
+        {audit.release.issued && <p className="alert info"><b>Laporan sudah terbit.</b> Isi audit terkunci. Tindak lanjut temuan masih bisa dicatat.</p>}
         {problem && (
           <div className={`alert row ${problem.stop ? "danger" : "warning"}`}>
             <span className="grow"><b>Pengujian terkunci.</b> {problem.message}</span>
@@ -129,7 +136,7 @@ function Checklist({ data }: { data: AuditData }) {
               <p className="muted">{all.approved} disetujui Lead, {all.finished - all.approved} menunggu Lead · Bukti {accepted} dari {codes.length} diterima</p>
               <Bar {...all} />
             </div>
-            {!problem && role !== "Lead" && (
+            {!problem && tester && !audit.release.issued && (
               <div className="next">
                 {suggestion ? <><button type="button" className="btn primary" onClick={() => setOpenId(suggestion.id)}>Lanjutkan {suggestion.id}</button><p className="muted small">{suggestion.reason}</p></>
                   : <p className="muted">{all.total ? "Semua kontrol sudah dikirim. Menunggu Lead." : "Isi profil untuk melihat kontrol."}</p>}
@@ -165,7 +172,8 @@ function Checklist({ data }: { data: AuditData }) {
             <div className="tools" role="search">
               <button type="button" className="pill" aria-pressed={tab === "kontrol"} onClick={() => setTab("kontrol")}>Kontrol</button>
               <button type="button" className="pill" aria-pressed={tab === "bukti"} onClick={() => setTab("bukti")}>Bukti</button>
-              <input type="search" placeholder={tab === "kontrol" ? "Cari pasal atau kontrol" : "Cari dokumen"} aria-label="Cari" value={query} onChange={(e) => setQuery(e.target.value)} />
+              <button type="button" className="pill" aria-pressed={tab === "temuan"} onClick={() => setTab("temuan")}>Temuan ({findings.length})</button>
+              <input type="search" placeholder={{ kontrol: "Cari pasal atau kontrol", bukti: "Cari dokumen", temuan: "Cari temuan" }[tab]} aria-label="Cari" value={query} onChange={(e) => setQuery(e.target.value)} />
               {tab === "kontrol" && (
                 <>
                   <select aria-label="Kelompokkan" value={grouping} onChange={(e) => setGrouping(e.target.value as Grouping)}>
@@ -184,7 +192,8 @@ function Checklist({ data }: { data: AuditData }) {
               {wide && !compact && exportButton}
             </div>
             <div className="list">
-              {tab === "bukti" ? <EvidenceList data={data} codes={codes} query={q} role={role} locked={!!problem} onOpen={setOpenId} />
+              {tab === "bukti" ? <EvidenceList data={data} codes={codes} query={q} role={role} locked={!!problem || !!audit.release.issued} onOpen={setOpenId} />
+                : tab === "temuan" ? <FindingList data={data} views={findings} query={q} onOpen={setFindingId} />
                 : [...groups].map(([name, list]) => {
                   const isClosed = closed.includes(name) && !q && !filter && !label;
                   return (
@@ -204,6 +213,7 @@ function Checklist({ data }: { data: AuditData }) {
       </main>
 
       {!compact && panel && <Dialog labelledBy="panel-title" onClose={() => setOpenId(null)}>{panel}</Dialog>}
+      {finding && <FindingDialog data={data} view={finding} role={role} onClose={() => setFindingId(null)} onControl={() => { setFindingId(null); setOpenId(finding.control.id); }} />}
       {profileOpen && (
         <Dialog labelledBy="profile-title" onClose={() => setProfileOpen(false)}>
           <div className="panel-head row nowrap"><h2 className="grow" id="profile-title">Profil Audit</h2><button type="button" className="icon" aria-label="Tutup" onClick={() => setProfileOpen(false)}>✕</button></div>
@@ -226,6 +236,22 @@ function Row({ view: { control, group, work, sahCount }, selected, hideVerdict, 
   );
 }
 
+function FindingList({ data: { audit }, views, query, onOpen }: { data: AuditData; views: ControlView[]; query: string; onOpen: (id: string) => void }) {
+  const shown = views.filter(({ control: c }) => !query || `${c.id} ${c.title} ${audit.findings[c.id].condition} ${audit.findings[c.id].pic}`.toLowerCase().includes(query));
+  const released = views.filter((v) => audit.findings[v.control.id].released).length;
+  const closed = views.filter((v) => audit.findings[v.control.id].status === "Closed terverifikasi").length;
+  return (
+    <section className="card group">
+      <div className="pad">
+        <h2>Daftar Temuan</h2>
+        <p className="muted">{views.length ? `${views.length} temuan · ${released} dirilis ke klien · ${closed} ditutup. Draf dibuat otomatis dari kontrol yang gagal.` : "Belum ada temuan. Putusan Memenuhi sebagian atau Tidak memenuhi membuat draf temuan otomatis."}</p>
+      </div>
+      {shown.map((v) => <FindingRow key={v.control.id} view={v} finding={audit.findings[v.control.id]} obsolete={isObsolete(audit, v.control.id)} onOpen={() => onOpen(v.control.id)} />)}
+      {views.length > 0 && !shown.length && <p className="pad muted">Tidak ada temuan yang cocok.</p>}
+    </section>
+  );
+}
+
 function EvidenceList({ data, codes, query, role, locked, onOpen }: { data: AuditData; codes: string[]; query: string; role: Role; locked: boolean; onOpen: (id: string) => void }) {
   const { audit, library, ctx, views } = data;
   const [due, setDue] = useState(() => addDays(jakartaDate(new Date()), 7));
@@ -233,7 +259,7 @@ function EvidenceList({ data, codes, query, role, locked, onOpen }: { data: Audi
   const names = new Map(library.evidence.map((e) => [e.code, e.name]));
   const shown = codes.filter((c) => !query || `${c} ${names.get(c)}`.toLowerCase().includes(query));
   const waiting = codes.filter((c) => !evidenceOf(ctx.evidence, c).requested).length;
-  const editor = role !== "Lead";
+  const editor = can(role, "setEvidence");
 
   const request = async () => setMessage((await dispatch(role, { type: "requestEvidence", auditId: audit.id, due })) ?? "Permintaan dicatat. Salin daftarnya untuk dikirim ke klien.");
   const copy = async () => {

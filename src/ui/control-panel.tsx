@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
-  articleKey, evidenceOf, FACTS_TEMPLATE, isLinked, missingItems, profileProblems, sampleMinimum, sampleProblems, verdictConflict, visibleProfile,
+  articleKey, can, evidenceOf, FACTS_TEMPLATE, findingStep, isLinked, missingItems, profileProblems, sampleMinimum, sampleProblems, verdictConflict, visibleProfile,
   type Action, type ControlView, type LogEntry, type Role, type Verdict, type WorkPatch,
 } from "@/audit-engine";
 import help from "../../data/help-draft.json";
@@ -14,7 +14,11 @@ import { formatTime, LABEL_TONE, STATUS_TONE } from "./words";
 
 const DRAFTS = drafts.samples as Record<string, Record<string, string>>;
 
-const READ_ONLY = "Anda melihat sebagai Lead. Jawaban diisi konsultan atau junior. Lead memvalidasi pasal, lalu menyetujui atau mengembalikan kontrol.";
+const READ_ONLY: Partial<Record<Role, string>> = {
+  Lead: "Anda melihat sebagai Lead. Jawaban diisi konsultan atau junior. Lead memvalidasi pasal, lalu menyetujui atau mengembalikan kontrol.",
+  QA: "Anda melihat sebagai QA. Isi kontrol tidak bisa diubah. Hasil pemeriksaan dicatat di halaman QA dan Rilis.",
+  Penandatangan: "Anda melihat sebagai Penandatangan. Isi kontrol tidak bisa diubah.",
+};
 
 interface PanelProps {
   data: AuditData;
@@ -25,9 +29,10 @@ interface PanelProps {
   /** Called after the control has been passed on. */
   onDone: () => void;
   onClose?: () => void;
+  onFinding: () => void;
 }
 
-export function ControlPanel({ data, view, role, hideVerdict, onStep, onDone, onClose }: PanelProps) {
+export function ControlPanel({ data, view, role, hideVerdict, onStep, onDone, onClose, onFinding }: PanelProps) {
   const { audit, ctx, library } = data;
   const { control, work, status, group } = view;
   const id = control.id;
@@ -45,7 +50,8 @@ export function ControlPanel({ data, view, role, hideVerdict, onStep, onDone, on
 
   const problem = profileProblems(library, audit)[0];
   const tester = role === "Konsultan" || role === "Junior";
-  const editable = !problem && tester;
+  const issued = !!audit.release.issued;
+  const editable = !problem && tester && !issued;
   const missing = missingItems(ctx, audit, control);
   const waiting = group === "Menunggu Lead" || group === "Lengkap";
   const canSend = editable && !missing.length && !waiting;
@@ -71,7 +77,8 @@ export function ControlPanel({ data, view, role, hideVerdict, onStep, onDone, on
     return () => window.removeEventListener("keydown", onKey);
   }, [canSend, pass, onStep]);
 
-  const hint = problem ? `Terkunci. ${problem.message}`
+  const hint = issued ? "Laporan sudah terbit. Jawaban terkunci."
+    : problem ? `Terkunci. ${problem.message}`
     : group === "Lengkap" ? `Disetujui ${work.approval!.by}, ${formatTime(work.approval!.at)}. Mengubah jawaban membatalkan persetujuan.`
     : group === "Menunggu Lead" ? `Sudah dikirim ke Lead. Langkah berikutnya: ${status.message.replace("Lead: ", "")}.`
     : missing.length ? `Belum ada: ${missing.join(", ")}.`
@@ -101,14 +108,14 @@ export function ControlPanel({ data, view, role, hideVerdict, onStep, onDone, on
         {work.handover && (
           <div className="alert info row">
             <p className="grow"><b>Tugas junior.</b> {work.handover.note}</p>
-            {role !== "Junior" && <button type="button" className="btn small" onClick={() => void run({ type: "takeBack", auditId: audit.id, controlId: id })}>Batalkan Tugas</button>}
+            {can(role, "takeBack") && <button type="button" className="btn small" onClick={() => void run({ type: "takeBack", auditId: audit.id, controlId: id })}>Batalkan Tugas</button>}
           </div>
         )}
         <Question data={data} view={view} role={role} run={submit} />
         <Rule data={data} view={view} />
-        {role === "Lead" && <LeadBox data={data} view={view} run={submit} />}
-        {!editable && !problem && <p className="alert info">{READ_ONLY}</p>}
-        <Form data={data} view={view} role={role} editable={editable} hideVerdict={hideVerdict} run={run} />
+        {role === "Lead" && !issued && <LeadBox data={data} view={view} run={submit} />}
+        {!editable && !problem && !tester && <p className="alert info">{READ_ONLY[role]}</p>}
+        <Form data={data} view={view} role={role} editable={editable} hideVerdict={hideVerdict} run={run} onFinding={onFinding} />
         <History auditId={audit.id} controlId={id} version={JSON.stringify(work)} />
       </div>
 
@@ -117,14 +124,14 @@ export function ControlPanel({ data, view, role, hideVerdict, onStep, onDone, on
         {error && <p className="error" role="alert">{error}</p>}
         <div className="row">
           {tester && <button type="button" className="btn primary" disabled={!canSend} title="Ctrl + Enter" onClick={() => void pass()}>Kirim dan Lanjut</button>}
-          {role === "Lead" && <LeadStep view={view} auditId={audit.id} run={run} submit={submit} onDone={onDone} />}
+          {role === "Lead" && !issued && <LeadStep view={view} auditId={audit.id} run={run} submit={submit} onDone={onDone} />}
           <span className="muted small grow" role="status">{hint}</span>
-          {tester && !waiting && (
+          {editable && !waiting && (
             <button type="button" className="link" aria-pressed={work.later} onClick={() => void run({ type: "setLater", auditId: audit.id, controlId: id, later: !work.later })}>
               {work.later ? "Batal Tandai Nanti" : "Tandai Nanti"}
             </button>
           )}
-          {role !== "Lead" && <button type="button" className="btn" aria-expanded={helping} onClick={() => setHelping(!helping)}>Minta Bantuan</button>}
+          {tester && !issued && <button type="button" className="btn" aria-expanded={helping} onClick={() => setHelping(!helping)}>Minta Bantuan</button>}
         </div>
       </div>
     </>
@@ -185,7 +192,7 @@ function Rule({ data, view: { control } }: { data: AuditData; view: ControlView 
   );
 }
 
-function Form({ data, view, role, editable, hideVerdict, run }: { data: AuditData; view: ControlView; role: Role; editable: boolean; hideVerdict: boolean; run: Run }) {
+function Form({ data, view, role, editable, hideVerdict, run, onFinding }: { data: AuditData; view: ControlView; role: Role; editable: boolean; hideVerdict: boolean; run: Run; onFinding: () => void }) {
   const { audit, library } = data;
   const { control, work } = view;
   const save = (patch: WorkPatch) => run({ type: "setWork", auditId: audit.id, controlId: control.id, patch });
@@ -226,7 +233,10 @@ function Form({ data, view, role, editable, hideVerdict, run }: { data: AuditDat
           {needsReason && (
             <AutoField key={work.verdict} label={work.verdict === "Tidak berlaku" ? "Alasan tidak berlaku" : "Batasan: apa yang belum bisa dipastikan?"} value={work.reason} disabled={!editable} save={(reason) => save({ reason })} />
           )}
-          {audit.findings[control.id] && <p className="box small"><b>Draf temuan dibuat otomatis:</b> {control.title}. {audit.findings[control.id].condition || "Kondisi mengikuti fakta di atas."}</p>}
+          {audit.findings[control.id] && <div className="box small row">
+            <p className="grow"><b>{findingStep(audit.findings[control.id]) === "Draf" ? "Draf temuan dibuat otomatis:" : "Temuan:"}</b> {audit.findings[control.id].condition || "Kondisi mengikuti fakta di atas."}</p>
+            <button type="button" className="btn small" onClick={onFinding}>Buka Temuan</button>
+          </div>}
         </section>
       )}
     </>

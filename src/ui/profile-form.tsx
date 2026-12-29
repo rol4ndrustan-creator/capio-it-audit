@@ -13,7 +13,7 @@ function Field({ data, question: q, role }: { data: AuditData; question: Questio
   const { audit } = data;
   const [error, setError] = useState<string | null>(null);
   const value = audit.profile[q.key] ?? "";
-  const mine = q.answered_by === "lead" ? role === "Lead" : role === "Konsultan";
+  const mine = !data.audit.release.issued && (q.answered_by === "lead" ? role === "Lead" : role === "Konsultan");
   const locked = !mine || (q.key === "scope" && !audit.gapsReviewed);
   const save = (next: string) => dispatch(role, { type: "setProfile", auditId: audit.id, key: q.key, value: next });
   const label = q.required ? q.question : `${q.question} (opsional)`;
@@ -52,9 +52,9 @@ export function LeadApproval({ data, role }: { data: AuditData; role: Role }) {
         <b>Yang belum tercakup di audit ini</b>
         {gaps.length ? <ul>{gaps.map((g) => <li key={g.gap}>{g.gap}</li>)}</ul> : <p>Isi jenis audit dulu.</p>}
         <p className="small">Daftar ini dari pustaka dan mengikuti jenis audit. Daftar pendek bukan berarti audit pasti lengkap. Jika klien memerlukan hal di atas, tambahkan kontrol di Antrean Lead atau catat keputusannya di bawah.</p>
-        <AutoField label="Catatan Lead (opsional)" multiline value={audit.gapsNote ?? ""} disabled={role !== "Lead"} save={(text) => dispatch(role, { type: "noteGaps", auditId: audit.id, text })} />
+        <AutoField label="Catatan Lead (opsional)" multiline value={audit.gapsNote ?? ""} disabled={role !== "Lead" || !!audit.release.issued} save={(text) => dispatch(role, { type: "noteGaps", auditId: audit.id, text })} />
         <label className="check">
-          <input type="checkbox" checked={!!audit.gapsReviewed} disabled={role !== "Lead" || !gaps.length} onChange={(e) => void dispatch(role, { type: "reviewGaps", auditId: audit.id, done: e.target.checked })} />
+          <input type="checkbox" checked={!!audit.gapsReviewed} disabled={role !== "Lead" || !gaps.length || !!audit.release.issued} onChange={(e) => void dispatch(role, { type: "reviewGaps", auditId: audit.id, done: e.target.checked })} />
           Sudah saya periksa{audit.gapsReviewed && ` (${audit.gapsReviewed.by}, ${formatTime(audit.gapsReviewed.at)})`}
         </label>
       </div>

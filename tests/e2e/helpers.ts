@@ -18,7 +18,7 @@ export async function openDemo(page: Page, name: "Contoh SNAP" | "Contoh BI PJP 
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("PT Contoh Pay Indonesia");
 }
 
-export async function setRole(page: Page, role: "Konsultan" | "Junior" | "Lead") {
+export async function setRole(page: Page, role: "Konsultan" | "Junior" | "Lead" | "QA" | "Penandatangan") {
   await page.locator(".menu summary").click();
   await page.getByLabel("Peran untuk demo").selectOption(role);
   await page.locator(".menu summary").click();

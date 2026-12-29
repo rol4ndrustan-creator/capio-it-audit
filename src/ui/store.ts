@@ -128,8 +128,8 @@ export function usePref<T extends string>(key: string, options: readonly T[]): [
   }];
 }
 
-/** Demo roles that have screens in phase 1. */
-export const ROLES = ["Konsultan", "Junior", "Lead"] as const;
+/** Demo roles that have screens. */
+export const ROLES = ["Konsultan", "Junior", "Lead", "QA", "Penandatangan"] as const;
 export const useRole = () => usePref<Role>("peran", ROLES);
 
 export function useMedia(query: string) {

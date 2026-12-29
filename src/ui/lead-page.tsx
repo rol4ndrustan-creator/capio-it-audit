@@ -1,8 +1,9 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import { activeControls, profileReady } from "@/audit-engine";
+import { activeControls, findingStep, profileReady } from "@/audit-engine";
 import { ControlPanel } from "./control-panel";
+import { FindingDialog } from "./finding-panel";
 import { Dialog, NoteForm, Notice } from "./parts";
 import { LeadApproval } from "./profile-form";
 import { Header } from "./shell";
@@ -23,9 +24,16 @@ export function LeadPage({ id }: { id: string }) {
 function Queue({ data }: { data: AuditData }) {
   const { audit, library, ctx, views } = data;
   const [openId, setOpenId] = useState<string | null>(null);
+  const [findingId, setFindingId] = useState<string | null>(null);
   const [message, setMessage] = useState("");
   const waiting = views.filter((v) => v.group === "Menunggu Lead");
   const questions = views.filter((v) => v.work.question && !v.work.question.answer);
+  const inFindings = views.filter((v) => audit.findings[v.control.id] && !audit.release.issued && findingStep(audit.findings[v.control.id]) === "Menunggu Lead");
+  const toVerify = views.filter((v) => { const f = audit.findings[v.control.id]; return f?.released && f.repairEvidence && f.status !== "Closed terverifikasi"; });
+  const finding = views.find((v) => v.control.id === findingId);
+  const findingRow = (id: string, title: string, note: string) => (
+    <button key={id} type="button" className="item queue" onClick={() => setFindingId(id)}><span className="muted">{id}</span><span className="item-text"><b>{title}</b><span className="muted small">{note}</span></span></button>
+  );
   const open = views.find((v) => v.control.id === openId);
   const at = waiting.findIndex((v) => v.control.id === openId);
   const step = (d: 1 | -1) => { const t = waiting[at + d]; if (t) setOpenId(t.control.id); };
@@ -46,13 +54,16 @@ function Queue({ data }: { data: AuditData }) {
           return list.length > 0 && <div key={s.id}><h3 className="pad">{s.name}</h3>{list.map((v) => row(v.control.id, v.control.title, `${v.work.verdict} · ${v.status.message}`))}</div>;
         })}
       </section>
-      <ScopeChanges data={data} />
+      {inFindings.length > 0 && <section className="card group"><h2 className="pad">Temuan Menunggu Rilis ({inFindings.length})</h2>{inFindings.map((v) => findingRow(v.control.id, v.control.title, v.group === "Lengkap" ? "Siap ditinjau" : "Setujui kontrolnya dulu"))}</section>}
+      {toVerify.length > 0 && <section className="card group"><h2 className="pad">Perbaikan Perlu Diverifikasi ({toVerify.length})</h2>{toVerify.map((v) => findingRow(v.control.id, v.control.title, "Bukti perbaikan sudah ada"))}</section>}
+      {!audit.release.issued && <ScopeChanges data={data} />}
       <section className="card pad">
         <h2>Validasi untuk Demo</h2>
         <p className="muted">Hanya untuk mencoba alur. Tombol ini tidak berarti pasal sudah dibaca, dan akan dihapus sebelum dipakai untuk audit nyata.</p>
         <p><button type="button" className="btn" onClick={() => void dispatch("Lead", { type: "validateAllDemo", auditId: audit.id }).then((e) => setMessage(e ?? "Semua pasal ditandai tervalidasi (demo)."))}>Validasi Semua untuk Demo</button> <span className="muted small" role="status">{message || `${validated} pasal sudah divalidasi`}</span></p>
       </section>
-      {open && <Dialog labelledBy="panel-title" onClose={() => setOpenId(null)}><ControlPanel data={data} view={open} role="Lead" hideVerdict={false} onStep={step} onDone={() => setOpenId((waiting[at + 1] ?? waiting[at - 1])?.control.id ?? null)} onClose={() => setOpenId(null)} /></Dialog>}
+      {finding && <FindingDialog data={data} view={finding} role="Lead" onClose={() => setFindingId(null)} onControl={() => { setFindingId(null); setOpenId(finding.control.id); }} />}
+      {open && <Dialog labelledBy="panel-title" onClose={() => setOpenId(null)}><ControlPanel data={data} view={open} role="Lead" hideVerdict={false} onStep={step} onFinding={() => { setOpenId(null); setFindingId(open.control.id); }} onDone={() => setOpenId((waiting[at + 1] ?? waiting[at - 1])?.control.id ?? null)} onClose={() => setOpenId(null)} /></Dialog>}
     </>
   );
 }

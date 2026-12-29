@@ -53,7 +53,7 @@ export function HomePage() {
         </div>
         <section className="card pad stack">
           <h2>Data untuk Uji Coba</h2>
-          <p className="muted">Memuat 13 audit fiktif dengan keadaan berbeda, sesuai lembar use case. Untuk mengulang uji dari awal, hapus semua data dulu.</p>
+          <p className="muted">Memuat 16 audit fiktif dengan keadaan berbeda, sesuai lembar use case. Untuk mengulang uji dari awal, hapus semua data dulu.</p>
           <div className="row">
             <button type="button" className="btn" onClick={() => void dispatchAs(scenarioSteps(() => crypto.randomUUID())).then(setError)}>Muat Data Uji</button>
             {audits.length > 0 && <button type="button" className="link" onClick={() => setClearing(true)}>Hapus Semua Data</button>}

@@ -6,7 +6,7 @@ import { expect, fillControl, setRole, test } from "./helpers";
 test.beforeEach(async ({ page }) => {
   await page.goto("./");
   await page.getByRole("button", { name: "Muat Data Uji" }).click();
-  await expect(page.locator(".item")).toHaveCount(13);
+  await expect(page.locator(".item")).toHaveCount(16);
 });
 
 const audit = async (page: Page, name: string) => {
@@ -38,9 +38,9 @@ test("UC-01 load the test data", async ({ page }) => {
 test("UC-02 delete all data only after confirming", async ({ page }) => {
   await page.getByRole("button", { name: "Hapus Semua Data" }).click();
   await page.getByRole("button", { name: "Batal" }).click();
-  await expect(page.locator(".item")).toHaveCount(13);
+  await expect(page.locator(".item")).toHaveCount(16);
   await page.getByRole("button", { name: "Hapus Semua Data" }).click();
-  await page.getByRole("button", { name: "Hapus 13 Audit" }).click();
+  await page.getByRole("button", { name: "Hapus 16 Audit" }).click();
   await expect(page.getByText("Belum ada audit di browser ini.")).toBeVisible();
   await page.reload();
   await expect(page.getByText("Belum ada audit di browser ini.")).toBeVisible();
@@ -535,4 +535,124 @@ test("UC-47 the Lead writes a note on the gaps", async ({ page }) => {
   await page.getByRole("button", { name: "Profil Audit" }).click();
   await expect(page.getByLabel("Catatan Lead (opsional)")).toHaveValue("Klien tidak memerlukan cakupan tambahan.");
   await expect(page.getByText("Sudah saya periksa (")).toBeVisible();
+});
+
+const findings = async (page: Page, name: string) => {
+  await audit(page, name);
+  await page.getByRole("button", { name: /^Temuan \(/ }).click();
+};
+const release = async (page: Page, name: string) => {
+  await audit(page, name);
+  await page.getByRole("link", { name: "QA dan Rilis" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("QA dan Rilis");
+};
+const stage = (page: Page, name: string) => page.locator(".item").filter({ has: page.getByText(name, { exact: true }) });
+
+test("UC-48 write a finding and send it to the Lead", async ({ page }) => {
+  await findings(page, "U13");
+  await expect(page.locator(".item")).toHaveCount(7);
+  await stage(page, "Draf").click();
+  const sendButton = page.getByRole("button", { name: "Kirim ke Lead" });
+  await expect(sendButton).toBeDisabled();
+  await page.getByRole("button", { name: "Penyebab Belum Diketahui" }).click();
+  await page.getByLabel("Dampak: apa akibatnya bagi klien?").fill("Kesalahan terlambat diketahui");
+  await page.getByLabel("Rekomendasi: apa yang perlu dilakukan?").fill("Tunjuk penanggung jawab");
+  await pick(page, "Kemungkinan", "3");
+  await pick(page, "Dampak", "3");
+  await expect(page.getByText("Hasil: 3 × 3 = 9")).toBeVisible();
+  await expect(page.locator(".panel-head").getByText("High")).toBeVisible();
+  await page.getByLabel("Alasan skor").fill("Terjadi dua kali");
+  await sendButton.click();
+  await expect(page.locator(".panel-head").getByText("Menunggu Lead")).toBeVisible();
+});
+
+test("UC-49 the Lead returns a finding, then releases one", async ({ page }) => {
+  await audit(page, "U13");
+  await queue(page);
+  await page.locator("section", { hasText: "Temuan Menunggu Rilis (1)" }).locator(".item").click();
+  await page.getByRole("button", { name: "Kembalikan" }).click();
+  await page.getByRole("button", { name: "Kembalikan" }).click();
+  await expect(page.getByText("Tulis catatan untuk konsultan.")).toBeVisible();
+  await page.getByRole("button", { name: "Batal" }).click();
+  await page.getByRole("button", { name: "Rilis ke Klien" }).click();
+  await expect(page.locator(".panel-head").getByText("Dirilis")).toBeVisible();
+  await page.getByRole("button", { name: "Tutup", exact: true }).click();
+  await expect(page.getByText(/Temuan Menunggu Rilis/)).toHaveCount(0);
+});
+
+test("UC-50 the Lead verifies a repair and closes the finding", async ({ page }) => {
+  await audit(page, "U13");
+  await queue(page);
+  await page.locator("section", { hasText: "Perbaikan Perlu Diverifikasi (1)" }).locator(".item").click();
+  await page.getByRole("button", { name: "Tutup Temuan" }).click();
+  await expect(page.locator(".panel-head").getByText("Closed terverifikasi")).toBeVisible();
+});
+
+test("UC-51 changing a released finding takes it back from the client", async ({ page }) => {
+  await findings(page, "U13");
+  await stage(page, "Open").filter({ has: page.getByText("Dirilis", { exact: true }) }).click();
+  await page.getByLabel("Rekomendasi: apa yang perlu dilakukan?").fill("Rekomendasi baru");
+  await expect(page.locator(".panel-head").getByText("Draf")).toBeVisible();
+});
+
+test("UC-52 QA, approvals and release in order", async ({ page }) => {
+  await release(page, "U14");
+  await setRole(page, "Lead");
+  await page.getByRole("button", { name: "Setujui sebagai Bima Contoh" }).click();
+  await expect(page.getByText("Tulis putusan Lead atas kesimpulan dulu.")).toBeVisible();
+  await pick(page, "Kesimpulan positif", "Ya");
+  await page.getByLabel("Alasan putusan").fill("Dampaknya kecil");
+  await page.getByRole("button", { name: "Simpan Putusan" }).click();
+  await expect(page.getByText(/memutuskan Ya/)).toBeVisible();
+  await page.getByRole("button", { name: "Setujui sebagai Bima Contoh" }).click();
+  await setRole(page, "QA");
+  for (let n = 5; n <= 14; n++) {
+    const check = page.getByRole("group", { name: `Pemeriksaan ${n}`, exact: true });
+    await check.getByRole("button", { name: "Lulus", exact: true }).click();
+    await expect(check.locator(".badge")).toHaveText("Lulus");
+  }
+  await page.getByRole("button", { name: "Setujui sebagai Dewi Contoh" }).click();
+  await setRole(page, "Penandatangan");
+  await page.getByRole("button", { name: "Setujui sebagai Hadi Contoh" }).click();
+  await setRole(page, "Lead");
+  await page.getByRole("button", { name: "Tandai Laporan Terbit" }).click();
+  await expect(page.getByRole("heading", { name: "Laporan Sudah Terbit" })).toBeVisible();
+});
+
+test("UC-53 a check that did not pass needs a reason", async ({ page }) => {
+  await release(page, "U14");
+  await setRole(page, "QA");
+  const check = page.getByRole("group", { name: "Pemeriksaan 5", exact: true });
+  await check.getByRole("button", { name: "Tidak lulus" }).click();
+  await check.getByRole("button", { name: "Simpan" }).click();
+  await expect(check.getByText("Tulis alasannya.")).toBeVisible();
+  await check.getByLabel("Alasan").fill("Hanya 3 kontrol ditelusuri");
+  await check.getByRole("button", { name: "Simpan" }).click();
+  await expect(check.locator(".badge")).toHaveText("Tidak lulus");
+});
+
+test("UC-54 a change after the QA checks asks QA to look again", async ({ page }) => {
+  await audit(page, "U14");
+  await page.locator(".item").first().click();
+  await facts(page).fill("Fakta diubah setelah QA");
+  await facts(page).blur();
+  await expect(page.locator(".panel-head").getByText("Sedang dikerjakan")).toBeVisible();
+  await close(page);
+  await page.getByRole("link", { name: "QA dan Rilis" }).click();
+  await expect(page.getByText("Cek ulang", { exact: true })).toHaveCount(4);
+  await expect(page.getByText(/1 dari \d+ kontrol belum Lengkap/)).toBeVisible();
+});
+
+test("UC-55 an issued audit is locked until the Lead reopens it", async ({ page }) => {
+  await audit(page, "U15");
+  await expect(page.getByText("Laporan sudah terbit.")).toBeVisible();
+  await page.locator(".item").first().click();
+  await expect(facts(page)).toBeDisabled();
+  await close(page);
+  await setRole(page, "Lead");
+  await page.getByRole("link", { name: "QA dan Rilis" }).click();
+  await page.getByText("Buka Kembali Audit").click();
+  await page.getByLabel("Alasan membuka kembali").fill("Koreksi nama klien");
+  await page.getByRole("button", { name: "Buka Kembali", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Laporan Sudah Terbit" })).toHaveCount(0);
 });

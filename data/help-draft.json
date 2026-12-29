@@ -1,0 +1,1026 @@
+{
+ "status": "Draf, belum dicek Lead",
+ "library_version": "0.5",
+ "note": "Help texts in plain words. Not regulation and not from the library. Terms with check=true must be compared with the official text by a Lead.",
+ "terms": [
+  {
+   "term": "Akun istimewa",
+   "meaning": "Akun dengan hak besar, misalnya admin server atau basis data.",
+   "also": [
+    "privileged"
+   ]
+  },
+  {
+   "term": "Acquirer",
+   "meaning": "Pihak yang bekerja sama dengan merchant dan memproses pembayarannya.",
+   "check": true
+  },
+  {
+   "term": "Aplikasi Inti Perbankan",
+   "meaning": "Core banking: sistem utama yang mencatat rekening, simpanan, dan pinjaman."
+  },
+  {
+   "term": "APOLO",
+   "meaning": "Aplikasi Pelaporan Online OJK, tempat mengirim laporan ke OJK."
+  },
+  {
+   "term": "APU PPT",
+   "meaning": "Anti Pencucian Uang dan Pencegahan Pendanaan Terorisme."
+  },
+  {
+   "term": "Arsitektur TI",
+   "meaning": "Gambaran susunan data, aplikasi, dan teknologi serta hubungannya."
+  },
+  {
+   "term": "ASPI",
+   "meaning": "Asosiasi Sistem Pembayaran Indonesia."
+  },
+  {
+   "term": "Audit trail",
+   "meaning": "Catatan siapa melakukan apa dan kapan.",
+   "also": [
+    "jejak audit",
+    "rekam jejak"
+   ]
+  },
+  {
+   "term": "Audit universe",
+   "meaning": "Daftar semua hal yang bisa diaudit, dasar menyusun rencana audit."
+  },
+  {
+   "term": "B2B2C",
+   "meaning": "Layanan antarperusahaan yang bertindak untuk konsumen akhir."
+  },
+  {
+   "term": "B2B",
+   "meaning": "Hubungan langsung antarperusahaan, tanpa konsumen akhir."
+  },
+  {
+   "term": "BCP",
+   "meaning": "Rencana agar layanan tetap berjalan saat ada gangguan besar.",
+   "also": [
+    "business continuity management",
+    "business continuity plan",
+    "rencana kelangsungan bisnis"
+   ]
+  },
+  {
+   "term": "BIA",
+   "meaning": "Analisis dampak bisnis: apa akibatnya jika sebuah layanan mati, dan berapa lama masih bisa ditoleransi.",
+   "also": [
+    "analisis dampak bisnis"
+   ]
+  },
+  {
+   "term": "Bundling",
+   "meaning": "Beberapa layanan yang digabung dalam satu paket.",
+   "check": true
+  },
+  {
+   "term": "Capacity planning",
+   "meaning": "Perencanaan kapasitas: memastikan sistem cukup untuk kebutuhan ke depan."
+  },
+  {
+   "term": "Cidera janji",
+   "meaning": "Salah satu pihak tidak memenuhi kewajibannya.",
+   "check": true
+  },
+  {
+   "term": "Cipher suite",
+   "meaning": "Kumpulan metode enkripsi yang dipakai sebuah koneksi."
+  },
+  {
+   "term": "Closed",
+   "meaning": "Sudah selesai diperbaiki dan sudah dicek ulang."
+  },
+  {
+   "term": "Cyber range",
+   "meaning": "Lingkungan latihan untuk menyimulasikan serangan siber."
+  },
+  {
+   "term": "DC",
+   "meaning": "Data center atau pusat data: lokasi server utama.",
+   "also": [
+    "Pusat Data"
+   ]
+  },
+  {
+   "term": "Deployment",
+   "meaning": "Pemasangan versi baru ke sistem yang dipakai pengguna."
+  },
+  {
+   "term": "Developer Site",
+   "meaning": "Situs uji coba SNAP untuk menguji API sebelum dipakai."
+  },
+  {
+   "term": "Disbursement",
+   "meaning": "Pencairan atau pengiriman dana ke penerima."
+  },
+  {
+   "term": "DLP",
+   "meaning": "Data Loss Prevention: alat yang mencegah data penting keluar tanpa izin."
+  },
+  {
+   "term": "DPO",
+   "meaning": "Petugas yang bertanggung jawab atas pelindungan data pribadi.",
+   "also": [
+    "Data Protection Officer"
+   ]
+  },
+  {
+   "term": "DRC",
+   "meaning": "Disaster Recovery Center: lokasi cadangan saat pusat data utama gagal.",
+   "also": [
+    "pusat pemulihan"
+   ]
+  },
+  {
+   "term": "DRP",
+   "meaning": "Rencana memulihkan sistem TI setelah gangguan besar.",
+   "also": [
+    "Rencana Pemulihan Bencana"
+   ]
+  },
+  {
+   "term": "EDR",
+   "meaning": "Alat pada komputer atau server yang mendeteksi dan menghentikan perilaku berbahaya."
+  },
+  {
+   "term": "End-to-end",
+   "meaning": "Dari awal sampai akhir proses."
+  },
+  {
+   "term": "Endpoint",
+   "meaning": "Alamat layanan API, atau perangkat pengguna seperti laptop. Lihat konteksnya."
+  },
+  {
+   "term": "Exit clause",
+   "meaning": "Klausul yang mengatur cara mengakhiri kerja sama."
+  },
+  {
+   "term": "Failback",
+   "meaning": "Kembali dari sistem cadangan ke sistem utama."
+  },
+  {
+   "term": "Failover",
+   "meaning": "Berpindah dari sistem utama ke sistem cadangan."
+  },
+  {
+   "term": "FDS",
+   "meaning": "Sistem untuk mengenali transaksi yang diduga penipuan.",
+   "also": [
+    "fraud detection system",
+    "fraud management system",
+    "fraud detection"
+   ]
+  },
+  {
+   "term": "First mover",
+   "meaning": "Kelompok pelaku yang mendapat batas waktu lebih awal. Tanya Lead apakah klien termasuk.",
+   "check": true
+  },
+  {
+   "term": "Fraud",
+   "meaning": "Penipuan atau kecurangan."
+  },
+  {
+   "term": "Gateway",
+   "meaning": "Pintu masuk dan keluar lalu lintas jaringan atau API."
+  },
+  {
+   "term": "Hardening",
+   "meaning": "Mengatur sistem agar lebih aman, misalnya mematikan layanan yang tidak dipakai."
+  },
+  {
+   "term": "HMAC_SHA512",
+   "meaning": "Metode membuat tanda tangan digital pada permintaan API.",
+   "also": [
+    "SHA256withRSA"
+   ]
+  },
+  {
+   "term": "IIV",
+   "meaning": "Infrastruktur Informasi Vital: sistem elektronik yang penting bagi kepentingan umum.",
+   "check": true
+  },
+  {
+   "term": "Kahar",
+   "meaning": "Kejadian di luar kendali, misalnya bencana alam.",
+   "also": [
+    "force majeure"
+   ]
+  },
+  {
+   "term": "KAP",
+   "meaning": "Kantor Akuntan Publik."
+  },
+  {
+   "term": "KKS",
+   "meaning": "Keamanan Sistem Informasi dan Ketahanan Siber."
+  },
+  {
+   "term": "Kliring",
+   "meaning": "Penghitungan hak dan kewajiban antar pihak sebelum dana diselesaikan.",
+   "check": true
+  },
+  {
+   "term": "LKD",
+   "meaning": "Layanan Keuangan Digital: layanan pembayaran dan keuangan lewat agen."
+  },
+  {
+   "term": "Lockout",
+   "meaning": "Akun terkunci setelah beberapa kali salah sandi."
+  },
+  {
+   "term": "Materialitas",
+   "meaning": "Seberapa besar pengaruhnya terhadap klien."
+  },
+  {
+   "term": "Maturitas",
+   "meaning": "Tingkat kesiapan. Dinilai dengan kriteria tertentu.",
+   "also": [
+    "kematangan"
+   ]
+  },
+  {
+   "term": "Merchant",
+   "meaning": "Penjual yang menerima pembayaran."
+  },
+  {
+   "term": "Mirroring",
+   "meaning": "Salinan server yang selalu sama dengan server utama."
+  },
+  {
+   "term": "MTPD",
+   "meaning": "Batas paling lama sebuah layanan boleh berhenti sebelum dampaknya tidak bisa diterima."
+  },
+  {
+   "term": "Nihil",
+   "meaning": "Tidak ada kejadian. Tetap perlu pernyataan tertulis."
+  },
+  {
+   "term": "Nirpenyangkalan",
+   "meaning": "Pelaku transaksi tidak bisa membantah bahwa ia melakukannya, karena ada bukti.",
+   "also": [
+    "tidak dapat disangkal",
+    "tidak dapat diingkari",
+    "penyangkalan transaksi"
+   ]
+  },
+  {
+   "term": "NOC",
+   "meaning": "Tim yang memantau jaringan dan layanan."
+  },
+  {
+   "term": "NTP",
+   "meaning": "Cara menyamakan jam di semua server."
+  },
+  {
+   "term": "OAuth 2.0",
+   "meaning": "Standar memberi izin akses ke API memakai token."
+  },
+  {
+   "term": "Onboarding",
+   "meaning": "Proses penerimaan mitra atau pelanggan baru."
+  },
+  {
+   "term": "Open API",
+   "meaning": "Pintu resmi agar sistem lain bisa terhubung."
+  },
+  {
+   "term": "Order book",
+   "meaning": "Catatan semua pesanan beli dan jual."
+  },
+  {
+   "term": "Patch",
+   "meaning": "Perbaikan dari pembuat perangkat lunak, biasanya untuk menutup celah."
+  },
+  {
+   "term": "Pengguna Jasa",
+   "meaning": "Pihak yang memakai layanan pembayaran klien.",
+   "check": true
+  },
+  {
+   "term": "Pengguna Layanan",
+   "meaning": "Pihak yang memakai Open API Pembayaran berbasis SNAP."
+  },
+  {
+   "term": "Penyedia Layanan",
+   "meaning": "PJP yang menyediakan Open API Pembayaran berbasis SNAP."
+  },
+  {
+   "term": "Penyelenggara Penunjang",
+   "meaning": "Pihak ketiga yang mendukung layanan pembayaran klien, misalnya penyedia pusat data.",
+   "check": true
+  },
+  {
+   "term": "Pentest",
+   "meaning": "Uji penetrasi: penguji mencoba menembus sistem dengan izin."
+  },
+  {
+   "term": "Perimeter jaringan",
+   "meaning": "Batas antara jaringan dalam dan jaringan luar."
+  },
+  {
+   "term": "PJP",
+   "meaning": "Penyedia Jasa Pembayaran."
+  },
+  {
+   "term": "PKS",
+   "meaning": "Perjanjian Kerja Sama."
+  },
+  {
+   "term": "Populasi",
+   "meaning": "Seluruh item yang bisa diuji. Sampel diambil dari sini."
+  },
+  {
+   "term": "PPATK",
+   "meaning": "Pusat Pelaporan dan Analisis Transaksi Keuangan."
+  },
+  {
+   "term": "Principal",
+   "meaning": "Pembuat atau pemilik resmi perangkat lunak."
+  },
+  {
+   "term": "PSE",
+   "meaning": "Penyelenggara Sistem Elektronik."
+  },
+  {
+   "term": "PSP",
+   "meaning": "Penyelenggara Sistem Pembayaran.",
+   "check": true
+  },
+  {
+   "term": "RBSP",
+   "meaning": "Rencana Bisnis Sistem Pembayaran: rencana untuk 1 tahun, disampaikan ke BI.",
+   "check": true
+  },
+  {
+   "term": "Real-time",
+   "meaning": "Langsung, tanpa jeda berarti."
+  },
+  {
+   "term": "Redundan",
+   "meaning": "Ada cadangan, jadi satu kerusakan tidak menghentikan layanan.",
+   "also": [
+    "redundansi"
+   ]
+  },
+  {
+   "term": "Refund",
+   "meaning": "Pengembalian dana ke pembayar."
+  },
+  {
+   "term": "Rekonsiliasi",
+   "meaning": "Mencocokkan dua catatan, misalnya sistem dengan rekening bank."
+  },
+  {
+   "term": "Replikasi",
+   "meaning": "Menyalin data secara terus-menerus ke tempat lain."
+  },
+  {
+   "term": "Restore",
+   "meaning": "Mengembalikan data dari backup."
+  },
+  {
+   "term": "Retensi",
+   "meaning": "Berapa lama data harus disimpan.",
+   "also": [
+    "masa simpan"
+   ]
+  },
+  {
+   "term": "Retest",
+   "meaning": "Uji ulang setelah celah diperbaiki."
+  },
+  {
+   "term": "RIPLAY",
+   "meaning": "Ringkasan informasi tentang sebuah produk atau layanan untuk konsumen.",
+   "check": true
+  },
+  {
+   "term": "Risk register",
+   "meaning": "Daftar risiko, pemiliknya, dan rencana penanganannya.",
+   "also": [
+    "register risiko"
+   ]
+  },
+  {
+   "term": "RPO",
+   "meaning": "Batas data yang boleh hilang, diukur dalam waktu."
+  },
+  {
+   "term": "RTO",
+   "meaning": "Target waktu sistem harus pulih."
+  },
+  {
+   "term": "SBP",
+   "meaning": "Rencana bisnis sistem pembayaran untuk 3 tahun, disampaikan ke BI. Tanya Lead untuk kepanjangan resminya.",
+   "check": true
+  },
+  {
+   "term": "Secure coding",
+   "meaning": "Menulis kode dengan cara yang mencegah celah keamanan."
+  },
+  {
+   "term": "Self-assessment",
+   "meaning": "Penilaian mandiri oleh klien."
+  },
+  {
+   "term": "Setelmen",
+   "meaning": "Penyelesaian akhir: dana benar-benar berpindah.",
+   "also": [
+    "penyelesaian akhir"
+   ]
+  },
+  {
+   "term": "Signature",
+   "meaning": "Tanda tangan digital yang membuktikan pengirim dan isi permintaan."
+  },
+  {
+   "term": "SILA",
+   "meaning": "Sarana pengajuan permohonan ke ASPI. Tanya Lead untuk kepanjangannya.",
+   "check": true
+  },
+  {
+   "term": "Single CIF",
+   "meaning": "Satu profil untuk semua rekening milik satu nasabah."
+  },
+  {
+   "term": "Single point of failure",
+   "meaning": "Satu bagian yang jika rusak menghentikan seluruh layanan.",
+   "also": [
+    "titik tunggal"
+   ]
+  },
+  {
+   "term": "SK",
+   "meaning": "Surat Keputusan, misalnya surat penunjukan jabatan."
+  },
+  {
+   "term": "SLA",
+   "meaning": "Janji tingkat layanan, misalnya waktu respons."
+  },
+  {
+   "term": "SNAP",
+   "meaning": "Standar Nasional Open API Pembayaran."
+  },
+  {
+   "term": "SOC 2",
+   "meaning": "Laporan auditor independen tentang pengendalian keamanan sebuah penyedia."
+  },
+  {
+   "term": "SOC",
+   "meaning": "Tim yang memantau dan menangani kejadian keamanan."
+  },
+  {
+   "term": "Social engineering",
+   "meaning": "Menipu orang agar memberi akses atau informasi."
+  },
+  {
+   "term": "SRO",
+   "meaning": "Self-Regulatory Organization: lembaga industri yang mengatur anggotanya.",
+   "check": true
+  },
+  {
+   "term": "Sub-account",
+   "meaning": "Rekening bagian di bawah satu rekening utama."
+  },
+  {
+   "term": "Sumber Dana",
+   "meaning": "Asal dana untuk membayar, misalnya rekening, kartu, atau uang elektronik.",
+   "check": true
+  },
+  {
+   "term": "Table-top",
+   "meaning": "Latihan insiden berupa diskusi, tanpa menyentuh sistem."
+  },
+  {
+   "term": "Threat intelligence",
+   "meaning": "Informasi tentang ancaman siber terbaru."
+  },
+  {
+   "term": "TIKMI",
+   "meaning": "Transaksi, Interkoneksi, Kompetensi, Manajemen Risiko, dan Infrastruktur Teknologi Informasi: penilaian BI atas PSP."
+  },
+  {
+   "term": "TLS",
+   "meaning": "Enkripsi untuk data yang dikirim lewat jaringan."
+  },
+  {
+   "term": "Trading rules",
+   "meaning": "Aturan perdagangan yang berlaku bagi pelanggan."
+  },
+  {
+   "term": "Transaction alert",
+   "meaning": "Pemberitahuan ke pengguna saat ada transaksi."
+  },
+  {
+   "term": "2FA",
+   "meaning": "Login dengan bukti tambahan selain sandi, misalnya kode atau sidik jari.",
+   "also": [
+    "MFA",
+    "two-factor",
+    "dua faktor"
+   ]
+  },
+  {
+   "term": "UAT",
+   "meaning": "Uji oleh pengguna sebelum sistem dipakai."
+  },
+  {
+   "term": "Uji tuntas",
+   "meaning": "Pemeriksaan calon mitra atau pelanggan sebelum bekerja sama."
+  },
+  {
+   "term": "WAF",
+   "meaning": "Penyaring serangan untuk aplikasi web dan API."
+  },
+  {
+   "term": "Whitelist",
+   "meaning": "Daftar yang diizinkan. Di luar daftar ini ditolak."
+  }
+ ],
+ "evidence": {
+  "BKT-001": {
+   "contains": "Surat resmi BI yang menyebut nama klien, paket, dan tanggal.",
+   "example": "Surat BI fiktif, paket 2, PDF lengkap dengan halaman lampiran"
+  },
+  "BKT-002": {
+   "contains": "Semua produk yang aktif, tanggal mulai, dan statusnya.",
+   "example": "Tabel 6 produk, 5 aktif dan 1 dihentikan"
+  },
+  "BKT-003": {
+   "contains": "Akta terbaru beserta susunan pengurus dan pemilik saham saat ini.",
+   "example": "Akta perubahan Juni 2026 dan bagan kepemilikan"
+  },
+  "BKT-004": {
+   "contains": "Tanda terima dengan nama laporan, tanggal, dan jam kirim.",
+   "example": "Folder 14 tanda terima, nama file memuat tanggalnya"
+  },
+  "BKT-005": {
+   "contains": "Bagan organisasi terbaru, SK yang ditandatangani, dan tugas setiap jabatan.",
+   "example": "Bagan 2026, 5 SK, dan 5 uraian tugas"
+  },
+  "BKT-006": {
+   "contains": "Dokumen final, bukti kirim, dan surat BI jika sudah terbit.",
+   "example": "Dokumen rencana, tanda terima, dan surat persetujuan"
+  },
+  "BKT-007": {
+   "contains": "Nilai setiap aspek, cara hitung, dan data sumbernya.",
+   "example": "Lembar hitung Excel dengan rumus dan 24 sertifikat"
+  },
+  "BKT-008": {
+   "contains": "Tanggal, peserta, pembahasan, keputusan, dan penanggung jawab.",
+   "example": "Risalah rapat triwulan 2, ditandatangani, 3 keputusan"
+  },
+  "BKT-009": {
+   "contains": "Daftar dokumen dengan nomor, versi, tanggal sah, dan file aslinya.",
+   "example": "Tabel 22 dokumen dan 22 file PDF bertanda tangan"
+  },
+  "BKT-010": {
+   "contains": "Kebutuhan kompetensi per jabatan, nama personel, dan masa berlaku sertifikat.",
+   "example": "Tabel 12 orang, dengan salinan sertifikat"
+  },
+  "BKT-011": {
+   "contains": "Lingkup, periode, temuan, dan status tindak lanjut.",
+   "example": "Laporan audit internal 2026, 7 temuan"
+  },
+  "BKT-012": {
+   "contains": "Laporan lengkap dan bukti auditor terdaftar saat audit berlangsung.",
+   "example": "Laporan audit 2025 dan cetakan daftar auditor"
+  },
+  "BKT-013": {
+   "contains": "Laporan lengkap dengan lingkup audit dan bukti pendaftaran auditor.",
+   "example": "Laporan audit keamanan siber, 60 halaman"
+  },
+  "BKT-014": {
+   "contains": "Nomor temuan, pemilik, target, status, dan bukti perbaikannya.",
+   "example": "Tabel 10 temuan, 8 selesai dengan tautan bukti"
+  },
+  "BKT-015": {
+   "contains": "Metode penilaian, limit, toleransi, dan pengesahan.",
+   "example": "Kebijakan versi 3, disahkan Direksi Maret 2026"
+  },
+  "BKT-016": {
+   "contains": "Risiko, dampak, kemungkinan, pemilik, dan bukti penanganan.",
+   "example": "Tabel 18 risiko siber, diperbarui Oktober 2026"
+  },
+  "BKT-017": {
+   "contains": "Layanan penting, dampak jika berhenti, dan target pemulihannya.",
+   "example": "Dokumen analisis untuk 9 layanan, sudah disetujui"
+  },
+  "BKT-018": {
+   "contains": "Nilai ambang batas, dasar penetapannya, dan kejadian saat terlampaui.",
+   "example": "Tabel 8 indikator dan 3 catatan pelampauan"
+  },
+  "BKT-019": {
+   "contains": "Dokumen yang disahkan beserta peta jalan dan hasil evaluasinya.",
+   "example": "Rencana 2026 sampai 2028 dan evaluasi tahunan"
+  },
+  "BKT-020": {
+   "contains": "Nilai setiap area, bukti pendukung, dan daftar sistem yang dinilai.",
+   "example": "Lembar penilaian dan 30 bukti pendukung"
+  },
+  "BKT-021": {
+   "contains": "Hak setiap peran dan daftar akun langsung dari sistem, bertanggal.",
+   "example": "Matriks 11 peran dan ekspor 240 akun"
+  },
+  "BKT-022": {
+   "contains": "Pemohon, penyetuju, tanggal disetujui, dan tanggal dijalankan.",
+   "example": "Ekspor 35 tiket akses selama periode audit"
+  },
+  "BKT-023": {
+   "contains": "Nama atau ID, tanggal keluar atau pindah, langsung dari SDM.",
+   "example": "Daftar 16 orang, dengan tanggal hari terakhir"
+  },
+  "BKT-024": {
+   "contains": "Pengaturan login yang aktif dan daftar akun admin beserta pemiliknya.",
+   "example": "Tangkapan layar pengaturan 2FA dan daftar 9 akun admin"
+  },
+  "BKT-025": {
+   "contains": "Tingkat kerahasiaan data, cara enkripsi, dan catatan pergantian kunci.",
+   "example": "Standar enkripsi dan 2 berita acara ganti kunci"
+  },
+  "BKT-026": {
+   "contains": "Jenis data, tujuan, masa simpan, dan contoh pelaksanaannya.",
+   "example": "Tabel 14 jenis data dan 1 permintaan penghapusan"
+  },
+  "BKT-027": {
+   "contains": "Aturan yang sedang aktif dan status antimalware setiap perangkat.",
+   "example": "Ekspor aturan firewall dan laporan 180 perangkat"
+  },
+  "BKT-028": {
+   "contains": "Daftar celah, tingkat bahaya, tanggal ditemukan, dan tanggal ditutup.",
+   "example": "Laporan pindai September dan log patch"
+  },
+  "BKT-029": {
+   "contains": "Sumber log, masa simpan, dan contoh peringatan sampai selesai.",
+   "example": "Daftar 12 sumber log dan 5 peringatan"
+  },
+  "BKT-030": {
+   "contains": "Target uji, metode, celah, hasil uji ulang, dan pendaftaran penguji.",
+   "example": "Laporan pentest, laporan uji ulang, dan bukti terdaftar"
+  },
+  "BKT-031": {
+   "contains": "Rencana, materi, peserta, dan hasil evaluasi.",
+   "example": "Rencana pelatihan 2026 dan daftar hadir 95 orang"
+  },
+  "BKT-032": {
+   "contains": "Hasil pemeriksaan dan perjanjian yang ditandatangani. Tutup data pribadi yang tidak perlu.",
+   "example": "Berkas 5 pegawai baru dan 2 vendor"
+  },
+  "BKT-033": {
+   "contains": "Nama model, kegunaan, pemilik, hasil uji, dan pemantauan.",
+   "example": "Tabel 2 model dan laporan ujinya"
+  },
+  "BKT-034": {
+   "contains": "Lingkup, hasil, kelemahan, dan perbaikan.",
+   "example": "Laporan evaluasi 2026, 4 perbaikan"
+  },
+  "BKT-035": {
+   "contains": "Langkah saat insiden, nama anggota, kontak, dan pengesahan.",
+   "example": "Rencana versi 2 dan SK tim 7 orang"
+  },
+  "BKT-036": {
+   "contains": "Semua kejadian dengan waktu terjadi dan waktu diketahui. Jika tidak ada, surat pernyataan.",
+   "example": "Tabel 4 kejadian, atau surat nihil bertanda tangan"
+  },
+  "BKT-037": {
+   "contains": "Salinan pemberitahuan dan laporan dengan tanggal dan jam kirim.",
+   "example": "Email pemberitahuan dan tanda terima laporan"
+  },
+  "BKT-038": {
+   "contains": "Skenario, peserta, hasil, dan perbaikan.",
+   "example": "Laporan simulasi ransomware, 11 peserta"
+  },
+  "BKT-039": {
+   "contains": "Dokumen final berisi peran, langkah, kontak, dan pengesahan.",
+   "example": "BCP versi 5 dan DRP versi 4, disahkan 2026"
+  },
+  "BKT-040": {
+   "contains": "Alamat, masa kontrak, kapasitas, dan spesifikasi kedua lokasi.",
+   "example": "2 kontrak dan tabel perbandingan kapasitas"
+  },
+  "BKT-041": {
+   "contains": "Tanggal, lokasi, skenario, waktu pulih nyata, dan tanda tangan.",
+   "example": "Berita acara uji Agustus 2026, pulih dalam 42 menit"
+  },
+  "BKT-042": {
+   "contains": "Status backup per hari dan bukti data berhasil dipulihkan.",
+   "example": "Log 240 hari dan 1 berita acara pemulihan"
+  },
+  "BKT-043": {
+   "contains": "Nama sistem, pemilik, lokasi, dan gambar hubungannya.",
+   "example": "Tabel 37 sistem dan diagram terbaru"
+  },
+  "BKT-044": {
+   "contains": "Angka dan grafik per periode, langsung dari alat pemantauan.",
+   "example": "Laporan ketersediaan bulanan, Januari sampai Desember"
+  },
+  "BKT-045": {
+   "contains": "Perubahan, pemohon, hasil uji, penyetuju, dan waktu dipasang.",
+   "example": "Ekspor 60 perubahan dan tiketnya"
+  },
+  "BKT-046": {
+   "contains": "Standar yang berlaku dan hasil pindai terbaru beserta perbaikannya.",
+   "example": "Standar kode dan laporan pindai November"
+  },
+  "BKT-047": {
+   "contains": "Surat asli dengan nomor, tanggal, objek, dan syarat.",
+   "example": "2 surat BI dan daftar tindak lanjut"
+  },
+  "BKT-048": {
+   "contains": "Tanggal mulai berjalan, isi pengembangan, dan tanda terima.",
+   "example": "Laporan realisasi dan tanda terimanya"
+  },
+  "BKT-049": {
+   "contains": "Semua transaksi dalam periode dengan ID, waktu, nilai, dan status.",
+   "example": "Ekspor transaksi satu bulan, data pribadi disamarkan"
+  },
+  "BKT-050": {
+   "contains": "Aturan yang aktif, peringatan yang muncul, dan keputusan petugas.",
+   "example": "Daftar 15 aturan dan 20 peringatan"
+  },
+  "BKT-051": {
+   "contains": "Catatan sistem, mutasi bank, selisih, dan penyelesaiannya.",
+   "example": "Rekonsiliasi 15 hari beserta mutasi bank"
+  },
+  "BKT-052": {
+   "contains": "Nama rekening, kegunaan, saldo, serta tanggal terima dan cair.",
+   "example": "Surat bank dan 10 contoh pencairan"
+  },
+  "BKT-053": {
+   "contains": "Merchant, identitas, transaksi, dan hasil pemantauan.",
+   "example": "Tabel 80 merchant dan 3 tindakan"
+  },
+  "BKT-054": {
+   "contains": "Nomor tiket, tanggal masuk, kategori, dan tanggal selesai.",
+   "example": "Ekspor 120 tiket pengaduan"
+  },
+  "BKT-055": {
+   "contains": "Aspek yang dinilai, hasil, tanggal, dan penilai.",
+   "example": "Formulir penilaian 4 vendor sebelum kontrak"
+  },
+  "BKT-056": {
+   "contains": "Perjanjian lengkap, masa berlaku, tanda tangan, dan lampiran SLA.",
+   "example": "Kontrak vendor pusat data dan lampirannya"
+  },
+  "BKT-057": {
+   "contains": "Nilai kinerja, masalah, dan tindak lanjut.",
+   "example": "Evaluasi semester 1 untuk 4 vendor"
+  },
+  "BKT-058": {
+   "contains": "Kebijakan yang berlaku dan contoh pemeriksaan pelanggan yang disamarkan.",
+   "example": "Kebijakan dan 10 berkas pelanggan"
+  },
+  "BKT-059": {
+   "contains": "Dokumen yang disahkan, termasuk pengaduan dan data konsumen.",
+   "example": "Kebijakan versi 2 dan 3 prosedur"
+  },
+  "BKT-060": {
+   "contains": "Nama API, kategori, versi, mitra, dan status.",
+   "example": "Tabel 9 API dan 5 mitra"
+  },
+  "BKT-061": {
+   "contains": "Nama API, tanggal, skenario berhasil dan gagal, serta hasilnya.",
+   "example": "Unduhan hasil uji 9 API"
+  },
+  "BKT-062": {
+   "contains": "Skenario, hasil, peserta, tanggal, dan tanda tangan.",
+   "example": "2 berita acara: uji internal dan uji mitra"
+  },
+  "BKT-063": {
+   "contains": "Prosedur yang disahkan, dengan nomor halaman untuk setiap aspek.",
+   "example": "SOP 34 halaman dan tabel penunjuk halaman"
+  },
+  "BKT-064": {
+   "contains": "Surat dengan nama pihak, API, nomor, dan tanggal.",
+   "example": "1 surat klien dan 5 surat mitra"
+  },
+  "BKT-065": {
+   "contains": "Surat bertanda tangan dan bukti sudah diterima BI.",
+   "example": "Surat komitmen dan tanda terima"
+  },
+  "BKT-066": {
+   "contains": "Kriteria penilaian dan hasilnya untuk setiap mitra.",
+   "example": "SOP dan 5 hasil penilaian"
+  },
+  "BKT-067": {
+   "contains": "Kontrak lengkap dan masih berlaku dengan setiap mitra.",
+   "example": "5 kontrak bertanda tangan"
+  },
+  "BKT-068": {
+   "contains": "Daftar mitra baru per triwulan dan tanda terima.",
+   "example": "4 laporan dan 4 tanda terima"
+  },
+  "BKT-069": {
+   "contains": "Tampilan persetujuan, tujuan, waktu disetujui, dan waktu dicabut.",
+   "example": "Tangkapan layar dan log 10 persetujuan"
+  },
+  "BKT-070": {
+   "contains": "Waktu kejadian, waktu diketahui, dan pemberitahuan. Jika tidak ada, surat pernyataan.",
+   "example": "Tabel 1 kejadian, atau surat nihil"
+  },
+  "BKT-071": {
+   "contains": "Versi TLS setiap alamat API, dengan tanggal pengecekan.",
+   "example": "Hasil pindai 9 endpoint"
+  },
+  "BKT-072": {
+   "contains": "Pengaturan yang sedang aktif. Tutup kunci dan token asli.",
+   "example": "Ekspor konfigurasi, rahasia sudah ditutup"
+  },
+  "BKT-073": {
+   "contains": "Siapa mengelola, kapan dibuat, diganti, dan dihapus. Jangan kirim kuncinya.",
+   "example": "Prosedur dan 2 catatan pergantian kunci"
+  },
+  "BKT-074": {
+   "contains": "Mode dan aturan yang aktif serta daftar IP yang diizinkan.",
+   "example": "Ekspor aturan WAF dan 14 alamat IP"
+  },
+  "BKT-075": {
+   "contains": "Lingkup, tanggal, auditor, temuan, dan tindak lanjut.",
+   "example": "Laporan audit 2026, 3 temuan"
+  },
+  "BKT-076": {
+   "contains": "Surat persetujuan, nama pihak asing, dan lingkup kerja sama.",
+   "example": "1 surat persetujuan dan ringkasan kerja sama"
+  },
+  "BKT-077": {
+   "contains": "Peran setiap pihak, alur dana, alur data, dan biaya.",
+   "example": "Dokumen 12 halaman dan diagram alur"
+  },
+  "BKT-078": {
+   "contains": "Setiap kriteria, fakta pengembangan, dan kesimpulannya.",
+   "example": "Tabel analisis, ditandatangani penanggung jawab"
+  },
+  "BKT-079": {
+   "contains": "Risiko akibat perubahan, dampak, penanganan, dan pemiliknya.",
+   "example": "Tabel 9 risiko perubahan"
+  },
+  "BKT-080": {
+   "contains": "Pengaturan nyata dari sistem baru, dengan tanggal dan sumber.",
+   "example": "Ekspor konfigurasi dan tangkapan layar bertanggal"
+  },
+  "BKT-081": {
+   "contains": "Rencana tanggal, waktu diaktifkan, dan transaksi setelahnya.",
+   "example": "Jadwal dan log aktivasi"
+  },
+  "BKT-082": {
+   "contains": "Langkah, waktu mulai dan selesai, hasil, serta tanda tangan.",
+   "example": "3 berita acara uji pada bulan yang sama"
+  },
+  "BKT-083": {
+   "contains": "Skenario, hasil, penguji, tanggal, dan semua tanda tangan.",
+   "example": "Berita acara 40 skenario, semua berhasil"
+  },
+  "BKT-084": {
+   "contains": "Perangkat lama dan baru, lokasi, spesifikasi, dan gambar akhir.",
+   "example": "Tabel 12 perubahan dan diagram akhir"
+  },
+  "BKT-085": {
+   "contains": "Versi yang dilihat pengguna, beserta tanggal berlakunya.",
+   "example": "PDF produk dan tangkapan layar aplikasi"
+  },
+  "BKT-086": {
+   "contains": "Tanda daftar dengan nama badan hukum dan sistem.",
+   "example": "Cetakan tanda daftar dan tanggal ceknya"
+  },
+  "BKT-087": {
+   "contains": "Dokumen versi terbaru dan surat persetujuannya.",
+   "example": "Tata tertib versi 3 dan surat persetujuan"
+  },
+  "BKT-088": {
+   "contains": "Surat dengan nama sistem, versi, atau perubahan yang disetujui.",
+   "example": "2 surat persetujuan"
+  },
+  "BKT-089": {
+   "contains": "Bukti akun utama dan kode dikuasai klien. Jangan kirim sandinya.",
+   "example": "Kontrak dan tangkapan layar pemilik akun"
+  },
+  "BKT-090": {
+   "contains": "Pihak yang terhubung, cara koneksi, dan catatan koneksi aktif.",
+   "example": "3 perjanjian dan log koneksi satu hari"
+  },
+  "BKT-091": {
+   "contains": "Lama simpan, pengaturan yang aktif, dan contoh data lama yang masih terbuka.",
+   "example": "Kebijakan dan contoh data tahun 2021"
+  },
+  "BKT-092": {
+   "contains": "Sertifikat yang masih berlaku, lingkup, dan daftar kendalinya.",
+   "example": "Sertifikat dan SoA versi terbaru"
+  },
+  "BKT-093": {
+   "contains": "Sertifikat penyedia yang mencakup layanan dan wilayah yang dipakai.",
+   "example": "3 sertifikat dari laman penyedia"
+  },
+  "BKT-094": {
+   "contains": "Pesanan dan transaksi dengan ID, waktu, dan status.",
+   "example": "Ekspor satu hari, nama pelanggan disamarkan"
+  },
+  "BKT-095": {
+   "contains": "Pemilik rekening, jenis, mutasi, dan surat langsung dari bank.",
+   "example": "Surat konfirmasi dan mutasi satu bulan"
+  },
+  "BKT-096": {
+   "contains": "Sumber serangan, dampak, tindakan, dan akurasi deteksi.",
+   "example": "2 analisis dan 1 hasil uji deteksi"
+  },
+  "BKT-097": {
+   "contains": "Penyebab utama, perbaikan, pelajaran, dan bukti diterima manajemen.",
+   "example": "Laporan evaluasi dan risalah rapat"
+  },
+  "BKT-098": {
+   "contains": "Cara mencatat identitas, saluran isi ulang, dan contoh data yang disamarkan.",
+   "example": "Prosedur dan 10 contoh pengguna"
+  },
+  "BKT-099": {
+   "contains": "Berkas setiap agen, berurutan menurut tanggal.",
+   "example": "Berkas 5 agen: penilaian, sertifikat, perjanjian"
+  },
+  "BKT-100": {
+   "contains": "Prosedur, spesifikasi kartu, dan catatan pemberitahuan transaksi.",
+   "example": "Prosedur kartu dan 10 log pemberitahuan"
+  },
+  "BKT-101": {
+   "contains": "Langkah, target waktu, dan contoh dana masuk kembali.",
+   "example": "Prosedur dan 5 contoh pengembalian"
+  },
+  "BKT-102": {
+   "contains": "Laporan terbaru yang mencakup layanan yang dipakai klien.",
+   "example": "Laporan audit penyedia dan hasil uji BCP"
+  },
+  "BKT-103": {
+   "contains": "Kontrak atau syarat versi yang berlaku bagi pengguna.",
+   "example": "Syarat dan ketentuan versi Mei 2026"
+  },
+  "BKT-104": {
+   "contains": "Rencana, anggaran, bukti kegiatan, dan tanda terima laporan.",
+   "example": "Rencana edukasi dan 4 laporan pengaduan"
+  },
+  "BKT-105": {
+   "contains": "Kebijakan atau draf, penanggung jawab, dan hasil penilaian.",
+   "example": "Draf kebijakan fraud dan 1 penilaian dampak"
+  },
+  "BKT-106": {
+   "contains": "Semua berkas permohonan, lengkap dengan tanda tangan.",
+   "example": "1 folder berisi 4 dokumen"
+  },
+  "BKT-107": {
+   "contains": "Nama pengembang, lingkup kerja, masa berlaku, dan tanda tangan.",
+   "example": "Kontrak pembangunan API"
+  },
+  "BKT-108": {
+   "contains": "Nama laporan, tanggal, jam kirim, dan nomor referensi.",
+   "example": "Folder 6 tanda terima OJK"
+  },
+  "BKT-109": {
+   "contains": "Susunan anggota, tanggal rapat, keputusan, dan tindak lanjut.",
+   "example": "SK komite dan 4 risalah"
+  },
+  "BKT-110": {
+   "contains": "Gambaran sistem saat ini, rencana, dan persetujuan.",
+   "example": "Diagram arsitektur dan rencana 5 tahun"
+  },
+  "BKT-111": {
+   "contains": "Fungsi, pengaturan yang aktif, dan versi aplikasi.",
+   "example": "Panduan aplikasi dan ekspor pengaturan"
+  },
+  "BKT-112": {
+   "contains": "Tanggal, waktu mulai dan selesai, status, dan masalahnya.",
+   "example": "Log 15 tanggal"
+  },
+  "BKT-113": {
+   "contains": "Siapa masuk, kapan, serta hasil pemeriksaan ruangan.",
+   "example": "Log akses satu bulan dan 4 lembar pemeriksaan"
+  },
+  "BKT-114": {
+   "contains": "Skenario, peserta, hasil, dan perbaikan.",
+   "example": "Laporan latihan serangan phishing"
+  },
+  "BKT-115": {
+   "contains": "Jawaban, nilai, dan bukti untuk setiap pertanyaan.",
+   "example": "Lembar penilaian dengan tautan bukti"
+  },
+  "BKT-116": {
+   "contains": "Dokumen final, jadwal setahun, dan persetujuan.",
+   "example": "Pedoman audit dan rencana 2026"
+  },
+  "BKT-117": {
+   "contains": "Hak atas kode jika penyedia berhenti dan cara mendapatkannya.",
+   "example": "Perjanjian penitipan kode sumber"
+  },
+  "BKT-118": {
+   "contains": "Pemilik data, aturan kualitas, dan cara mengelola basis data.",
+   "example": "Kebijakan data versi 1 dan daftar pemilik data"
+  },
+  "BKT-119": {
+   "contains": "Nama pengkaji, lingkup, hasil, dan pernyataan independen.",
+   "example": "Laporan kaji ulang fungsi audit"
+  },
+  "BKT-120": {
+   "contains": "Aturan yang aktif, perangkat yang dicakup, dan contoh kejadian.",
+   "example": "Ekspor aturan dan laporan 1 bulan"
+  }
+ }
+}

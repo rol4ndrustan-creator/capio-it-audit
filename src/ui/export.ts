@@ -43,6 +43,7 @@ export function checklistSheets({ audit, library, ctx, views }: AuditData, expor
     ["Audit", p.nama ?? ""], ["Jenis audit", p.jenis ?? ""], ["Peran SNAP", p.peran ?? ""], ["Periode audit", [p.awal, p.akhir].filter(Boolean).join(" sampai ")],
     ["Lead Auditor", p.lead ?? ""], ["Auditor", [p.aud1, p.aud2, p.aud3].filter(Boolean).join(", ")], ["QA independen", p.qa ?? ""],
     ["Diekspor", `${formatTime(exported.at)} WIB oleh ${exported.by}`], ["Versi pustaka", audit.libraryVersion],
+    ["Catatan cakupan Lead", audit.gapsNote ?? ""],
   ];
   const summary: Row[] = [
     [bold("Daftar Periksa Audit", 14)],

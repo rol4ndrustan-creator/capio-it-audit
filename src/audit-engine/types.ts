@@ -95,7 +95,8 @@ export interface Work {
   /** Set once a returned control has been corrected and sent again. */
   returnedFixed: boolean;
   later: boolean;
-  handover: { note: string; state: "dikerjakan" | "ditinjau" } | null;
+  /** Set aside for a junior, with a note. It divides the work and locks nothing. */
+  handover: { note: string } | null;
   question: { text: string; answer: string } | null;
 }
 
@@ -131,6 +132,8 @@ export interface Audit {
   createdAt: string;
   profile: Profile;
   gapsReviewed: Stamp | null;
+  /** What the Lead decided about the gaps, in their own words. Optional. */
+  gapsNote?: string;
   leadScope: Record<string, { decision: "in" | "out"; reason: string }>;
   highRisk: Record<string, { reason: string; by: string }>;
   work: Record<string, Work>;

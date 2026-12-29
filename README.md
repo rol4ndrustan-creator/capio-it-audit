@@ -11,7 +11,7 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3000 and choose "Contoh SNAP" or "Contoh BI PJP Tahunan". Switch between Konsultan, Junior and Lead in the menu at the top right.
+Open http://localhost:3000 and choose "Contoh SNAP" or "Contoh BI PJP Tahunan". Switch between Konsultan, Junior and Lead in the menu at the top right. Juniors test controls in parallel with the consultant; only the Lead approves. Help texts live in `data/help-draft.json` and are drafts until a Lead has checked them.
 
 `npm run build` then `npm start` runs the production version. The build output in `.next/standalone` needs only Node.js, so it can go into a container.
 

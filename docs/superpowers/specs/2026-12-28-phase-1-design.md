@@ -76,6 +76,12 @@ The browser log in phase 1 is not tamper-proof. The log nobody can edit comes in
 - **Verdict conflicts:** every verdict can be chosen and saved. A conflicting one cannot be sent to the Lead.
 - **Mascots and logo:** no Capi or Scout files exist yet, so placeholders are used. The logo is a JPEG; a PNG is needed.
 
+## Changes after the owner's review, 29 December 2026
+
+- **Junior works in parallel.** The brief says a junior works only on items handed over and that the consultant reviews them. The owner asked for juniors to work side by side, so a junior can now check evidence, test any control and send it to the Lead. Handing over is optional: it puts a control at the top of the junior's list and locks nothing. The Lead can hand over too. The Lead still approves every control and validates every article; a junior cannot, because CLAUDE.md rule 2 reserves that for a Lead.
+- **Help texts.** `data/help-draft.json` explains the terms and the 120 document types, with a fictional example each. They are drafts and marked as such. `check: true` marks terms whose meaning has not been compared with the official text. Library texts are unchanged; proposed simpler wordings are in `docs/wording-proposal.md` and need the owner's approval.
+- **Lead note on the gaps.** Optional, saved as `gapsNote`, logged, and included in the Excel export. It does not affect approval.
+
 ## Build order
 
 1. Project setup, tokens from Capio Blue, build-time check of the JSON.

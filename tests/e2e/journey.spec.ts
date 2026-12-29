@@ -56,15 +56,13 @@ test("return, hand-over and questions reach the right person", async ({ page }) 
   await page.getByRole("button", { name: "Minta Bantuan" }).click();
   await page.getByLabel("Serahkan ke junior, dengan catatan").fill("Tolong cek");
   await page.getByRole("button", { name: "Serahkan", exact: true }).click();
-  await expect(page.getByText("Diserahkan ke junior.")).toBeVisible();
+  await expect(page.getByText("Tugas junior.")).toBeVisible();
   await page.getByRole("button", { name: "Tutup", exact: true }).click();
 
   await setRole(page, "Junior");
-  await expect(page.locator(".item")).toHaveCount(1);
-  await page.locator(".item").click();
-  await expect(page.getByRole("button", { name: /^Terima / })).toHaveCount(0);
+  await page.locator(".item", { hasText: title }).click();
   await page.getByRole("button", { name: "Sesuai", exact: true }).click();
-  await expect(page.getByRole("button", { name: "Serahkan ke Konsultan" })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Kirim dan Lanjut" })).toBeDisabled();
   await page.getByRole("button", { name: "Minta Bantuan" }).click();
   await page.getByLabel("Tanya Lead").fill("Bukti mana yang dipakai?");
   await page.getByRole("button", { name: "Kirim Pertanyaan" }).click();
@@ -73,7 +71,7 @@ test("return, hand-over and questions reach the right person", async ({ page }) 
 
   await setRole(page, "Konsultan");
   await page.locator(".item", { hasText: title }).click();
-  await page.getByRole("button", { name: "Ambil Kembali" }).click();
+  await page.getByRole("button", { name: "Batalkan Tugas" }).click();
   await fillControl2(page);
   await page.getByRole("button", { name: "Kirim dan Lanjut" }).click();
   await page.getByRole("button", { name: "Tutup", exact: true }).click();

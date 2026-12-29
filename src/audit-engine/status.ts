@@ -1,7 +1,7 @@
 import { evidenceOf, isLinked, isSah } from "./evidence";
 import { EMPTY_SAMPLE, sampleProblems } from "./sampling";
 import { articleKey, effectiveControl, isDesignOnly, profileProblems, ruleScope } from "./scope";
-import type { Audit, Control, EngineContext, Verdict, Work } from "./types";
+import type { Role, Audit, Control, EngineContext, Verdict, Work } from "./types";
 
 export const EMPTY_WORK: Work = {
   design: "", operation: "", sample: EMPTY_SAMPLE, facts: "", verdict: "", reason: "", articleRead: null, sent: null,
@@ -85,7 +85,7 @@ export function controlStatus(ctx: EngineContext, audit: Audit, control: Control
 
   // 16. Hand-off and Lead steps
   if (w.returned && !w.sent) return at("returned", `Dikembalikan: ${w.returned.note}`);
-  if (!w.sent) return at("to-send", w.handover ? "Tunggu tinjauan konsultan" : "Siap dikirim ke Lead");
+  if (!w.sent) return at("to-send", "Siap dikirim ke Lead");
   if (!w.articleRead) return at("article-read", "Lead: baca pasal");
   if (!ctx.validations[articleKey(library, audit.profile, control)]) return at("article-validated", "Lead: validasi pasal");
   if (!w.approval) return at("approval", "Lead: setujui atau kembalikan");
@@ -160,9 +160,12 @@ export interface NextControl {
   reason: string;
 }
 
-/** The most useful control to open next: returned, in progress, ready to test, evidence waiting for a check, then the rest. Controls marked for later come last. */
-export function nextControl(views: ControlView[]): NextControl | null {
-  const open = views.filter((v) => ["Dikembalikan", "Sedang dikerjakan", "Belum mulai"].includes(v.group) && !v.work.handover);
+/** The most useful control to open next: returned, in progress, ready to test, evidence waiting for a check, then the rest. Controls marked for later come last. A junior starts with what was set aside for them; the consultant skips it. */
+export function nextControl(views: ControlView[], role: Role = "Konsultan"): NextControl | null {
+  const unsent = views.filter((v) => ["Dikembalikan", "Sedang dikerjakan", "Belum mulai"].includes(v.group));
+  const mine = role === "Junior" ? unsent.find((v) => v.work.handover && !v.work.later) : undefined;
+  if (mine) return { id: mine.control.id, reason: "Diserahkan kepada Anda" };
+  const open = unsent.filter((v) => !v.work.handover);
   const pick = (reason: string, test: (v: ControlView) => boolean) => {
     const hit = open.find((v) => test(v));
     return hit ? { id: hit.control.id, reason } : null;

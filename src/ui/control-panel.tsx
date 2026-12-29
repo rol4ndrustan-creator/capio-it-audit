@@ -4,19 +4,17 @@ import {
   articleKey, evidenceOf, FACTS_TEMPLATE, isLinked, missingItems, profileProblems, sampleMinimum, sampleProblems, verdictConflict, visibleProfile,
   type Action, type ControlView, type LogEntry, type Role, type Verdict, type WorkPatch,
 } from "@/audit-engine";
+import help from "../../data/help-draft.json";
 import drafts from "../../data/samples-draft.json";
 import { EvidenceRow } from "./evidence-row";
 import { AutoField, Badge, Choices, NoteForm } from "./parts";
+import { termsIn } from "./terms";
 import { dispatch, history, type AuditData } from "./store";
 import { formatTime, LABEL_TONE, STATUS_TONE } from "./words";
 
 const DRAFTS = drafts.samples as Record<string, Record<string, string>>;
 
-/** Why the answers cannot be changed, per role. */
-const READ_ONLY: Partial<Record<Role, string>> = {
-  Lead: "Anda melihat sebagai Lead. Jawaban diisi konsultan. Lead memvalidasi pasal, lalu menyetujui atau mengembalikan kontrol.",
-  Junior: "Kontrol ini sudah diserahkan ke konsultan, jadi tidak bisa diubah lagi.",
-};
+const READ_ONLY = "Anda melihat sebagai Lead. Jawaban diisi konsultan atau junior. Lead memvalidasi pasal, lalu menyetujui atau mengembalikan kontrol.";
 
 interface PanelProps {
   data: AuditData;
@@ -46,23 +44,22 @@ export function ControlPanel({ data, view, role, hideVerdict, onStep, onDone, on
   const submit = useCallback((action: Action) => dispatch(role, action), [role]);
 
   const problem = profileProblems(library, audit)[0];
-  const handed = work.handover?.state === "dikerjakan";
-  const editable = !problem && (role === "Konsultan" || (role === "Junior" && handed));
+  const tester = role === "Konsultan" || role === "Junior";
+  const editable = !problem && tester;
   const missing = missingItems(ctx, audit, control);
   const waiting = group === "Menunggu Lead" || group === "Lengkap";
-  const canSend = role === "Konsultan" && !problem && !missing.length && !waiting && !handed;
-  const canFinish = role === "Junior" && editable && !missing.length;
+  const canSend = editable && !missing.length && !waiting;
 
   const pass = useCallback(async () => {
-    const message = await run({ type: role === "Junior" ? "juniorDone" : "send", auditId: audit.id, controlId: id });
+    const message = await run({ type: "send", auditId: audit.id, controlId: id });
     if (message) return;
     onDone();
     title.current?.focus();
-  }, [run, role, audit.id, id, onDone]);
+  }, [run, audit.id, id, onDone]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Enter" && (e.ctrlKey || e.metaKey) && (canSend || canFinish)) {
+      if (e.key === "Enter" && (e.ctrlKey || e.metaKey) && canSend) {
         e.preventDefault();
         void pass();
       } else if (e.altKey && (e.key === "ArrowDown" || e.key === "ArrowUp")) {
@@ -72,12 +69,11 @@ export function ControlPanel({ data, view, role, hideVerdict, onStep, onDone, on
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [canSend, canFinish, pass, onStep]);
+  }, [canSend, pass, onStep]);
 
   const hint = problem ? `Terkunci. ${problem.message}`
     : group === "Lengkap" ? `Disetujui ${work.approval!.by}, ${formatTime(work.approval!.at)}. Mengubah jawaban membatalkan persetujuan.`
     : group === "Menunggu Lead" ? `Sudah dikirim ke Lead. Langkah berikutnya: ${status.message.replace("Lead: ", "")}.`
-    : role === "Konsultan" && handed ? "Sedang dikerjakan junior."
     : missing.length ? `Belum ada: ${missing.join(", ")}.`
     : "Lengkap, siap dikirim.";
 
@@ -102,11 +98,16 @@ export function ControlPanel({ data, view, role, hideVerdict, onStep, onDone, on
 
       <div className="panel-body" key={id} tabIndex={-1}>
         {work.returned && !work.sent && <p className="alert danger"><b>Dikembalikan {work.returned.by}.</b> {work.returned.note}</p>}
-        {work.handover && <p className="alert info"><b>{handed ? "Diserahkan ke junior." : "Junior selesai. Tinjau, lalu kirim."}</b> {work.handover.note}</p>}
+        {work.handover && (
+          <div className="alert info row">
+            <p className="grow"><b>Tugas junior.</b> {work.handover.note}</p>
+            {role !== "Junior" && <button type="button" className="btn small" onClick={() => void run({ type: "takeBack", auditId: audit.id, controlId: id })}>Batalkan Tugas</button>}
+          </div>
+        )}
         <Question data={data} view={view} role={role} run={submit} />
         <Rule data={data} view={view} />
         {role === "Lead" && <LeadBox data={data} view={view} run={submit} />}
-        {!editable && !problem && <p className="alert info">{READ_ONLY[role]}</p>}
+        {!editable && !problem && <p className="alert info">{READ_ONLY}</p>}
         <Form data={data} view={view} role={role} editable={editable} hideVerdict={hideVerdict} run={run} />
         <History auditId={audit.id} controlId={id} version={JSON.stringify(work)} />
       </div>
@@ -115,12 +116,10 @@ export function ControlPanel({ data, view, role, hideVerdict, onStep, onDone, on
         {helping && <Help view={view} role={role} auditId={audit.id} run={submit} onClose={() => setHelping(false)} />}
         {error && <p className="error" role="alert">{error}</p>}
         <div className="row">
-          {role === "Konsultan" && <button type="button" className="btn primary" disabled={!canSend} title="Ctrl + Enter" onClick={() => void pass()}>Kirim dan Lanjut</button>}
-          {role === "Junior" && <button type="button" className="btn primary" disabled={!canFinish} title="Ctrl + Enter" onClick={() => void pass()}>Serahkan ke Konsultan</button>}
+          {tester && <button type="button" className="btn primary" disabled={!canSend} title="Ctrl + Enter" onClick={() => void pass()}>Kirim dan Lanjut</button>}
           {role === "Lead" && <LeadStep view={view} auditId={audit.id} run={run} submit={submit} onDone={onDone} />}
           <span className="muted small grow" role="status">{hint}</span>
-          {role === "Konsultan" && handed && <button type="button" className="btn" onClick={() => void run({ type: "takeBack", auditId: audit.id, controlId: id })}>Ambil Kembali</button>}
-          {role === "Konsultan" && !waiting && !handed && (
+          {tester && !waiting && (
             <button type="button" className="link" aria-pressed={work.later} onClick={() => void run({ type: "setLater", auditId: audit.id, controlId: id, later: !work.later })}>
               {work.later ? "Batal Tandai Nanti" : "Tandai Nanti"}
             </button>
@@ -131,6 +130,8 @@ export function ControlPanel({ data, view, role, hideVerdict, onStep, onDone, on
     </>
   );
 }
+
+const ASSIGN = "Serahkan ke junior, dengan catatan";
 
 type Run = (action: Action) => Promise<string | null>;
 
@@ -147,6 +148,8 @@ function Rule({ data, view: { control } }: { data: AuditData; view: ControlView 
   const minimum = control.minimum_by_package && (paket ? control.minimum_by_package[paket] : undefined);
   const variant = articleKey(library, audit.profile, control).endsWith(":non-pjp") ? `${control.id}:non-pjp` : control.id;
   const samples = DRAFTS[variant];
+  const docs = control.evidence.map((code) => library.evidence.find((e) => e.code === code)!.name);
+  const terms = termsIn([control.title, control.rule_summary, control.pass_if, control.fail_if, control.test_design, control.test_operation, control.common_mistake, control.example_note, minimum ?? "", ...docs].join("\n"));
   return (
     <section className="rule" aria-label="Aturan">
       <p>{control.rule_summary}</p>
@@ -158,6 +161,15 @@ function Rule({ data, view: { control } }: { data: AuditData; view: ControlView 
       <p className="muted small">
         Status pasal: {control.article_status}. {validation ? `Divalidasi ${validation.by}${validation.demo ? " (demo)" : ""}.` : "Belum divalidasi Lead."}
       </p>
+      {terms.length > 0 && (
+        <details>
+          <summary>Arti Istilah: {terms.map((t) => t.term).join(", ")}</summary>
+          <dl className="terms">
+            {terms.map((t) => <div key={t.term}><dt>{t.term}</dt><dd>{t.meaning}{t.check && <span className="muted"> Belum dicek ke teks resmi.</span>}</dd></div>)}
+          </dl>
+          <p className="muted small">{help.status}. Penjelasan ini bukan bunyi peraturan.</p>
+        </details>
+      )}
       <details>
         <summary>Contoh dan Kesalahan Umum</summary>
         <p><b>Kesalahan umum:</b> {control.common_mistake}</p>
@@ -289,7 +301,7 @@ function Help({ view, role, auditId, run, onClose }: { view: ControlView; role: 
     <div className="two help">
       <NoteForm label="Tanya Lead" button="Kirim Pertanyaan" onSubmit={async (text) => close(await run({ type: "ask", ...target, text }))} />
       {role === "Konsultan" && !view.work.handover && !view.work.sent && (
-        <NoteForm label="Serahkan ke junior, dengan catatan" button="Serahkan" onSubmit={async (note) => close(await run({ type: "handOver", ...target, note }))} />
+        <NoteForm label={ASSIGN} button="Serahkan" onSubmit={async (note) => close(await run({ type: "handOver", ...target, note }))} />
       )}
     </div>
   );
@@ -323,6 +335,14 @@ function LeadBox({ data, view, run }: { data: AuditData; view: ControlView; run:
   const target = { auditId: data.audit.id, controlId: view.control.id };
   const risk = data.audit.highRisk[view.control.id];
   return (
+    <>
+    {!view.work.handover && !view.work.sent && (
+      <details className="box">
+        <summary>Bagi Tugas</summary>
+        <p className="muted small">Tidak wajib. Tugas ini muncul paling atas bagi junior. Konsultan tetap bisa mengerjakannya.</p>
+        <NoteForm label={ASSIGN} button="Serahkan" onSubmit={(note) => run({ type: "handOver", ...target, note })} />
+      </details>
+    )}
     <details className="box">
       <summary>{view.control.sample_frequency || risk ? "Risiko dan Lingkup" : "Lingkup"}{risk ? " (risiko tinggi)" : ""}</summary>
       <div className="two">
@@ -339,6 +359,7 @@ function LeadBox({ data, view, run }: { data: AuditData; view: ControlView; run:
         </div>
       </div>
     </details>
+    </>
   );
 }
 

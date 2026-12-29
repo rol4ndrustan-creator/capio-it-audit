@@ -106,21 +106,32 @@ describe("evidence", () => {
 describe("roles", () => {
   it.each<[Role, Action]>([
     ["Konsultan", { type: "approve", ...id }], ["Konsultan", { type: "validateArticle", ...id }], ["Lead", { type: "setWork", ...id, patch: {} }],
-    ["Junior", { type: "send", ...id }], ["QA", { type: "approve", ...id }], ["Klien", { type: "setEvidence", auditId: "a1", code: "BKT-024", patch: {} }],
+    ["Junior", { type: "return", ...id, note: "x" }], ["QA", { type: "approve", ...id }], ["Klien", { type: "setEvidence", auditId: "a1", code: "BKT-024", patch: {} }],
     ["Konsultan", { type: "setProfile", auditId: "a1", key: "scope", value: "Ya" }], ["Lead", { type: "setProfile", auditId: "a1", key: "nama", value: "x" }],
   ])("%s may not %j", (role, action) => expect(() => run(workspace(), action, role)).toThrow(ActionError));
 
-  it("a junior works only on what was handed over, then the consultant reviews", () => {
-    const work = fill[0][0];
-    expect(() => run(workspace(), work, "Junior")).toThrow("tidak diserahkan");
-    const handed = run(workspace(), { type: "handOver", ...id, note: "Tolong cek" }).workspace;
-    expect(() => run(handed, { type: "setEvidence", auditId: "a1", code: "BKT-024", patch: { status: "Diterima" } }, "Junior")).toThrow("Konsultan");
-    expect(() => run(handed, { type: "setEvidence", auditId: "a1", code: "BKT-001", patch: { link: "https://a.example" } }, "Junior")).toThrow("bukan bagian");
-    const worked = run(handed, work, "Junior").workspace;
-    expect(() => run(worked, { type: "send", ...id })).toThrow("masih dikerjakan junior");
-    const back = run(worked, { type: "juniorDone", ...id }, "Junior").workspace;
-    expect(() => run(back, work, "Junior")).toThrow();
-    expect(run(back, { type: "send", ...id }).workspace.audits.a1.work.D05.sent).not.toBeNull();
+  it("a junior tests and sends any control, but cannot approve or change the profile", () => {
+    const ws = steps(workspace(audit(), allSah), fill.map(([action]) => [action, "Junior"]));
+    const sent = run(ws, { type: "send", ...id }, "Junior").workspace;
+    expect(sent.audits.a1.work.D05.sent).not.toBeNull();
+    expect(() => run(sent, { type: "approve", ...id }, "Junior")).toThrow(ActionError);
+    expect(() => run(sent, { type: "validateArticle", ...id }, "Junior")).toThrow(ActionError);
+    expect(() => run(sent, { type: "setProfile", auditId: "a1", key: "nama", value: "x" }, "Junior")).toThrow(ActionError);
+  });
+
+  it.each<Role>(["Konsultan", "Lead"])("%s may set a control aside for a junior without locking it", (role) => {
+    const handed = run(workspace(), { type: "handOver", ...id, note: "Tolong cek" }, role).workspace;
+    expect(handed.audits.a1.work.D05.handover).toEqual({ note: "Tolong cek" });
+    expect(run(handed, fill[0][0], "Konsultan").workspace.audits.a1.work.D05.handover).not.toBeNull();
+    expect(run(handed, { type: "takeBack", ...id }, role).workspace.audits.a1.work.D05.handover).toBeNull();
+    expect(() => run(handed, { type: "handOver", ...id, note: "" }, "Junior")).toThrow(ActionError);
+  });
+
+  it("the Lead can write a note on the gaps, and only the Lead", () => {
+    const ws = run(workspace(), { type: "noteGaps", auditId: "a1", text: " Klien bukan bursa. " }, "Lead").workspace;
+    expect(ws.audits.a1.gapsNote).toBe("Klien bukan bursa.");
+    expect(ws.audits.a1.profile.scope).toBe("Ya");
+    expect(() => run(ws, { type: "noteGaps", auditId: "a1", text: "x" }, "Konsultan")).toThrow(ActionError);
   });
 
   it("the demo validation is marked as demo and never overwrites a real one", () => {

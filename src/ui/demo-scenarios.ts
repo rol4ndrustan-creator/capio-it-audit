@@ -98,7 +98,6 @@ export function scenarioSteps(newId: () => string, now = new Date()): Step[] {
     .work("T05", { operation: "Ada pengecualian", verdict: "Memenuhi sebagian", facts: facts("catatan pengiriman kunci", "3 mitra", "2 sesuai", "Mitra C menerima kunci lewat email") }).approved("T05")
     .add("Konsultan", { type: "handOver", auditId: u1.id, controlId: "T07", note: "Isi hasil uji dari berkas fraud." })
     .add("Junior", { type: "setWork", auditId: u1.id, controlId: "T07", patch: { design: "Sesuai", operation: "Berjalan", verdict: "Memenuhi", facts: facts("aturan deteksi fraud", "5 aturan", "semua aktif", "tidak ada") } })
-    .add("Junior", { type: "juniorDone", auditId: u1.id, controlId: "T07" })
     .work("T09");
   all.push(u1);
 

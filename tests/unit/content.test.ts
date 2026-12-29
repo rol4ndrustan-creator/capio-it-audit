@@ -1,6 +1,8 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { knownGaps } from "@/audit-engine";
+import help from "../../data/help-draft.json";
+import { termsIn } from "@/ui/terms";
 import drafts from "../../data/samples-draft.json";
 import { golden, library } from "./helpers";
 
@@ -11,6 +13,27 @@ describe("draft samples", () => {
     expect(Object.keys(drafts.samples).sort()).toEqual(expected.sort());
     for (const s of Object.values(drafts.samples)) expect(Object.keys(s)).toEqual(["Memenuhi", "Tidak memenuhi", "Bukti belum cukup"]);
     expect(drafts.library_version).toBe(library.meta.version);
+  });
+});
+
+describe("help texts", () => {
+  const texts = library.controls.map((c) => [
+    c.title, c.rule_summary, c.pass_if, c.fail_if, c.test_design, c.test_operation, c.common_mistake, c.example_note,
+    ...Object.values(c.minimum_by_package ?? {}), ...c.evidence.map((code) => library.evidence.find((e) => e.code === code)!.name),
+  ].join("\n"));
+  it("explain every document, with an example", () => {
+    expect(help.library_version).toBe(library.meta.version);
+    expect(Object.keys(help.evidence).sort()).toEqual(library.evidence.map((e) => e.code).sort());
+    for (const [code, h] of Object.entries(help.evidence)) expect(h.contains && h.example, code).toBeTruthy();
+  });
+  it("hold no term that the library does not use", () => {
+    const used = new Set(texts.flatMap((t) => termsIn(t).map((x) => x.term)));
+    expect(help.terms.map((t) => t.term).filter((t) => !used.has(t))).toEqual([]);
+  });
+  it("find whole words only, and the longest name first", () => {
+    expect(termsIn("Laporan SOC 2 dan B2B2C").map((t) => t.term)).toEqual(["B2B2C", "SOC 2"]);
+    expect(termsIn("Masked SKALA discord")).toEqual([]);
+    expect(termsIn("server dc")).toEqual([]);
   });
 });
 

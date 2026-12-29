@@ -1,11 +1,14 @@
 "use client";
 import { useState } from "react";
+import help from "../../data/help-draft.json";
 import { evidenceOf, isSah, type EvidencePatch, type Role } from "@/audit-engine";
 import { AutoField, Badge, NoteForm } from "./parts";
 import { dispatch, type AuditData } from "./store";
 import { EVIDENCE_WORD, formatDate } from "./words";
 
-/** One document: its link, its status, and the consultant's check. Used in the control form and in the evidence list. */
+const EVIDENCE_HELP = help.evidence as Record<string, { contains: string; example: string }>;
+
+/** One document: its link, its status, and the check. Used in the control form and in the evidence list. */
 export function EvidenceRow({ data, code, role, editable }: { data: AuditData; code: string; role: Role; editable: boolean }) {
   const [asking, setAsking] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -22,7 +25,7 @@ export function EvidenceRow({ data, code, role, editable }: { data: AuditData; c
       <AutoField label={`Tautan ${name}`} hideLabel type="url" placeholder="Tempel tautan, contoh https://…" value={record.link} disabled={!editable} save={(link) => set({ link })} />
       <div className="row tight">
         {record.link && <a className="link" href={record.link} target="_blank" rel="noopener noreferrer">Buka</a>}
-        {role === "Konsultan" && editable && record.link && !isSah(record) && (
+        {editable && record.link && !isSah(record) && (
           <>
             <button type="button" className="btn small" onClick={() => pick({ status: "Valid" })} aria-label={`Terima ${name}`}>Terima</button>
             <button type="button" className="link" onClick={() => setAsking(true)}>Minta Perbaikan</button>
@@ -31,6 +34,12 @@ export function EvidenceRow({ data, code, role, editable }: { data: AuditData; c
         )}
         {isSah(record) && <span className="muted small">Sudah dicek oleh {record.checked!.by}, {formatDate(record.checked!.at)}</span>}
       </div>
+      <details className="wide small">
+        <summary>Penjelasan dan Contoh</summary>
+        <p><b>Isi yang dicari:</b> {EVIDENCE_HELP[code].contains}</p>
+        <p><b>Contoh fiktif:</b> {EVIDENCE_HELP[code].example}.</p>
+        <p className="muted">{help.status}</p>
+      </details>
       {record.status === "Perlu klarifikasi" && <p className="small wide">Perlu diperbaiki: {record.note}</p>}
       {asking && (
         <div className="wide">

@@ -37,12 +37,12 @@ export type Action =
   | { type: "copyForRole"; auditId: string; newId: string }
   | { type: "setProfile"; auditId: string; key: string; value: string }
   | { type: "reviewGaps"; auditId: string; done: boolean }
+  | { type: "noteGaps"; auditId: string; text: string }
   | { type: "setLeadScope"; auditId: string; controlId: string; decision: "in" | "out" | null; reason: string }
   | { type: "setHighRisk"; auditId: string; controlId: string; on: boolean; reason: string }
   | { type: "setWork"; auditId: string; controlId: string; patch: WorkPatch }
   | { type: "setLater"; auditId: string; controlId: string; later: boolean }
   | { type: "handOver"; auditId: string; controlId: string; note: string }
-  | { type: "juniorDone"; auditId: string; controlId: string }
   | { type: "takeBack"; auditId: string; controlId: string }
   | { type: "ask"; auditId: string; controlId: string; text: string }
   | { type: "answer"; auditId: string; controlId: string; text: string }
@@ -60,10 +60,10 @@ export type Action =
 export class ActionError extends Error {}
 
 const PERMISSIONS: Record<Action["type"], Role[]> = {
-  createAudit: ["Konsultan"], copyForRole: ["Konsultan"], setProfile: ["Konsultan", "Lead"], reviewGaps: ["Lead"], setLeadScope: ["Lead"],
-  setHighRisk: ["Lead"], setWork: ["Konsultan", "Junior"], setLater: ["Konsultan"], handOver: ["Konsultan"], juniorDone: ["Junior"],
-  takeBack: ["Konsultan"], ask: ["Konsultan", "Junior"], answer: ["Lead"], setEvidence: ["Konsultan", "Junior"], requestEvidence: ["Konsultan"],
-  send: ["Konsultan"], readArticle: ["Lead"], validateArticle: ["Lead"], validateAllDemo: ["Lead"], approve: ["Lead"], return: ["Lead"],
+  createAudit: ["Konsultan"], copyForRole: ["Konsultan"], setProfile: ["Konsultan", "Lead"], reviewGaps: ["Lead"], noteGaps: ["Lead"], setLeadScope: ["Lead"],
+  setHighRisk: ["Lead"], setWork: ["Konsultan", "Junior"], setLater: ["Konsultan", "Junior"], handOver: ["Konsultan", "Lead"],
+  takeBack: ["Konsultan", "Lead"], ask: ["Konsultan", "Junior"], answer: ["Lead"], setEvidence: ["Konsultan", "Junior"], requestEvidence: ["Konsultan", "Junior"],
+  send: ["Konsultan", "Junior"], readArticle: ["Lead"], validateArticle: ["Lead"], validateAllDemo: ["Lead"], approve: ["Lead"], return: ["Lead"],
 };
 
 export const can = (role: Role, type: Action["type"]) => PERMISSIONS[type].includes(role);
@@ -186,6 +186,13 @@ export function applyAction(
         profile: action.done ? audit.profile : { ...audit.profile, scope: "", tglscope: "" },
       }));
 
+    case "noteGaps": {
+      const text = action.text.trim();
+      if (text === (audit.gapsNote ?? "")) return unchanged;
+      note("Catatan cakupan Lead diubah", `${show(audit.gapsNote)} → ${show(text)}`);
+      return done(saveAudit({ ...audit, gapsNote: text }));
+    }
+
     case "setLeadScope": {
       control();
       const leadScope = { ...audit.leadScope };
@@ -212,7 +219,6 @@ export function applyAction(
       const c = control();
       if (!activeControls(library, audit).some((x) => x.id === c.id)) deny("Kontrol ini di luar lingkup.");
       const w = workOf(audit, controlId);
-      if (actor.role === "Junior" && w.handover?.state !== "dikerjakan") deny("Kontrol ini tidak diserahkan kepada junior.");
       const { sample, ...rest } = action.patch;
       const patch: Partial<Work> = sample ? { ...rest, sample: { ...w.sample, ...sample } } : rest;
       const diff = changed(w, patch);
@@ -233,19 +239,13 @@ export function applyAction(
       ready();
       if (workOf(audit, controlId).sent) deny("Kontrol ini sudah dikirim ke Lead.");
       note("Diserahkan ke junior", action.note);
-      return done(saveWork({ handover: { note: action.note, state: "dikerjakan" } }));
-
-    case "juniorDone":
-      if (workOf(audit, controlId).handover?.state !== "dikerjakan") deny("Kontrol ini tidak diserahkan kepada junior.");
-      note("Selesai dikerjakan junior");
-      return done(saveWork({ handover: { note: workOf(audit, controlId).handover!.note, state: "ditinjau" } }));
+      return done(saveWork({ handover: { note: action.note.trim() } }));
 
     case "takeBack":
-      note("Diambil kembali oleh konsultan");
+      note("Tugas junior dibatalkan");
       return done(saveWork({ handover: null }));
 
     case "ask":
-      if (actor.role === "Junior" && !workOf(audit, controlId).handover) deny("Kontrol ini tidak diserahkan kepada junior.");
       note("Bertanya kepada Lead", action.text.trim() || deny("Tulis pertanyaannya."));
       return done(saveWork({ question: { text: action.text.trim(), answer: "" } }));
 
@@ -262,11 +262,6 @@ export function applyAction(
       const diff = changed(before, action.patch);
       if (!diff.length) return unchanged;
       if (diff.some(([k]) => k === "link" || k === "status")) ready();
-      if (actor.role === "Junior") {
-        if (diff.some(([k]) => k === "status" || k === "due")) deny("Konsultan yang memeriksa bukti.");
-        const handed = activeControls(library, audit).some((c) => c.evidence.includes(code) && workOf(audit, c.id).handover?.state === "dikerjakan");
-        if (!handed) deny("Bukti ini bukan bagian dari kontrol yang diserahkan.");
-      }
       const next: Evidence = { ...before, ...action.patch };
       if ("link" in action.patch && action.patch.link !== before.link) {
         // A new link has not been checked yet.
@@ -314,7 +309,6 @@ export function applyAction(
       const status = controlStatus(ctx, audit, control());
       const w = workOf(audit, controlId);
       if (status.code !== "to-send" && status.code !== "returned") deny(status.message);
-      if (w.handover?.state === "dikerjakan") deny("Kontrol ini masih dikerjakan junior.");
       note("Dikirim ke Lead");
       return done(saveWork({ sent: stamp, handover: null, returned: null, returnedFixed: w.returnedFixed || !!w.returned, later: false }));
     }

@@ -33,6 +33,7 @@ function Field({ data, question: q, role }: { data: AuditData; question: Questio
         <AutoField label={label} type={q.type === "date" ? "date" : "text"} list={q.type === "person" ? "team" : undefined} value={value} disabled={locked} save={save} />
       )}
       {tip && <p className="muted small">{tip}</p>}
+      {q.key === "tglreg" && <p className="muted small">Isi tanggal Lead terakhir membuka laman resmi regulator. Bisa diketik atau dipilih dari kalender.</p>}
       {error && <p className="error" role="alert">{error}</p>}
     </div>
   );
@@ -47,9 +48,11 @@ export function LeadApproval({ data, role }: { data: AuditData; role: Role }) {
     <section className="card pad">
       <h2>Persetujuan Lead</h2>
       {role !== "Lead" && <p className="muted">Bagian ini diisi Lead. Untuk demo, ganti peran di kanan atas.</p>}
-      <div className="alert warning">
+      <div className="alert warning stack">
         <b>Yang belum tercakup di audit ini</b>
         {gaps.length ? <ul>{gaps.map((g) => <li key={g.gap}>{g.gap}</li>)}</ul> : <p>Isi jenis audit dulu.</p>}
+        <p className="small">Daftar ini dari pustaka dan mengikuti jenis audit. Daftar pendek bukan berarti audit pasti lengkap. Jika klien memerlukan hal di atas, tambahkan kontrol di Antrean Lead atau catat keputusannya di bawah.</p>
+        <AutoField label="Catatan Lead (opsional)" multiline value={audit.gapsNote ?? ""} disabled={role !== "Lead"} save={(text) => dispatch(role, { type: "noteGaps", auditId: audit.id, text })} />
         <label className="check">
           <input type="checkbox" checked={!!audit.gapsReviewed} disabled={role !== "Lead" || !gaps.length} onChange={(e) => void dispatch(role, { type: "reviewGaps", auditId: audit.id, done: e.target.checked })} />
           Sudah saya periksa{audit.gapsReviewed && ` (${audit.gapsReviewed.by}, ${formatTime(audit.gapsReviewed.at)})`}

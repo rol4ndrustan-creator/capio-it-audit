@@ -23,8 +23,8 @@ export const EVIDENCE_WORD: Record<EvidenceStatus, { word: string; tone: Tone }>
 /** What each demo role can do, shown in the role menu. */
 export const ROLE_HELP: Partial<Record<Role, string>> = {
   Konsultan: "Mengisi profil, mengecek bukti, menguji kontrol, dan mengirimnya ke Lead. Tidak bisa menyetujui.",
-  Junior: "Mengisi hanya kontrol yang diserahkan konsultan, lalu mengembalikannya ke konsultan. Tidak bisa mengirim ke Lead.",
-  Lead: "Menyetujui lingkup, memvalidasi pasal, menjawab pertanyaan, dan menyetujui atau mengembalikan kontrol. Tidak bisa mengubah jawaban.",
+  Junior: "Mengecek bukti, menguji semua kontrol, dan mengirimnya ke Lead, sama seperti konsultan. Tidak bisa mengisi profil atau menyetujui.",
+  Lead: "Menyetujui lingkup, memvalidasi pasal, menjawab pertanyaan, membagi tugas ke junior, dan menyetujui atau mengembalikan kontrol. Tidak bisa mengubah jawaban.",
 };
 export const LABEL_TONE: Record<ControlLabel, Tone> = { Wajib: "violet", Bersyarat: "orange", "Praktik baik": "teal", "Pasal belum dicek": "warning" };
 

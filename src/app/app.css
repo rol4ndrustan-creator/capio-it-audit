@@ -216,3 +216,7 @@ details > :not(summary) { margin-top: 8px; }
 .compact .btn.small { min-height: 26px; padding: 0 10px; }
 .compact .icon { width: 28px; height: 28px; }
 .compact dialog { font: var(--text-body); }
+
+.terms { display: grid; gap: 6px; }
+.terms dt { font-weight: 600; }
+.terms dd { margin: 0; }

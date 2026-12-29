@@ -37,7 +37,7 @@ function Checklist({ data }: { data: AuditData }) {
 
   const [tab, setTab] = useState<"kontrol" | "bukti">("kontrol");
   const [query, setQuery] = useState("");
-  const [filter, setFilter] = useState<StatusGroup | "">("");
+  const [filter, setFilter] = useState<StatusGroup | "junior" | "">("");
   const [label, setLabel] = useState("");
   const [grouping, setGrouping] = useState<Grouping>("sesi");
   const [closed, setClosed] = useState<string[]>([]);
@@ -47,16 +47,14 @@ function Checklist({ data }: { data: AuditData }) {
   const [exporting, setExporting] = useState(false);
   const [exportError, setExportError] = useState<string | null>(null);
 
-  // A junior sees only what was handed over.
-  const views = role === "Junior" ? data.views.filter((v) => v.work.handover) : data.views;
-  const next = role === "Junior" ? views.find((v) => v.work.handover?.state === "dikerjakan") : undefined;
-  const suggestion = role === "Junior" ? (next ? { id: next.control.id, reason: "Diserahkan kepada Anda" } : null) : nextControl(views);
+  const { views } = data;
+  const suggestion = nextControl(views, role);
   const problem = profileProblems(library, audit)[0];
   const names = new Map(library.evidence.map((e) => [e.code, e.name]));
 
   const q = query.trim().toLowerCase();
-  const shown = views.filter(({ control: c, group }) =>
-    (!filter || group === filter) && (!label || c.label === label) &&
+  const shown = views.filter(({ control: c, group, work }) =>
+    (!filter || (filter === "junior" ? !!work.handover : group === filter)) && (!label || c.label === label) &&
     (!q || [c.id, c.title, c.legal_basis, ...c.evidence.map((e) => names.get(e))].join(" ").toLowerCase().includes(q)));
   const groupOf = (v: ControlView) =>
     grouping === "sesi" ? library.sessions.find((s) => s.id === v.control.session)!.name
@@ -82,7 +80,7 @@ function Checklist({ data }: { data: AuditData }) {
   const done = () => {
     const list = order.some((v) => v.control.id === current?.control.id) ? order : views;
     const at = list.findIndex((v) => v.control.id === current?.control.id);
-    const open = (v: ControlView) => v.control.id !== current?.control.id && (role === "Lead" ? v.group === "Menunggu Lead" : role === "Junior" ? v.work.handover?.state === "dikerjakan" : !isFinished(v.group) && !v.work.handover && !v.work.later);
+    const open = (v: ControlView) => v.control.id !== current?.control.id && (role === "Lead" ? v.group === "Menunggu Lead" : !isFinished(v.group) && !v.work.later && (role === "Junior" || !v.work.handover));
     setOpenId([...list.slice(at + 1), ...list.slice(0, Math.max(0, at))].find(open)?.control.id ?? null);
   };
   const jump = (name: string) => {
@@ -92,7 +90,7 @@ function Checklist({ data }: { data: AuditData }) {
   };
 
   const panel = current && <ControlPanel data={data} view={current} role={role} hideVerdict={hideVerdict} onStep={step} onDone={done} onClose={compact ? undefined : () => setOpenId(null)} />;
-  const exportButton = role !== "Junior" && data.views.length > 0 && (
+  const exportButton = data.views.length > 0 && (
     <button type="button" className="pill" disabled={exporting} title="Unduh daftar periksa, detail, dan status. File internal, jangan dikirim ke klien."
       onClick={() => { setExporting(true); void downloadChecklist(data, TEAM[role]).then((m) => { setExportError(m); setExporting(false); }); }}>{exporting ? "Menyiapkan…" : "Ekspor Excel"}</button>
   );
@@ -134,7 +132,7 @@ function Checklist({ data }: { data: AuditData }) {
             {!problem && role !== "Lead" && (
               <div className="next">
                 {suggestion ? <><button type="button" className="btn primary" onClick={() => setOpenId(suggestion.id)}>Lanjutkan {suggestion.id}</button><p className="muted small">{suggestion.reason}</p></>
-                  : <p className="muted">{role === "Junior" ? "Belum ada kontrol yang diserahkan kepada Anda." : all.total ? "Semua kontrol sudah dikirim. Menunggu Lead." : "Isi profil untuk melihat kontrol."}</p>}
+                  : <p className="muted">{all.total ? "Semua kontrol sudah dikirim. Menunggu Lead." : "Isi profil untuk melihat kontrol."}</p>}
               </div>
             )}
           </section>
@@ -173,9 +171,10 @@ function Checklist({ data }: { data: AuditData }) {
                   <select aria-label="Kelompokkan" value={grouping} onChange={(e) => setGrouping(e.target.value as Grouping)}>
                     <option value="sesi">Per sesi</option><option value="aturan">Per aturan</option><option value="status">Per status</option>
                   </select>
-                  <select aria-label="Status" value={filter} onChange={(e) => setFilter(e.target.value as StatusGroup | "")}>
+                  <select aria-label="Status" value={filter} onChange={(e) => setFilter(e.target.value as typeof filter)}>
                     <option value="">Semua status ({views.length})</option>
                     {FILTERS.map((f) => <option key={f} value={f}>{f} ({views.filter((v) => v.group === f).length})</option>)}
+                    <option value="junior">Tugas junior ({views.filter((v) => v.work.handover).length})</option>
                   </select>
                   <select aria-label="Label" value={label} onChange={(e) => setLabel(e.target.value)}>
                     <option value="">Semua label</option>{LABELS.map((l) => <option key={l}>{l}</option>)}
@@ -222,7 +221,7 @@ function Row({ view: { control, group, work, sahCount }, selected, hideVerdict, 
       <span className="item-text"><b>{control.title}</b><span className="muted small">{control.legal_basis}</span></span>
       <span className="muted small wide-only">Bukti {sahCount}/{control.evidence.length}</span>
       <span className="wide-only">{!hideVerdict && work.verdict && <Badge tone={VERDICT_TONE[work.verdict]}>{work.verdict}</Badge>}</span>
-      <span><Badge tone={STATUS_TONE[group]}>{group}</Badge>{work.later && <span className="muted small"> Nanti</span>}</span>
+      <span><Badge tone={STATUS_TONE[group]}>{group}</Badge>{work.later && <span className="muted small"> Nanti</span>}{work.handover && <span className="muted small"> Junior</span>}</span>
     </button>
   );
 }
@@ -234,9 +233,9 @@ function EvidenceList({ data, codes, query, role, locked, onOpen }: { data: Audi
   const names = new Map(library.evidence.map((e) => [e.code, e.name]));
   const shown = codes.filter((c) => !query || `${c} ${names.get(c)}`.toLowerCase().includes(query));
   const waiting = codes.filter((c) => !evidenceOf(ctx.evidence, c).requested).length;
-  const consultant = role === "Konsultan";
+  const editor = role !== "Lead";
 
-  const request = async () => setMessage((await dispatch("Konsultan", { type: "requestEvidence", auditId: audit.id, due })) ?? "Permintaan dicatat. Salin daftarnya untuk dikirim ke klien.");
+  const request = async () => setMessage((await dispatch(role, { type: "requestEvidence", auditId: audit.id, due })) ?? "Permintaan dicatat. Salin daftarnya untuk dikirim ke klien.");
   const copy = async () => {
     const text = codes.filter((c) => !isSah(evidenceOf(ctx.evidence, c))).map((c, i) => {
       const e = evidenceOf(ctx.evidence, c);
@@ -255,7 +254,7 @@ function EvidenceList({ data, codes, query, role, locked, onOpen }: { data: Audi
       <div className="pad">
         <h2>Daftar Bukti</h2>
         <p className="muted">{codes.length} dokumen. Setiap dokumen diminta satu kali, walau dipakai banyak kontrol.</p>
-        {consultant && (
+        {editor && (
           <div className="row">
             {waiting > 0 && (
               <>
@@ -271,12 +270,12 @@ function EvidenceList({ data, codes, query, role, locked, onOpen }: { data: Audi
       {shown.map((code) => {
         const record = evidenceOf(ctx.evidence, code);
         const users = views.filter((v) => v.control.evidence.includes(code));
-        const editable = !locked && (consultant || (role === "Junior" && users.some((v) => v.work.handover?.state === "dikerjakan")));
+        const editable = !locked && editor;
         return (
           <div className="document" key={code}>
             <EvidenceRow data={data} code={code} role={role} editable={editable} />
             <div className="row tight small">
-              {consultant && <AutoField className="inline" label="Batas" type="date" value={record.due} save={(value) => dispatch("Konsultan", { type: "setEvidence", auditId: audit.id, code, patch: { due: value } })} />}
+              {editor && <AutoField className="inline" label="Batas" type="date" value={record.due} save={(value) => dispatch(role, { type: "setEvidence", auditId: audit.id, code, patch: { due: value } })} />}
               <span className="muted">Dipakai di</span>
               {users.map((v) => <button key={v.control.id} type="button" className="link" title={v.control.title} onClick={() => onOpen(v.control.id)}>{v.control.id}</button>)}
             </div>

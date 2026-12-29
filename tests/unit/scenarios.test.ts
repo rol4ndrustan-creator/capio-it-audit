@@ -58,7 +58,7 @@ describe("test data", () => {
         "S13": "Putusan bertentangan dengan hasil uji",
         "S14": "Pilih hasil pelaksanaan",
         "S19": "Lead: baca pasal",
-        "T07": "Tunggu tinjauan konsultan",
+        "T07": "Siap dikirim ke Lead",
         "T08": "Pilih hasil desain",
         "T09": "Siap dikirim ke Lead",
       }

@@ -19,11 +19,12 @@ export function ReportPack({ data }: { data: AuditData }) {
   };
   return (
     <div className="stack">
-      <p>Satu file berisi petunjuk untuk AI, format laporan yang tetap, dan semua hasil audit ini. Lampirkan ke AI, lalu tulis: <b>Buat laporan sesuai file ini.</b></p>
+      <p>Satu file berisi petunjuk untuk AI, susunan laporan sesuai template Capio, dan semua hasil audit ini. Lampirkan ke AI bersama template laporan Capio (BI-02), lalu tulis: <b>Buat laporan sesuai file ini.</b></p>
       <p className="row tight"><Badge tone={issued ? "success" : "warning"}>{issued ? "Hasil audit final" : "Hasil audit belum final"}</Badge><span className="muted small">{issued ? "Naskah dari AI tetap bertanda draf sampai Lead memeriksanya." : `Yang belum selesai: ${reasons.join(". ")}.`}</span></p>
       <div className="alert warning">
         <p><b>Sebelum mengirim ke AI</b></p>
         <ul>
+          <li>Bab II, lampiran D sampai G, dan sertifikasi tim tidak ada di aplikasi. Lengkapi sendiri setelah laporan jadi.</li>
           <li>Pakai hanya AI yang diizinkan Capio dan klien.</li>
           <li>Nama klien, nama orang, nomor izin, email, dan tautan diganti kode. Nama yang ditulis sebagian atau disingkat bisa lolos, jadi baca dulu filenya.</li>
           <li>Hasil AI tetap draf. Lead mencocokkan isi, pasal, dan format dengan permintaan regulator.</li>

@@ -9,7 +9,7 @@ import { TEAM } from "./demo";
 import { FindingDialog, FindingRow } from "./finding-panel";
 import { EvidenceRow } from "./evidence-row";
 import { downloadChecklist } from "./export";
-import { AutoField, Badge, Bar, Dialog, Notice } from "./parts";
+import { AutoField, Badge, Bar, Dialog, Menu, Notice } from "./parts";
 import { ProfileForm } from "./profile-form";
 import { ReportPackDialog } from "./report-pack-panel";
 import { Header } from "./shell";
@@ -43,7 +43,8 @@ function Checklist({ data }: { data: AuditData }) {
   const [filter, setFilter] = useState<StatusGroup | "junior" | "">("");
   const [label, setLabel] = useState("");
   const [grouping, setGrouping] = useState<Grouping>("sesi");
-  const [closed, setClosed] = useState<string[]>([]);
+  const [sessions, setSessions] = usePref("sesi", ["satu", "semua"] as const);
+  const [toggled, setToggled] = useState<Record<string, boolean>>({});
   const [openId, setOpenId] = useState<string | null>(null);
   const [findingId, setFindingId] = useState<string | null>(null);
   const [profileOpen, setProfileOpen] = useState(false);
@@ -68,6 +69,13 @@ function Checklist({ data }: { data: AuditData }) {
   const groups = new Map<string, ControlView[]>();
   for (const v of shown) groups.set(groupOf(v), [...(groups.get(groupOf(v)) ?? []), v]);
   const order = [...groups.values()].flat();
+  // The guided view opens the session with the next control. The compact view, a search and a filter open everything.
+  const everything = compact || !!(q || filter || label);
+  const startsOpen = everything || sessions === "semua";
+  const nextGroup = [...groups].find(([, list]) => list.some((v) => v.control.id === suggestion?.id))?.[0] ?? [...groups.keys()][0];
+  const [firstGroup] = useState(nextGroup);
+  const isOpen = (name: string) => toggled[name] ?? (startsOpen || name === firstGroup || name === nextGroup);
+  const allOpen = groups.size > 0 && [...groups.keys()].every(isOpen);
 
   const codes = requestedEvidence(data.views.map((v) => v.control));
   const accepted = codes.filter((c) => isSah(evidenceOf(ctx.evidence, c))).length;
@@ -88,17 +96,29 @@ function Checklist({ data }: { data: AuditData }) {
     const open = (v: ControlView) => v.control.id !== current?.control.id && (role === "Lead" ? v.group === "Menunggu Lead" : !isFinished(v.group) && !v.work.later && (role === "Junior" || !v.work.handover));
     setOpenId([...list.slice(at + 1), ...list.slice(0, Math.max(0, at))].find(open)?.control.id ?? null);
   };
-  const jump = (name: string) => {
-    setTab("kontrol"); setGrouping("sesi"); setFilter(""); setLabel(""); setQuery("");
-    setClosed((c) => c.filter((x) => x !== name));
-    requestAnimationFrame(() => document.getElementById(`grup-${name}`)?.scrollIntoView());
-  };
-
   const panel = current && <ControlPanel data={data} view={current} role={role} hideVerdict={hideVerdict} onStep={step} onDone={done} onFinding={() => setFindingId(current.control.id)} onClose={compact ? undefined : () => setOpenId(null)} />;
   const exportButton = data.views.length > 0 && (
     <button type="button" className="pill" disabled={exporting} title="Unduh daftar periksa, detail, dan status. File internal, jangan dikirim ke klien."
       onClick={() => { setExporting(true); void downloadChecklist(data, TEAM[role]).then((m) => { setExportError(m); setExporting(false); }); }}>{exporting ? "Menyiapkan…" : "Ekspor Excel"}</button>
   );
+  const filters = (
+    <>
+      <select aria-label="Kelompokkan" value={grouping} onChange={(e) => setGrouping(e.target.value as Grouping)}>
+        <option value="sesi">Per sesi</option><option value="aturan">Per aturan</option><option value="status">Per status</option>
+      </select>
+      <select aria-label="Status" value={filter} onChange={(e) => setFilter(e.target.value as typeof filter)}>
+        <option value="">Semua status ({views.length})</option>
+        {FILTERS.map((f) => <option key={f} value={f}>{f} ({views.filter((v) => v.group === f).length})</option>)}
+        <option value="junior">Tugas junior ({views.filter((v) => v.work.handover).length})</option>
+      </select>
+      <select aria-label="Label" value={label} onChange={(e) => setLabel(e.target.value)}>
+        <option value="">Semua label</option>{LABELS.map((l) => <option key={l}>{l}</option>)}
+      </select>
+      <button type="button" className="pill" aria-pressed={hideVerdict} onClick={() => setHideVerdict(!hideVerdict)}>Sembunyikan Putusan</button>
+    </>
+  );
+  const active = [filter, label, hideVerdict, grouping !== "sesi"].filter(Boolean).length;
+  const downloads = <>{exportButton}<button type="button" className="pill" onClick={() => setPackOpen(true)}>Bahan Laporan</button></>;
   const findings = views.filter((v) => audit.findings[v.control.id]);
   const waiting = leadQueue(audit, views).total;
   const finding = views.find((v) => v.control.id === findingId);
@@ -140,11 +160,11 @@ function Checklist({ data }: { data: AuditData }) {
 
         <StageNav data={data} tab={tab} onTab={(t) => { setTab(t); setQuery(""); }} onProfile={() => setProfileOpen(true)} />
 
-        {(compact || tab === "kontrol") && <div className={compact ? "tiles" : "sessions"}>
+        {compact && <div className="tiles">
           {library.sessions.map((s) => {
             const list = views.filter((v) => v.control.session === s.id);
             const c = counts(list);
-            return compact ? (
+            return (
               <section key={s.id} aria-label={s.name}>
                 <b>{s.name}</b> <span className="muted">{c.finished} dari {c.total}</span>
                 <div>
@@ -154,10 +174,6 @@ function Checklist({ data }: { data: AuditData }) {
                   ))}
                 </div>
               </section>
-            ) : (
-              <button key={s.id} type="button" className="card" onClick={() => jump(s.name)} disabled={!c.total}>
-                <b>{s.name}</b><span className="muted small">{c.total ? `${c.finished} dari ${c.total}` : "Tidak ada kontrol di sesi ini"}</span><Bar {...c} />
-              </button>
             );
           })}
         </div>}
@@ -166,33 +182,18 @@ function Checklist({ data }: { data: AuditData }) {
           <div className="list-side">
             <div className="tools" role="search">
               <input type="search" placeholder={{ kontrol: "Cari pasal atau kontrol", bukti: "Cari dokumen", temuan: "Cari temuan" }[tab]} aria-label="Cari" value={query} onChange={(e) => setQuery(e.target.value)} />
-              {tab === "kontrol" && (
-                <>
-                  <select aria-label="Kelompokkan" value={grouping} onChange={(e) => setGrouping(e.target.value as Grouping)}>
-                    <option value="sesi">Per sesi</option><option value="aturan">Per aturan</option><option value="status">Per status</option>
-                  </select>
-                  <select aria-label="Status" value={filter} onChange={(e) => setFilter(e.target.value as typeof filter)}>
-                    <option value="">Semua status ({views.length})</option>
-                    {FILTERS.map((f) => <option key={f} value={f}>{f} ({views.filter((v) => v.group === f).length})</option>)}
-                    <option value="junior">Tugas junior ({views.filter((v) => v.work.handover).length})</option>
-                  </select>
-                  <select aria-label="Label" value={label} onChange={(e) => setLabel(e.target.value)}>
-                    <option value="">Semua label</option>{LABELS.map((l) => <option key={l}>{l}</option>)}
-                  </select>
-                  <button type="button" className="pill" aria-pressed={hideVerdict} onClick={() => setHideVerdict(!hideVerdict)}>Sembunyikan Putusan</button>
-                </>
-              )}
-              {exportButton}
-              {views.length > 0 && <button type="button" className="pill" onClick={() => setPackOpen(true)}>Bahan Laporan</button>}
+              {tab === "kontrol" && (compact ? filters : <Menu label={active ? `Filter (${active})` : "Filter"} active={active > 0}>{filters}</Menu>)}
+              {tab === "kontrol" && !everything && groups.size > 1 && <button type="button" className="pill" onClick={() => { setSessions(allOpen ? "satu" : "semua"); setToggled(allOpen ? Object.fromEntries([...groups.keys()].map((g) => [g, false])) : {}); }}>{allOpen ? "Tutup Semua" : "Buka Semua"}</button>}
+              {views.length > 0 && (compact ? downloads : <Menu label="Unduh">{downloads}</Menu>)}
             </div>
             <div className="list">
               {tab === "bukti" ? <EvidenceList data={data} codes={codes} query={q} role={role} locked={!!problem || !!audit.release.issued} onOpen={setOpenId} />
                 : tab === "temuan" ? <FindingList data={data} views={findings} query={q} onOpen={setFindingId} />
                 : [...groups].map(([name, list]) => {
-                  const isClosed = closed.includes(name) && !q && !filter && !label;
+                  const isClosed = !isOpen(name);
                   return (
                     <section className="card group" key={name} id={`grup-${name}`}>
-                      <h2><button type="button" aria-expanded={!isClosed} onClick={() => setClosed(isClosed ? closed.filter((x) => x !== name) : [...closed, name])}>
+                      <h2><button type="button" aria-expanded={!isClosed} onClick={() => setToggled({ ...toggled, [name]: isClosed })}>
                         <span>{name}</span><span className="muted normal">{counts(list).finished} dari {list.length} selesai</span><span className="muted normal end">{isClosed ? "Buka ▾" : "Tutup ▴"}</span>
                       </button></h2>
                       {!isClosed && list.map((v) => <Row key={v.control.id} view={v} selected={compact && v.control.id === current?.control.id} hideVerdict={hideVerdict} onOpen={() => setOpenId(v.control.id)} />)}

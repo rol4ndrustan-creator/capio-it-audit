@@ -1,10 +1,11 @@
 import { readFile } from "node:fs/promises";
 import type { Page } from "@playwright/test";
-import { expect, fillControl, setRole, stageLink, test } from "./helpers";
+import { expect, fillControl, setRole, stageLink, test, openMenu, openSteps, openTestData, showAll } from "./helpers";
 
 /** The numbers match docs/use-case-test.xlsx. Every case starts from freshly loaded test data. */
 test.beforeEach(async ({ page }) => {
   await page.goto("./");
+  await openTestData(page);
   await page.getByRole("button", { name: "Muat Data Uji" }).click();
   await expect(page.locator(".item")).toHaveCount(16);
 });
@@ -12,11 +13,13 @@ test.beforeEach(async ({ page }) => {
 const audit = async (page: Page, name: string) => {
   await page.locator(".item", { hasText: name }).click();
   await expect(page.getByRole("heading", { level: 1 })).toContainText(name);
+  await showAll(page);
 };
 const row = (page: Page, id: string) => page.locator(".item").filter({ has: page.getByText(id, { exact: true }) });
 const open = async (page: Page, id: string) => {
   await row(page, id).click();
   await expect(page.locator(".panel-head .muted.small").first()).toHaveText(id);
+  await openSteps(page);
 };
 const close = (page: Page) => page.getByRole("button", { name: "Tutup", exact: true }).click();
 const pick = (page: Page, group: string, name: string) => page.getByRole("group", { name: group, exact: true }).getByRole("button", { name, exact: true }).click();
@@ -41,9 +44,9 @@ test("UC-02 delete all data only after confirming", async ({ page }) => {
   await expect(page.locator(".item")).toHaveCount(16);
   await page.getByRole("button", { name: "Hapus Semua Data" }).click();
   await page.getByRole("button", { name: "Hapus 16 Audit" }).click();
-  await expect(page.getByText("Belum ada audit di browser ini.")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Mulai dari Audit Contoh" })).toBeVisible();
   await page.reload();
-  await expect(page.getByText("Belum ada audit di browser ini.")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Mulai dari Audit Contoh" })).toBeVisible();
 });
 
 test("UC-03 progress in both views", async ({ page }) => {
@@ -57,6 +60,7 @@ test("UC-03 progress in both views", async ({ page }) => {
 
 test("UC-04 search and filter", async ({ page }) => {
   await audit(page, "U02");
+  await openMenu(page, "Filter");
   await page.getByRole("combobox", { name: "Status" }).selectOption("Dikembalikan");
   await expect(page.locator(".item")).toHaveCount(1);
   await expect(row(page, "F03")).toBeVisible();
@@ -69,16 +73,18 @@ test("UC-04 search and filter", async ({ page }) => {
 
 test("UC-05 group by status", async ({ page }) => {
   await audit(page, "U01");
+  await openMenu(page, "Filter");
   await page.getByRole("combobox", { name: "Kelompokkan" }).selectOption("status");
   for (const s of ["Belum mulai", "Dikembalikan", "Lengkap", "Menunggu Lead", "Sedang dikerjakan"])
     await expect(page.locator(".group h2", { hasText: s })).toHaveCount(1);
   await page.getByRole("combobox", { name: "Kelompokkan" }).selectOption("sesi");
-  await expect(page.locator(".sessions")).toBeVisible();
+  await expect(page.locator(".overview")).toBeVisible();
 });
 
 test("UC-06 hide verdicts in a client meeting", async ({ page }) => {
   await audit(page, "U01");
   await expect(row(page, "S01")).toContainText("Tidak memenuhi");
+  await openMenu(page, "Filter");
   await page.getByRole("button", { name: "Sembunyikan Putusan" }).click();
   await expect(row(page, "S01")).not.toContainText("Tidak memenuhi");
   await open(page, "S01");
@@ -88,6 +94,7 @@ test("UC-06 hide verdicts in a client meeting", async ({ page }) => {
 test("UC-07 an answer in the profile changes the scope", async ({ page }) => {
   await audit(page, "U05");
   await stageLink(page, "Profil Audit").click();
+  await openSteps(page);
   await expect(page.getByText("Audit ini punya 28 kontrol")).toBeVisible();
   await pick(page, "Memakai server atau cloud pihak ketiga?", "Ya");
   await expect(page.getByText("Audit ini punya 29 kontrol")).toBeVisible();
@@ -106,13 +113,14 @@ test("UC-08 the Lead approves the scope", async ({ page }) => {
   await page.getByLabel(/Tanggal cek ulang regulasi/).fill("2026-12-28");
   await expect(page.getByRole("heading", { name: "Persetujuan Lead" })).toHaveCount(0);
   await page.getByRole("link", { name: "Daftar Periksa" }).click();
-  await expect(page.locator(".sessions")).toBeVisible();
+  await expect(page.locator(".overview")).toBeVisible();
   await expect(page.getByText("Pengujian terkunci.")).toHaveCount(0);
 });
 
 test("UC-09 profile mistakes are named and can be fixed", async ({ page }) => {
   await audit(page, "U06");
   await stageLink(page, "Profil Audit").click();
+  await openSteps(page);
   const problems = ["Tahap Pra-operasional memakai Uji desain saja.", "Akhir periode tidak boleh sebelum awal periode.", "QA tidak boleh sama dengan Lead atau auditor di audit ini."];
   for (const p of problems) await expect(page.getByText(p)).toBeVisible();
   await pick(page, "Tingkat pengujian", "Uji desain saja");
@@ -124,6 +132,7 @@ test("UC-09 profile mistakes are named and can be fixed", async ({ page }) => {
 test("UC-10 Capio cannot audit a control it builds", async ({ page }) => {
   await audit(page, "U07");
   await stageLink(page, "Profil Audit").click();
+  await openSteps(page);
   await expect(page.getByText("Capio membangun kontrol yang akan diaudit. Lingkup harus diubah.")).toBeVisible();
   await close(page);
   await row(page, "R01").click();
@@ -134,6 +143,7 @@ test("UC-11 a profile change cancels the scope approval", async ({ page }) => {
   await audit(page, "U03");
   await expect(page.locator(".overview")).toContainText("12 dari 12");
   await stageLink(page, "Profil Audit").click();
+  await openSteps(page);
   await page.getByLabel("Sistem yang diaudit").fill("Payment gateway dan aplikasi seluler");
   await page.getByLabel("Sistem yang diaudit").blur();
   await close(page);
@@ -327,6 +337,7 @@ test("UC-30 a junior sees every control and starts with their own task", async (
   await setRole(page, "Junior");
   await expect(page.locator(".item")).toHaveCount(total);
   await expect(page.locator(".overview")).toContainText("Diserahkan kepada Anda");
+  await openMenu(page, "Filter");
   await page.getByLabel("Status", { exact: true }).selectOption("junior");
   await expect(page.locator(".item")).toHaveCount(2);
   await open(page, "S06");
@@ -479,6 +490,7 @@ test("UC-42 two tabs stay in step", async ({ page, context }) => {
 
 test("UC-43 export the checklist to Excel", async ({ page }) => {
   await audit(page, "U02");
+  await openMenu(page, "Unduh");
   const [file] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Ekspor Excel" }).click()]);
   expect(file.suggestedFilename()).toMatch(/^Kertas Kerja U02 .*\.xlsx$/);
   const bytes = await readFile(await file.path());
@@ -490,9 +502,9 @@ test("UC-44 the app explains what each role can do", async ({ page }) => {
   await audit(page, "U02");
   for (const [role, line] of [["Konsultan", "Tidak bisa menyetujui."], ["Junior", "Tidak bisa mengisi profil atau menyetujui."], ["Lead", "Tidak bisa mengubah jawaban."]] as const) {
     await setRole(page, role);
-    await page.locator(".menu summary").click();
-    await expect(page.locator(".menu-body")).toContainText(line);
-    await page.locator(".menu summary").click();
+    await page.locator(".menu:not(.tool) summary").click();
+    await expect(page.locator(".menu:not(.tool) .menu-body")).toContainText(line);
+    await page.locator(".menu:not(.tool) summary").click();
   }
   await open(page, "A03");
   await expect(page.getByText("Anda melihat sebagai Lead.")).toBeVisible();
@@ -528,11 +540,13 @@ test("UC-47 the Lead writes a note on the gaps", async ({ page }) => {
   await audit(page, "U02");
   await setRole(page, "Lead");
   await stageLink(page, "Profil Audit").click();
+  await openSteps(page);
   const field = page.getByLabel("Catatan Lead (opsional)");
   await field.fill("Klien tidak memerlukan cakupan tambahan.");
   await field.blur();
   await page.reload();
   await stageLink(page, "Profil Audit").click();
+  await openSteps(page);
   await expect(page.getByLabel("Catatan Lead (opsional)")).toHaveValue("Klien tidak memerlukan cakupan tambahan.");
   await expect(page.getByText("Sudah saya periksa (")).toBeVisible();
 });
@@ -813,6 +827,7 @@ test("UC-66 the stages lead from the profile to the report", async ({ page }) =>
 
 test("UC-67 download the report material for an AI", async ({ page }) => {
   await audit(page, "U15");
+  await openMenu(page, "Unduh");
   await page.getByRole("button", { name: "Bahan Laporan" }).click();
   await expect(page.getByText("Pakai hanya AI yang diizinkan Capio dan klien.")).toBeVisible();
   const [file] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Unduh Bahan Laporan" }).click()]);
@@ -830,4 +845,41 @@ test("UC-68 the list shows where every audit stands", async ({ page }) => {
   await expect(page.locator(".item", { hasText: "U15" })).toContainText("Laporan terbit");
   await expect(page.locator(".item", { hasText: "U13" })).toContainText(/Temuan: \d+ dari \d+ dirilis/);
   await expect(page.locator(".item", { hasText: "U02" })).toContainText(/(Bukti|Kontrol): \d+ dari \d+/);
+});
+
+test("UC-69 a first visit offers one clear start", async ({ page }) => {
+  await page.getByRole("button", { name: "Hapus Semua Data" }).click();
+  await page.getByRole("button", { name: "Hapus 16 Audit" }).click();
+  await pick(page, "Anda bekerja sebagai", "Junior");
+  await expect(page.locator(".menu:not(.tool) summary")).toContainText("Junior");
+  await expect(page.locator(".btn.primary")).toHaveCount(1);
+  await page.getByRole("button", { name: "Contoh SNAP" }).click();
+  await expect(page.locator(".group h2 button[aria-expanded=true]")).toHaveCount(1);
+  await page.getByRole("button", { name: "Buka Semua" }).click();
+  await expect(page.locator(".group h2 button[aria-expanded=false]")).toHaveCount(0);
+});
+
+test("UC-70 a control opens one step at a time", async ({ page }) => {
+  await page.getByRole("button", { name: "Contoh SNAP" }).click();
+  await page.getByRole("button", { name: "Lanjutkan S01" }).click();
+  const steps = page.locator(".panel-body .step-head[aria-expanded=true]");
+  await expect(steps).toHaveCount(1);
+  await page.locator(".panel-body").getByRole("button", { name: /^Terima / }).click();
+  await expect(steps).toHaveCount(2);
+  await pick(page, "Hasil desain", "Sesuai");
+  await pick(page, "Hasil pelaksanaan", "Berjalan");
+  await expect(facts(page)).toBeVisible();
+  await expect(page.getByRole("group", { name: "Putusan" })).toHaveCount(0);
+  // Any step can be opened early.
+  await page.getByRole("button", { name: /Putusan$/ }).click();
+  await expect(page.getByRole("group", { name: "Putusan" })).toBeVisible();
+});
+
+test("UC-71 the report material follows the Capio template", async ({ page }) => {
+  await audit(page, "U02");
+  await openMenu(page, "Unduh");
+  await page.getByRole("button", { name: "Bahan Laporan" }).click();
+  const [file] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Unduh Bahan Laporan" }).click()]);
+  const text = await readFile(await file.path(), "utf8");
+  for (const part of ["BAB I PENDAHULUAN", "BAB V KESIMPULAN", "#### 4.2 Tata Kelola dan Manajemen Risiko", "#### 4.13 Penetration Test dan Tindak Lanjut", "4.16 Temuan dan Butir Pemeriksaan"]) expect(text).toContain(part);
 });

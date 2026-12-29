@@ -91,6 +91,49 @@ export function AutoField({ label, value, save, multiline, hideLabel, type = "te
   );
 }
 
+/**
+ * Shows a long form one step at a time. Finished steps stay open, the next one opens by itself, and later ones are one line each.
+ * Any step can be opened early. `start` skips steps that were already finished when the form opened.
+ */
+export function useSteps(done: boolean[], { all = false, start }: { all?: boolean; start?: number } = {}) {
+  const missing = done.indexOf(false);
+  const reach = missing < 0 ? done.length : missing;
+  const [first] = useState(start ?? reach);
+  const [far, setFar] = useState(reach);
+  const [picked, setPicked] = useState<Record<string, boolean>>({});
+  // Never close a step again while someone works in it.
+  if (reach > far) setFar(reach);
+  return (key: string, index: number, filled = false) => {
+    const open = all || (picked[key] ?? (filled || (index >= first && index <= Math.max(far, reach))));
+    return { open, onToggle: all ? undefined : () => setPicked({ ...picked, [key]: !open }) };
+  };
+}
+
+export function Step({ id, title, note, done, open, onToggle, className, as: Heading = "h3", children }: {
+  id: string; title: string; /** Shown while the step is closed. */ note?: string; done: boolean; open: boolean; onToggle?: () => void; className: string; as?: "h2" | "h3"; children: ReactNode;
+}) {
+  return (
+    <section className={`${className} step`} aria-labelledby={id} data-open={open}>
+      <Heading id={onToggle ? undefined : id}>
+        {onToggle ? (
+          <button type="button" className="step-head" aria-expanded={open} onClick={onToggle}>
+            <span id={id}>{title}</span><span className="muted small normal">{open ? "" : note ?? (done ? "Terisi" : "")}</span><span className="muted small" aria-hidden="true">{open ? "▴" : "▾"}</span>
+          </button>
+        ) : title}
+      </Heading>
+      {open && children}
+    </section>
+  );
+}
+
+/** A small pop-up under a button. It closes when the focus leaves it. */
+export const Menu = ({ label, active, children }: { label: string; active?: boolean; children: ReactNode }) => (
+  <details className="menu tool" onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) e.currentTarget.open = false; }}>
+    <summary className="pill" data-active={active || undefined}>{label}</summary>
+    <div className="menu-body" tabIndex={-1}>{children}</div>
+  </details>
+);
+
 /** A native modal: focus stays inside, Escape closes it. */
 export function Dialog({ labelledBy, onClose, children }: { labelledBy: string; onClose: () => void; children: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null);

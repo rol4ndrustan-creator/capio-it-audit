@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { activeControls, applyAction, controlViews, EMPTY_WORKSPACE, leadQueue, nextStep, stages, type Workspace } from "@/audit-engine";
+import { activeControls, applyAction, controlViews, areaConclusion, EMPTY_WORKSPACE, leadQueue, nextStep, reportItems, reportOutline, stages, type Workspace } from "@/audit-engine";
 import { TEAM } from "@/ui/demo";
 import { scenarioSteps } from "@/ui/demo-scenarios";
 import { masker, packName, placeholders, reportPack } from "@/ui/report-pack";
@@ -24,7 +24,7 @@ describe("report material for an AI", () => {
       for (const { control: c } of data.views) {
         expect(results.split(`**${c.id} ${c.title}**`)).toHaveLength(2);
         expect(results).toContain(`- Dasar: ${c.legal_basis}`);
-        if (audit.findings[c.id]) for (const part of [`#### ${c.id} ${c.title}`, `- Ringkasan aturan: ${c.rule_summary}`, `- Memenuhi jika: ${c.pass_if}`, `- Tidak memenuhi jika: ${c.fail_if}`]) expect(text).toContain(part);
+        if (audit.findings[c.id]) for (const part of [`#### ${reportItems(audit, data.views).get(c.id)} ${c.title}`, `- Kontrol: ${c.id} (`, `- Ringkasan aturan: ${c.rule_summary}`, `- Memenuhi jika: ${c.pass_if}`, `- Tidak memenuhi jika: ${c.fail_if}`]) expect(text).toContain(part);
       }
       expect(text).toContain(`- Jumlah kontrol: ${data.views.length}\n`);
       expect(text).not.toMatch(/undefined|\bnull\b|NaN|\[object/);
@@ -89,5 +89,47 @@ describe("stages and next step", () => {
     expect(q).toMatchObject({ findings: 1, repairs: 1 });
     expect(q.total).toBe(q.controls + q.questions + q.findings + q.repairs);
     expect(next("U13", "Lead").label).toBe(`Tinjau ${q.total} Hal`);
+  });
+});
+
+describe("report outline from the template", () => {
+  it("puts every control in exactly one area, for any audit", () => {
+    for (const audit of audits) {
+      const { views } = dataOf(audit);
+      const { areas } = reportOutline(audit.profile.jenis ?? "", views);
+      expect(areas.flatMap((a) => a.views.map((v) => v.control.id)).sort()).toEqual(views.map((v) => v.control.id).sort());
+      expect(new Set(areas.map((a) => a.no)).size).toBe(areas.length);
+    }
+  });
+  it("has a place in the template for every yearly PJP control in the library", () => {
+    const all = library.controls.filter((c) => /BI PJP tahunan/.test(JSON.stringify(c.applies_when)) && !/^[ST]\d/.test(c.id));
+    const views = all.map((control) => ({ control })) as never;
+    const { areas } = reportOutline("BI PJP tahunan", views);
+    expect(areas.filter((a) => a.name.startsWith("Pemeriksaan Tambahan")).flatMap((a) => a.views.map((v) => v.control.id))).toEqual([]);
+    expect(areas.map((a) => a.no)).toEqual(["4.2", "4.3", "4.4", "4.5", "4.6", "4.7", "4.8", "4.9", "4.10", "4.11", "4.12", "4.13", "4.14", "4.15"]);
+  });
+  it("numbers findings by score and keeps advice apart", () => {
+    const { audit, views } = byCode("U13");
+    const items = reportItems(audit, views);
+    const scores = [...items].filter(([, code]) => code.startsWith("T-")).map(([id]) => audit.findings[id].likelihood! * audit.findings[id].impactScore! || 0);
+    expect(scores).toEqual([...scores].sort((a, b) => b - a));
+    for (const v of views) if (audit.findings[v.control.id]) expect(items.get(v.control.id)).toMatch(v.control.label === "Praktik baik" ? /^OFI-/ : /^T-/);
+  });
+  it("proposes a conclusion and leaves judgement to the Lead", () => {
+    const { audit, views } = byCode("U15");
+    const one = views.filter((v) => v.control.label === "Wajib").slice(0, 1).map((v) => ({ ...v, work: { ...v.work, verdict: "Tidak memenuhi" as const } }));
+    const id = one[0].control.id;
+    const f = { ...Object.values(byCode("U13").audit.findings)[0], status: "Open" as const, pic: "PIC", target: "2027-01-01" };
+    const say = (likelihood: number, impactScore: number, more = {}) => areaConclusion({ ...audit, findings: { [id]: { ...f, likelihood, impactScore, ...more } } }, one);
+    expect(say(4, 4)).toBe("Belum memadai");
+    expect(say(2, 3)).toBe("Putusan Lead");
+    expect(say(1, 2)).toBe("Memadai dengan catatan");
+    expect(say(1, 2, { target: "" })).toBe("Putusan Lead");
+    expect(say(4, 4, { status: "Closed terverifikasi" })).toBe("Memadai");
+    expect(areaConclusion(audit, one.map((v) => ({ ...v, work: { ...v.work, verdict: "Bukti belum cukup" as const } })))).not.toBe("Memadai");
+    expect(areaConclusion(audit, [])).toBe("Di luar lingkup");
+    const good = byCode("U02");
+    const e07 = good.views.filter((v) => v.control.id === "E07");
+    expect(areaConclusion(good.audit, e07)).toBe("Putusan Lead");
   });
 });

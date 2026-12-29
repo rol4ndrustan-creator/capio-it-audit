@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
-import { expect, openDemo, setRole, stageLink, test } from "./helpers";
+import { expect, openDemo, openSteps, setRole, stageLink, test, openTestData } from "./helpers";
 
 async function accessible(page: Page) {
   const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
@@ -18,6 +18,8 @@ for (const width of [1440, 768, 390, 375])
     await fits(page);
     await accessible(page);
     await page.locator(".item").first().click();
+    await accessible(page);
+    await openSteps(page);
     await page.getByRole("button", { name: "Berjalan", exact: true }).click();
     await fits(page);
     expect(await page.locator(".panel-body").evaluate((e) => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(0);
@@ -43,7 +45,8 @@ for (const width of [1440, 390])
   test(`findings, release, portal and calendar at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("./");
-    await page.getByRole("button", { name: "Muat Data Uji" }).click();
+    await openTestData(page);
+  await page.getByRole("button", { name: "Muat Data Uji" }).click();
     await page.locator(".item", { hasText: "U13" }).click();
     await stageLink(page, "Temuan").click();
     const id = new URL(page.url()).searchParams.get("id");

@@ -2,11 +2,11 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { activeControls, controlViews, stages, type Audit, type Workspace } from "@/audit-engine";
+import { activeControls, controlViews, stages, type Audit, type Role, type Workspace } from "@/audit-engine";
 import { getLibrary } from "@/library";
 import { DEMOS, demoSteps } from "./demo";
 import { scenarioSteps } from "./demo-scenarios";
-import { Dialog, Notice } from "./parts";
+import { Choices, Dialog, Notice } from "./parts";
 import { Header } from "./shell";
 import { clearAll, dispatch, dispatchAs, useRole, useWorkspace } from "./store";
 import { formatDate } from "./words";
@@ -23,7 +23,7 @@ function stageOf(audit: Audit, ws: Workspace): string {
 
 export function HomePage() {
   const { status, ws } = useWorkspace();
-  const [role] = useRole();
+  const [role, setRole] = useRole();
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [clearing, setClearing] = useState(false);
@@ -43,13 +43,29 @@ export function HomePage() {
     else router.push(`/audit?id=${auditId}`);
   };
 
+  const samples = (Object.keys(DEMOS) as (keyof typeof DEMOS)[]).sort((a) => (a === "snap" ? -1 : 1))
+    .map((k) => <button key={k} type="button" className={k === "snap" && !audits.length ? "btn primary" : "btn"} onClick={() => void demo(k)}>Contoh {DEMOS[k]}</button>);
+
   return (
     <div className="page narrow">
       <Header title="Daftar Audit" subtitle="Tahap uji coba. Jangan memasukkan data klien sungguhan.">{role !== "Klien" && <Link className="pill" href="/kalender">Kalender dan Insiden</Link>}</Header>
       <main className="stack">
+        {audits.length === 0 && (
+          <section className="card pad stack start">
+            <h2>Mulai dari Audit Contoh</h2>
+            <p className="muted">Isinya fiktif, jadi aman untuk salah. SNAP paling singkat.</p>
+            <div className="stack tight"><span className="label">Anda bekerja sebagai</span><Choices label="Anda bekerja sebagai" options={["Junior", "Konsultan", "Lead"] as Role[]} value={role} onPick={(r) => { if (r) setRole(r); }} /></div>
+            <div className="row">{samples}</div>
+            <ol className="muted">
+              <li>Tekan Lanjutkan. Aplikasi memilih kontrol berikutnya.</li>
+              <li>Isi satu langkah, lalu langkah berikutnya terbuka sendiri.</li>
+              <li>Kirim ke Lead untuk disetujui.</li>
+            </ol>
+          </section>
+        )}
         <div className="row">
-          <button type="button" className="btn primary" disabled={role !== "Konsultan"} onClick={() => void create()}>Audit Baru</button>
-          {(Object.keys(DEMOS) as (keyof typeof DEMOS)[]).map((k) => <button key={k} type="button" className="btn" onClick={() => void demo(k)}>Contoh {DEMOS[k]}</button>)}
+          <button type="button" className={audits.length ? "btn primary" : "btn"} disabled={role !== "Konsultan"} onClick={() => void create()}>Audit Baru</button>
+          {audits.length > 0 && samples}
           {role !== "Konsultan" && <span className="muted small">Audit baru dibuat oleh konsultan.</span>}
         </div>
         {audits.length > 0 && (
@@ -62,15 +78,14 @@ export function HomePage() {
             ))}
           </section>
         )}
-        {!audits.length && <p className="card pad">Belum ada audit di browser ini. Mulai dengan contoh, atau buat audit baru.</p>}
-        <section className="card pad stack">
-          <h2>Data untuk Uji Coba</h2>
+        <details className="card pad">
+          <summary>Data untuk Uji Coba</summary>
           <p className="muted">Memuat 16 audit fiktif dengan keadaan berbeda, sesuai lembar use case. Untuk mengulang uji dari awal, hapus semua data dulu.</p>
           <div className="row">
             <button type="button" className="btn" onClick={() => void dispatchAs(scenarioSteps(() => crypto.randomUUID())).then(setError)}>Muat Data Uji</button>
             {audits.length > 0 && <button type="button" className="link" onClick={() => setClearing(true)}>Hapus Semua Data</button>}
           </div>
-        </section>
+        </details>
         {error && <p className="error" role="alert">{error}</p>}
       </main>
       {clearing && (

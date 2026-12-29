@@ -39,7 +39,7 @@ SITE_URL=https://rol4ndrustan-creator.github.io/capio-it-audit/ npm run e2e
 
 "Ekspor Excel" downloads the working paper as it stands: summary, checklist, all control details, documents, profile, findings, QA and release, and the change log (`src/ui/export.ts`). It is an internal file and holds verdicts and facts, so it must not go to a client. The file is made in the browser with `write-excel-file`, loaded only on click.
 
-"Bahan Laporan" downloads one Markdown file per audit for an AI that writes the report (`src/ui/report-pack.ts`): instructions, one fixed report format and all results. Regulation text is copied word for word. Names, licence and contract numbers, emails and links become codes, and the key to those codes stays in the app. Masking typed text is best effort, so the app tells people to read the file first. The report format is Capio's proposal, not a regulator's format.
+"Bahan Laporan" downloads one Markdown file per audit for an AI that writes the report (`src/ui/report-pack.ts`): instructions, the outline of Capio's report template BI-02 and all results. Regulation text is copied word for word. Names, licence and contract numbers, emails and links become codes, and the key to those codes stays in the app. Masking typed text is best effort, so the app tells people to read the file first. The report format is Capio's proposal, not a regulator's format.
 
 ## Client portal, calendar and release
 

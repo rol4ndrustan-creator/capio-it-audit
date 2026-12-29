@@ -5,7 +5,7 @@ import {
   activeControls, knownGaps, profileProblems, requestedEvidence, unknownControls, visibleProfile, type Question, type Role,
 } from "@/audit-engine";
 import { TEAM } from "./demo";
-import { AutoField, Choices } from "./parts";
+import { AutoField, Choices, Step, useSteps } from "./parts";
 import { dispatch, type AuditData } from "./store";
 import { formatTime } from "./words";
 
@@ -40,13 +40,12 @@ function Field({ data, question: q, role }: { data: AuditData; question: Questio
 }
 
 /** Lead part: known gaps first, then the approval. */
-export function LeadApproval({ data, role }: { data: AuditData; role: Role }) {
+export function LeadApproval({ data, role, open = true, onToggle }: { data: AuditData; role: Role; open?: boolean; onToggle?: () => void }) {
   const { audit, library } = data;
   const gaps = knownGaps(library.known_gaps, library, audit.profile);
   const questions = library.profile_questions.filter((q) => q.answered_by === "lead");
   return (
-    <section className="card pad">
-      <h2>Persetujuan Lead</h2>
+    <Step id="p-lead" as="h2" className="card pad" title="Persetujuan Lead" note={audit.profile.scope === "Ya" ? "Disetujui" : "Diisi Lead"} done={audit.profile.scope === "Ya"} open={open} onToggle={onToggle}>
       {role !== "Lead" && <p className="muted">Bagian ini diisi Lead. Untuk demo, ganti peran di kanan atas.</p>}
       <div className="alert warning stack">
         <b>Yang belum tercakup di audit ini</b>
@@ -59,7 +58,7 @@ export function LeadApproval({ data, role }: { data: AuditData; role: Role }) {
         </label>
       </div>
       <div className="profile-grid">{questions.map((q) => <Field key={q.key} data={data} question={q} role={role} />)}</div>
-    </section>
+    </Step>
   );
 }
 
@@ -73,6 +72,13 @@ export function ProfileForm({ data, role }: { data: AuditData; role: Role }) {
   const alerts = problems.filter((p) => p.code !== "missing");
   const active = activeControls(library, audit);
   const unknown = unknownControls(library, audit.profile).length;
+
+  const parts = sections.map((section) => {
+    const list = questions.filter((q) => q.section === section);
+    return { section, list, empty: list.filter((q) => q.required && !answers[q.key]).length };
+  });
+  const stepOf = useSteps(parts.map((p) => !p.empty));
+  const leadStep = stepOf("lead", parts.length);
 
   const copy = async () => {
     const newId = crypto.randomUUID();
@@ -88,16 +94,15 @@ export function ProfileForm({ data, role }: { data: AuditData; role: Role }) {
       {alerts.map((p) => <p key={p.code} className={`alert ${p.stop ? "danger" : "warning"}`}>{p.message}</p>)}
       {audit.profile.scope === "Ya" && role === "Konsultan" && <p className="alert info">Lingkup sudah disetujui. Mengubah profil membatalkan persetujuan itu.</p>}
       <datalist id="team">{Object.values(TEAM).map((name) => <option key={name} value={name} />)}</datalist>
-      {sections.map((section) => (
-        <section className="card pad" key={section}>
-          <h2>{section.replace(/^[A-Z]\. /, "")}</h2>
-          <div className="profile-grid">{questions.filter((q) => q.section === section).map((q) => <Field key={q.key} data={data} question={q} role={role} />)}</div>
+      {parts.map(({ section, list, empty }, i) => (
+        <Step key={section} id={`p-${section[0]}`} as="h2" className="card pad" title={section.replace(/^[A-Z]\. /, "")} note={empty ? `${empty} belum diisi` : "Terisi"} done={!empty} {...stepOf(section, i)}>
+          <div className="profile-grid">{list.map((q) => <Field key={q.key} data={data} question={q} role={role} />)}</div>
           {section.startsWith("D.") && answers.peran && role === "Konsultan" && (
             <p><button type="button" className="btn small" onClick={() => void copy()}>Buat Salinan untuk Peran Lain</button> <span className="muted small">Audit kedua memakai bukti yang sama.</span></p>
           )}
-        </section>
+        </Step>
       ))}
-      <LeadApproval data={data} role={role} />
+      <LeadApproval data={data} role={role} open={leadStep.open} onToggle={leadStep.onToggle} />
     </div>
   );
 }

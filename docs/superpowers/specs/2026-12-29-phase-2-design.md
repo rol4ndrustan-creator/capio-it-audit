@@ -27,6 +27,20 @@ Scope from `PROMPT.md` section 11, phase 2. Started at the owner's request on 29
 - **The library's English status words are translated on screen and in exports.** Stored values and the JSON are unchanged. QA hints keep the library text and add where to look in the app.
 - **An AI writes the report from one file.** The app decides verdicts, levels, counts and conclusion; the AI only writes. A Lead must check the format against what the regulator asks for.
 
+## Less on one screen (added after the owner tried the app)
+
+- **One step at a time.** The control form and the profile open the next step when the last one is done. Finished steps stay open, and any step can be opened early. Lead, QA and the compact view see everything.
+- **One session at a time.** The checklist opens the session with the next control. "Buka Semua" opens the rest and is remembered. The session cards are gone: the group headings show the same counts.
+- **Filters and downloads are in two small menus.** The compact view keeps them in one row.
+- **A first visit has one blue button,** a role choice and three lines on how it works.
+
+## Report outline
+
+- **The AI file follows Capio's report template BI-02** (`src/audit-engine/report.ts`, `src/ui/report-pack.ts`): same chapters, numbers and tables. The template itself is not in this public repository. Its fixed sentences are marked "[SALIN DARI TEMPLATE]", so attach the template together with the file.
+- **The link from control to template area is a draft** until a Lead checks it. Other audit types keep the chapters and use the control groups as areas.
+- **Articles come only from the library,** also where the template prints its own.
+- **Area conclusions are proposals.** The app proposes the four template words from verdicts and levels. An open Medium finding, or open advice, always goes to the Lead.
+
 ## Still open
 
 - A Lead must review the client explanations, terms and samples. All are drafts.

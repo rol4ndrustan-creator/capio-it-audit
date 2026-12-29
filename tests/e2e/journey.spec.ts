@@ -1,4 +1,4 @@
-import { expect, fillControl, openDemo, setRole, stageLink, test } from "./helpers";
+import { expect, fillControl, openDemo, openSteps, setRole, stageLink, test } from "./helpers";
 
 test("one control from start to finish survives a reload", async ({ page }) => {
   await openDemo(page, "Contoh SNAP");
@@ -20,7 +20,7 @@ test("one control from start to finish survives a reload", async ({ page }) => {
   await expect(page.getByText("Belum ada kontrol yang dikirim.")).toBeVisible();
 
   await page.getByRole("link", { name: "Daftar Periksa" }).click();
-  await expect(page.locator(".sessions")).toBeVisible();
+  await expect(page.locator(".overview")).toBeVisible();
   await page.reload();
   const row = page.locator(".item", { hasText: title });
   await expect(row).toContainText("Lengkap");
@@ -61,6 +61,7 @@ test("return, hand-over and questions reach the right person", async ({ page }) 
 
   await setRole(page, "Junior");
   await page.locator(".item", { hasText: title }).click();
+  await openSteps(page);
   await page.getByRole("button", { name: "Sesuai", exact: true }).click();
   await expect(page.getByRole("button", { name: "Kirim dan Lanjut" })).toBeDisabled();
   await page.getByRole("button", { name: "Minta Bantuan" }).click();
@@ -101,6 +102,7 @@ test("answers stay when the view changes, and the choice is remembered", async (
   await expect(page.locator(".item")).toHaveCount(65);
   await page.locator(".item").nth(4).click();
   const title = await page.locator("#panel-title").innerText();
+  await openSteps(page);
   await page.getByRole("textbox", { name: "Fakta" }).fill("Catatan awal");
   await page.getByRole("button", { name: "Tutup", exact: true }).click();
   await page.getByRole("button", { name: "Ringkas" }).click();
@@ -115,6 +117,7 @@ test("answers stay when the view changes, and the choice is remembered", async (
 test("text typed just before a reload is kept", async ({ page }) => {
   await openDemo(page, "Contoh SNAP");
   await page.locator(".item").first().click();
+  await openSteps(page);
   await page.getByRole("textbox", { name: "Fakta" }).fill("Belum sempat disimpan");
   await page.reload();
   await page.locator(".item").first().click();
@@ -124,6 +127,7 @@ test("text typed just before a reload is kept", async ({ page }) => {
 test("a save cut off by closing the page is finished on the next load, once", async ({ page }) => {
   await openDemo(page, "Contoh SNAP");
   await page.locator(".item").first().click();
+  await openSteps(page);
   const facts = page.getByRole("textbox", { name: "Fakta" });
   for (let i = 0; i < 6; i++) {
     await facts.fill(`Isi ke-${i}`);
@@ -142,10 +146,12 @@ test("two tabs do not overwrite each other", async ({ page, context }) => {
   const other = await context.newPage();
   await other.goto(page.url());
   await other.locator(".item").nth(1).click();
+  await openSteps(other);
   await other.getByRole("textbox", { name: "Fakta" }).fill("Dari tab kedua");
   await other.getByRole("textbox", { name: "Fakta" }).blur();
   await expect(page.locator(".item").nth(1)).toContainText("Sedang dikerjakan");
   await page.locator(".item").first().click();
+  await openSteps(page);
   await page.getByRole("textbox", { name: "Fakta" }).fill("Dari tab pertama");
   await page.getByRole("textbox", { name: "Fakta" }).blur();
   await expect(other.locator(".item").first()).toContainText("Sedang dikerjakan");
@@ -225,6 +231,7 @@ test("an audit started on library 0.5 still opens and saves, with its own texts"
   const row = page.locator(".item", { hasText: "D08" });
   await expect(row).toContainText("Perimeter jaringan");
   await row.click();
+  await openSteps(page);
   await page.getByRole("group", { name: "Hasil desain" }).getByRole("button", { name: "Sesuai", exact: true }).click();
   await page.getByRole("button", { name: "Tutup", exact: true }).click();
   await expect(row).toContainText("Sedang dikerjakan");

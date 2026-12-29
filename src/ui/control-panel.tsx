@@ -7,7 +7,7 @@ import {
 import help from "../../data/help-draft.json";
 import drafts from "../../data/samples-draft.json";
 import { EvidenceRow } from "./evidence-row";
-import { AutoField, Badge, Choices, NoteForm } from "./parts";
+import { AutoField, Badge, Choices, NoteForm, Step, useSteps } from "./parts";
 import { termsIn } from "./terms";
 import { dispatch, history, type AuditData } from "./store";
 import { formatTime, LABEL_TONE, STATUS_TONE } from "./words";
@@ -116,7 +116,7 @@ export function ControlPanel({ data, view, role, hideVerdict, onStep, onDone, on
         <Rule data={data} view={view} />
         {role === "Lead" && !issued && <LeadBox data={data} view={view} run={submit} />}
         {!editable && !problem && !tester && <p className="alert info">{READ_ONLY[role]}</p>}
-        <Form data={data} view={view} role={role} editable={editable} hideVerdict={hideVerdict} run={run} onFinding={onFinding} />
+        <Form data={data} view={view} role={role} editable={editable} missing={missing} all={!editable || !onClose} hideVerdict={hideVerdict} run={run} onFinding={onFinding} />
         <History auditId={audit.id} controlId={id} version={JSON.stringify(work)} />
       </div>
 
@@ -193,7 +193,7 @@ function Rule({ data, view: { control } }: { data: AuditData; view: ControlView 
   );
 }
 
-function Form({ data, view, role, editable, hideVerdict, run, onFinding }: { data: AuditData; view: ControlView; role: Role; editable: boolean; hideVerdict: boolean; run: Run; onFinding: () => void }) {
+function Form({ data, view, role, editable, missing, all, hideVerdict, run, onFinding }: { data: AuditData; view: ControlView; role: Role; editable: boolean; missing: string[]; /** Show every step at once. */ all: boolean; hideVerdict: boolean; run: Run; onFinding: () => void }) {
   const { audit, library } = data;
   const { control, work } = view;
   const save = (patch: WorkPatch) => run({ type: "setWork", auditId: audit.id, controlId: control.id, patch });
@@ -202,33 +202,36 @@ function Form({ data, view, role, editable, hideVerdict, run, onFinding }: { dat
   const fitting = work.design && work.operation ? verdicts.filter((v) => !verdictConflict(work, v) && v !== "Tidak berlaku" && !(work.operation === "Tidak diuji" && v === "Memenuhi" && audit.profile.tingkat !== "Uji desain saja")) : [];
   const tested = !!work.operation && work.operation !== "Tidak diuji";
   const needsReason = work.verdict === "Bukti belum cukup" || work.verdict === "Tidak berlaku";
+  const sampled = !!control.sample_frequency && tested;
+  const lacks = (part: string) => missing.some((m) => m.includes(part));
+  const steps = [["Bukti", !lacks("bukti")], ["Desain", !!work.design], ["Pelaksanaan", !!work.operation], ...(sampled ? [["Sampel", !lacks("sampel")]] : []), ["Fakta", !lacks("fakta")], ["Putusan", !lacks("putusan") && !!work.verdict]] as [string, boolean][];
+  const stepOf = useSteps(steps.map(([, done]) => done), { all, start: 0 });
+  const step = (name: string, filled: string | null = "") => {
+    const index = steps.findIndex(([n]) => n === name);
+    return { title: `${index + 1}. ${name}`, done: steps[index][1], className: "question", ...stepOf(name, index, !!filled) };
+  };
 
   return (
     <>
-      <section className="question" aria-labelledby="q-evidence">
-        <h3 id="q-evidence">Bukti</h3>
+      <Step id="q-evidence" {...step("Bukti")}>
         <p className="muted">{editable ? "Tempel tautan ke dokumen klien, misalnya di Google Drive atau SharePoint. File tidak diunggah ke sini." : "Tautan ke dokumen klien. File disimpan di luar aplikasi ini."}</p>
         {control.evidence.map((code) => <EvidenceRow key={code} data={data} code={code} role={role} editable={editable} />)}
-      </section>
-      <section className="question" aria-labelledby="q-design">
-        <h3 id="q-design">Desain</h3>
+      </Step>
+      <Step id="q-design" {...step("Desain", work.design)}>
         <p className="muted">{control.test_design}</p>
         <Choices label="Hasil desain" options={options.design} value={work.design} disabled={!editable} onPick={(design) => void save({ design: design as typeof work.design })} />
-      </section>
-      <section className="question" aria-labelledby="q-operation">
-        <h3 id="q-operation">Pelaksanaan</h3>
+      </Step>
+      <Step id="q-operation" {...step("Pelaksanaan", work.operation)}>
         <p className="muted">{control.test_operation}</p>
         <Choices label="Hasil pelaksanaan" options={options.operation} value={work.operation} disabled={!editable} onPick={(operation) => void save({ operation: operation as typeof work.operation })} />
-      </section>
-      {control.sample_frequency && tested && <SampleFields data={data} view={view} frequency={control.sample_frequency} editable={editable} save={save} />}
-      <section className="question" aria-labelledby="q-facts">
-        <h3 id="q-facts">Fakta</h3>
+      </Step>
+      {sampled && <Step id="q-sample" {...step("Sampel")}><SampleFields data={data} view={view} frequency={control.sample_frequency!} editable={editable} save={save} /></Step>}
+      <Step id="q-facts" {...step("Fakta", work.facts)}>
         {editable && !work.facts && <FactsHelper save={(facts) => void save({ facts })} />}
         <AutoField label="Fakta" hideLabel multiline value={work.facts} disabled={!editable} placeholder={FACTS_TEMPLATE} save={(facts) => save({ facts })} />
-      </section>
+      </Step>
       {!hideVerdict && (
-        <section className="question" aria-labelledby="q-verdict">
-          <h3 id="q-verdict">Putusan</h3>
+        <Step id="q-verdict" {...step("Putusan", work.verdict)}>
           <Choices label="Putusan" options={verdicts} value={work.verdict} disabled={!editable} onPick={(verdict) => void save({ verdict })} />
           {fitting.length > 0 && <p className="muted small">Cocok dengan hasil uji: {fitting.join(", ")}. Anda yang memutuskan.</p>}
           {needsReason && (
@@ -238,7 +241,7 @@ function Form({ data, view, role, editable, hideVerdict, run, onFinding }: { dat
             <p className="grow"><b>{findingStep(audit.findings[control.id]) === "Draf" ? "Draf temuan dibuat otomatis:" : "Temuan:"}</b> {audit.findings[control.id].condition || "Kondisi mengikuti fakta di atas."}</p>
             <button type="button" className="btn small" onClick={onFinding}>Buka Temuan</button>
           </div>}
-        </section>
+        </Step>
       )}
     </>
   );
@@ -275,8 +278,7 @@ function SampleFields({ data, view, frequency, editable, save }: { data: AuditDa
     <AutoField label={label} type="number" value={sample[key]?.toString() ?? ""} disabled={!editable} save={(v) => save({ sample: { [key]: v === "" ? null : Number(v) } })} />
   );
   return (
-    <section className="question" aria-labelledby="q-sample">
-      <h3 id="q-sample">Sampel</h3>
+    <>
       <p className="muted">Minimum {minimum} item ({frequency}, risiko {high ? "tinggi" : "normal"}). Anda yang memilih sampel, bukan klien.</p>
       <div className="three">{number("population", "Jumlah populasi")}{number("tested", "Diuji")}{number("failed", "Gagal")}</div>
       <label className="check"><input type="checkbox" checked={sample.populationComplete} disabled={!editable} onChange={(e) => void save({ sample: { populationComplete: e.target.checked } })} /> Populasi sudah dipastikan lengkap</label>
@@ -285,7 +287,7 @@ function SampleFields({ data, view, frequency, editable, save }: { data: AuditDa
         <AutoField label="ID item" placeholder="Contoh: TRX-01, TRX-07" value={sample.items} disabled={!editable} save={(items) => save({ sample: { items } })} />
       </div>
       <p className="small muted">{lacking.length ? `Belum cukup: ${lacking.join(", ")}.` : "Sampel cukup."} {library.sampling.note}</p>
-    </section>
+    </>
   );
 }
 

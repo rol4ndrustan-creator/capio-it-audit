@@ -16,18 +16,43 @@ export async function openDemo(page: Page, name: "Contoh SNAP" | "Contoh BI PJP 
   await page.goto("./");
   await page.getByRole("button", { name }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("PT Contoh Pay Indonesia");
+  await showAll(page);
+}
+
+/** Opens every step of the form or the profile, for tests that do not fill them in order. */
+export async function openSteps(page: Page) {
+  const closed = page.locator(".step-head[aria-expanded=false]");
+  await page.locator(".step").first().waitFor();
+  for (let n = await closed.count(); n > 0; n--) { await closed.first().click(); await expect(closed).toHaveCount(n - 1); }
 }
 
 /** The steps at the top of an audit. Their names also hold the current count. */
 export const stageLink = (page: Page, name: "Profil Audit" | "Bukti" | "Kontrol" | "Temuan" | "QA dan Rilis") =>
   page.getByRole("navigation", { name: "Tahap audit" }).getByRole(name === "QA dan Rilis" ? "link" : "button", { name });
 
+/** The filters and downloads sit in small menus in the comfortable view. */
+export async function openMenu(page: Page, name: "Filter" | "Unduh") {
+  const menu = page.locator(".menu.tool", { has: page.locator("summary", { hasText: name }) });
+  await menu.locator("summary").click();
+  await expect(menu).toHaveAttribute("open", "");
+}
+
+/** Opens every session of the checklist. The comfortable view starts with one. */
+export async function showAll(page: Page) {
+  const button = page.getByRole("button", { name: "Buka Semua" });
+  if (await button.isVisible()) await button.click();
+}
+
+export async function openTestData(page: Page) {
+  await page.getByText("Data untuk Uji Coba", { exact: true }).click();
+}
+
 export async function setRole(page: Page, role: "Konsultan" | "Junior" | "Lead" | "QA" | "Penandatangan" | "Klien" | "Admin") {
-  await page.locator(".menu summary").click();
+  await page.locator(".menu:not(.tool) summary").click();
   await page.getByLabel("Peran untuk demo").selectOption(role);
-  await expect(page.locator(".menu summary")).toContainText(role);
+  await expect(page.locator(".menu:not(.tool) summary")).toContainText(role);
   // Switching to or from the client loads another screen, whose menu is already closed.
-  await page.locator(".menu").evaluate((menu: HTMLDetailsElement) => { menu.open = false; });
+  await page.locator(".menu:not(.tool)").evaluate((menu: HTMLDetailsElement) => { menu.open = false; });
 }
 
 /** Fills the open control form with a passing result. */

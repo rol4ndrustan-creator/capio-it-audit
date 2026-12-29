@@ -21,6 +21,14 @@ export const EVIDENCE_WORD: Record<EvidenceStatus, { word: string; tone: Tone }>
   "Tidak ada (dikonfirmasi klien)": { word: "Tidak ada (dikonfirmasi klien)", tone: "neutral" },
 };
 export const FINDING_TONE: Record<FindingStatus, Tone> = { Open: "danger", "In Progress": "info", "Closed terverifikasi": "success" };
+/** The library keeps English words for these. The interface and the exports use Indonesian. */
+export const FINDING_WORD: Record<FindingStatus, string> = { Open: "Terbuka", "In Progress": "Sedang diperbaiki", "Closed terverifikasi": "Ditutup" };
+export const LEVEL_WORD: Record<Level, string> = { Critical: "Kritis", High: "Tinggi", Medium: "Sedang", Low: "Rendah" };
+/** The QA hints in the library name sheets of the old spreadsheet. This says where to look in the app. */
+export const QA_PLACE: Record<number, string> = {
+  1: "Profil Audit", 2: "Profil Audit", 3: "Profil Audit, Tanggal cek ulang regulasi", 4: "Temuan", 5: "Kontrol", 6: "Ekspor Excel, lembar Detail Kontrol", 7: "Kontrol, pilih label Praktik baik",
+  8: "Ekspor Excel, lembar Ringkasan", 9: "Profil Audit, Tingkat pengujian", 10: "Tiga Keputusan di atas", 11: "Profil Audit", 12: "Tidak ada di aplikasi, cek di luar", 13: "Temuan", 14: "Dokumen laporan",
+};
 export const FINDING_STEP_TONE: Record<FindingStep, Tone> = { Draf: "neutral", Dikembalikan: "danger", "Menunggu Lead": "warning", Dirilis: "info" };
 export const LEVEL_TONE: Record<Level, Tone> = { Low: "info", Medium: "warning", High: "danger", Critical: "danger" };
 export const DECISION_TONE: Record<string, Tone> = { Ya: "success", Tidak: "danger", "Putusan Lead": "warning", "Belum bisa dinilai": "neutral" };

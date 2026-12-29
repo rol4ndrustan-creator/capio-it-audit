@@ -7,8 +7,9 @@ import {
 import { TEAM } from "./demo";
 import { Badge, Choices, NoteForm, Notice } from "./parts";
 import { Header } from "./shell";
+import { ReportPack } from "./report-pack-panel";
 import { dispatch, useAudit, useRole, useWorkspace, type AuditData } from "./store";
-import { DECISION_TONE, formatDate, formatTime } from "./words";
+import { DECISION_TONE, formatDate, formatTime, QA_PLACE } from "./words";
 
 export function ReleasePage({ id }: { id: string }) {
   const { status, data } = useAudit(id);
@@ -23,6 +24,7 @@ export function ReleasePage({ id }: { id: string }) {
         <Ruling data={data} role={role} />
         <Checks data={data} role={role} />
         <Approvals data={data} role={role} />
+        <section className="card pad stack" aria-labelledby="pack"><h2 id="pack">Bahan Laporan untuk AI</h2><ReportPack data={data} /></section>
       </main>
     </div>
   );
@@ -128,7 +130,7 @@ function Checks({ data, role }: { data: AuditData; role: Role }) {
             <div className="row top nowrap"><p className="grow"><b>{c.no}. {c.check}</b></p>
               {answer?.stale ? <Badge tone="warning">Cek ulang</Badge> : answer ? <Badge tone={RESULT_TONE[answer.result]}>{answer.result}</Badge> : <Badge tone="neutral">Belum dicek</Badge>}
             </div>
-            <p className="muted small">{c.how}</p>
+            <p className="muted small">{c.how}. Lihat di: {QA_PLACE[c.no]}.</p>
             {editable && <Choices label={`Hasil pemeriksaan ${c.no}`} options={RESULTS} value={answer?.stale && asking?.no !== c.no ? "" : chosen} onPick={(r) => pick(c.no, r)} />}
             {asking?.no === c.no && <NoteForm key={asking.result} label="Alasan" button="Simpan" onCancel={() => setAsking(null)} onSubmit={async (reason) => {
               const message = await save(c.no, asking.result, reason);
@@ -171,7 +173,7 @@ function Approvals({ data, role }: { data: AuditData; role: Role }) {
         <div className="document">
           <div className="row">
             {role === "Lead" && <button type="button" className="btn primary" disabled={!can} onClick={() => run({ type: "issueReport", auditId: audit.id })}>Tandai Laporan Terbit</button>}
-            <span className="muted small grow">{can ? "Semua syarat terpenuhi. Lead bisa menandai laporan terbit." : "Belum bisa terbit. Lihat alasannya di Tiga Keputusan."} Aplikasi ini belum membuat dokumen laporannya.</span>
+            <span className="muted small grow">{can ? "Semua syarat terpenuhi. Lead bisa menandai laporan terbit." : "Belum bisa terbit. Lihat alasannya di Tiga Keputusan."}</span>
           </div>
         </div>
       )}

@@ -5,7 +5,7 @@ import {
 } from "@/audit-engine";
 import { AutoField, Badge, Choices, Dialog, NoteForm } from "./parts";
 import { dispatch, type AuditData } from "./store";
-import { FINDING_STEP_TONE, FINDING_TONE, formatDate, formatTime, LEVEL_TONE } from "./words";
+import { FINDING_STEP_TONE, FINDING_TONE, FINDING_WORD, formatDate, formatTime, LEVEL_TONE, LEVEL_WORD } from "./words";
 
 const SCORES = ["1", "2", "3", "4"] as const;
 
@@ -14,9 +14,9 @@ export const FindingBadges = ({ finding }: { finding: Finding }) => {
   const step = findingStep(finding);
   return (
     <>
-      {level && <Badge tone={LEVEL_TONE[level]}>{level}</Badge>}
+      {level && <Badge tone={LEVEL_TONE[level]}>{LEVEL_WORD[level]}</Badge>}
       <Badge tone={FINDING_STEP_TONE[step]}>{step}</Badge>
-      {finding.released && <Badge tone={FINDING_TONE[finding.status]}>{finding.status}</Badge>}
+      {finding.released && <Badge tone={FINDING_TONE[finding.status]}>{FINDING_WORD[finding.status]}</Badge>}
     </>
   );
 };
@@ -30,25 +30,25 @@ export function FindingRow({ view, finding, obsolete, onOpen }: { view: ControlV
       <span className="item-text"><b>{view.control.title}</b>
         <span className="muted small">{obsolete ? "Tidak cocok lagi dengan putusan kontrolnya" : [findingType(view.control.label), finding.pic && `PIC ${finding.pic}`, finding.target && `target ${formatDate(finding.target)}`].filter(Boolean).join(" · ")}</span>
       </span>
-      <span className="wide-only">{level && <Badge tone={LEVEL_TONE[level]}>{level}</Badge>}</span>
+      <span className="wide-only">{level && <Badge tone={LEVEL_TONE[level]}>{LEVEL_WORD[level]}</Badge>}</span>
       <span className="wide-only"><Badge tone={FINDING_STEP_TONE[step]}>{step}</Badge></span>
-      <span><Badge tone={FINDING_TONE[finding.status]}>{finding.status}</Badge></span>
+      <span><Badge tone={FINDING_TONE[finding.status]}>{FINDING_WORD[finding.status]}</Badge></span>
     </button>
   );
 }
 
 /** One finding from draft to closed. Opens as a pop-up from the checklist and from the Lead's queue. */
-export function FindingDialog({ data, view, role, onClose, onControl }: { data: AuditData; view: ControlView; role: Role; onClose: () => void; onControl?: () => void }) {
+export function FindingDialog({ data, view, role, onClose, onControl, onNext }: { data: AuditData; view: ControlView; role: Role; onClose: () => void; onControl?: () => void; onNext?: (id: string) => void }) {
   const finding = data.audit.findings[view.control.id];
   return (
     <Dialog labelledBy="finding-title" onClose={onClose}>
-      {finding ? <FindingPanel data={data} view={view} finding={finding} role={role} onClose={onClose} onControl={onControl} />
+      {finding ? <FindingPanel key={view.control.id} data={data} view={view} finding={finding} role={role} onClose={onClose} onControl={onControl} onNext={onNext} />
         : <div className="panel-head row nowrap"><h2 className="grow" id="finding-title">Temuan Sudah Dihapus</h2><button type="button" className="icon" aria-label="Tutup" onClick={onClose}>✕</button></div>}
     </Dialog>
   );
 }
 
-function FindingPanel({ data, view, finding: f, role, onClose, onControl }: { data: AuditData; view: ControlView; finding: Finding; role: Role; onClose: () => void; onControl?: () => void }) {
+function FindingPanel({ data, view, finding: f, role, onClose, onControl, onNext }: { data: AuditData; view: ControlView; finding: Finding; role: Role; onClose: () => void; onControl?: () => void; onNext?: (id: string) => void }) {
   const { audit } = data;
   const { control } = view;
   const [error, setError] = useState<string | null>(null);
@@ -74,6 +74,10 @@ function FindingPanel({ data, view, finding: f, role, onClose, onControl }: { da
       <Choices label={label} options={SCORES} value={(f[key]?.toString() ?? "") as (typeof SCORES)[number] | ""} disabled={!editable} onPick={(v) => void run({ type: "setFinding", ...target, patch: { [key]: v ? Number(v) : null } })} />
     </div>
   );
+
+  // After sending or releasing one, go straight to the next that needs the same person.
+  const mine = can(role, "releaseFinding") ? ["Menunggu Lead"] : writer ? ["Draf", "Dikembalikan"] : [];
+  const next = mine.includes(step) ? undefined : data.views.find((v) => { const x = audit.findings[v.control.id]; return x && v.control.id !== control.id && !isObsolete(audit, v.control.id) && mine.includes(findingStep(x)); });
 
   const hint = obsolete ? "Kontrol ini tidak lagi gagal."
     : step === "Dirilis" ? (f.status === "Closed terverifikasi" ? `Ditutup setelah diverifikasi ${f.verifier}.` : remaining.length ? `Belum ada: ${remaining.join(", ")}.` : "Temuan lengkap.")
@@ -103,13 +107,23 @@ function FindingPanel({ data, view, finding: f, role, onClose, onControl }: { da
         )}
         {editable && step === "Dirilis" && <p className="alert info">Mengubah isi temuan akan menariknya dari klien. Lead harus merilisnya lagi.</p>}
 
+        <details>
+          <summary>Aturan dan Hasil Uji</summary>
+          <div className="stack tight">
+            <p>{control.rule_summary}</p>
+            <p><b>Memenuhi jika:</b> {control.pass_if}</p>
+            <p><b>Tidak memenuhi jika:</b> {control.fail_if}</p>
+            <p><b>Fakta dari kontrol:</b> {view.work.facts || "Belum ditulis."}</p>
+          </div>
+        </details>
+
         <section className="question" aria-labelledby="f-content">
           <h3 id="f-content">Isi Temuan</h3>
           {text("condition", "Kondisi: apa yang ditemukan?")}
-          {text("cause", "Penyebab: mengapa terjadi?")}
+          {text("cause", "Penyebab: mengapa terjadi?", "Contoh: belum ada orang yang ditunjuk untuk memeriksa hasilnya.")}
           {editable && !f.cause && <div><button type="button" className="btn small" onClick={() => void run({ type: "setFinding", ...target, patch: { cause: "Belum diketahui" } })}>Penyebab Belum Diketahui</button></div>}
-          {text("impact", "Dampak: apa akibatnya bagi klien?")}
-          {text("recommendation", "Rekomendasi: apa yang perlu dilakukan?")}
+          {text("impact", "Dampak: apa akibatnya bagi klien?", "Contoh: kesalahan baru diketahui setelah nasabah mengeluh.")}
+          {text("recommendation", "Rekomendasi: apa yang perlu dilakukan?", "Contoh: tunjuk penanggung jawab dan catat hasil pemeriksaan setiap bulan.")}
           <AutoField label="Bukti" value={f.evidence} disabled={!editable} save={(evidence) => save({ evidence })} />
         </section>
 
@@ -117,8 +131,8 @@ function FindingPanel({ data, view, finding: f, role, onClose, onControl }: { da
           <h3 id="f-score">Tingkat</h3>
           <p className="muted">1 paling rendah, 4 paling tinggi. Kemungkinan dikali dampak menentukan tingkat.</p>
           <div className="two">{score("likelihood", "Kemungkinan")}{score("impactScore", "Dampak")}</div>
-          {level && <p className="row tight"><span>Hasil: {f.likelihood} × {f.impactScore} = {f.likelihood! * f.impactScore!}</span><Badge tone={LEVEL_TONE[level]}>{level}</Badge></p>}
-          {text("scoreReason", "Alasan skor")}
+          {level && <p className="row tight"><span>Hasil: {f.likelihood} × {f.impactScore} = {f.likelihood! * f.impactScore!}</span><Badge tone={LEVEL_TONE[level]}>{LEVEL_WORD[level]}</Badge></p>}
+          {text("scoreReason", "Alasan skor", "Contoh: terjadi dua kali dalam periode audit dan mengenai data nasabah.")}
         </section>
 
         {f.released ? (
@@ -136,7 +150,7 @@ function FindingPanel({ data, view, finding: f, role, onClose, onControl }: { da
             <section className="question" aria-labelledby="f-repair">
               <h3 id="f-repair">Tindak Lanjut</h3>
               {f.status === "Closed terverifikasi" ? <p>Ditutup setelah diverifikasi {f.verifier}.</p>
-                : <Choices label="Status temuan" options={["Open", "In Progress"] as const} value={f.status} disabled={!writer} onPick={(status) => status && void run({ type: "setFinding", ...target, patch: { status } })} />}
+                : <Choices label="Status temuan" options={["Open", "In Progress"] as const} words={FINDING_WORD} value={f.status} disabled={!writer} onPick={(status) => status && void run({ type: "setFinding", ...target, patch: { status } })} />}
               <AutoField label="Tautan bukti perbaikan" type="url" placeholder="Tempel tautan, contoh https://…" value={f.repairEvidence} disabled={!writer} save={(repairEvidence) => save({ repairEvidence })} />
               {f.repairEvidence && <p><a className="link" href={f.repairEvidence} target="_blank" rel="noopener noreferrer">Buka Bukti Perbaikan</a></p>}
               <p className="muted small">Lead menutup temuan setelah memeriksa bukti perbaikan.</p>
@@ -159,6 +173,7 @@ function FindingPanel({ data, view, finding: f, role, onClose, onControl }: { da
             {can(role, "releaseFinding") && step === "Menunggu Lead" && <button type="button" className="btn primary" disabled={view.group !== "Lengkap"} onClick={() => void run({ type: "releaseFinding", ...target })}>Rilis ke Klien</button>}
             {can(role, "closeFinding") && step === "Dirilis" && f.status !== "Closed terverifikasi" && f.repairEvidence && <button type="button" className="btn primary" onClick={() => void run({ type: "closeFinding", ...target })}>Tutup Temuan</button>}
             {can(role, "returnFinding") && f.sent && !issued && <button type="button" className="btn" onClick={() => setReturning(true)}>Kembalikan</button>}
+            {onNext && next && !issued && <button type="button" className="btn primary" onClick={() => onNext(next.control.id)}>Temuan Berikutnya</button>}
             <span className="muted small grow" role="status">{hint}</span>
           </div>
         )}

@@ -10,6 +10,9 @@ import { LeadApproval } from "./profile-form";
 import { Header } from "./shell";
 import { dispatch, useAudit, useRole, useWorkspace, type AuditData } from "./store";
 
+/** "Lead: baca pasal" reads oddly to the Lead. */
+const leadTask = (message: string) => { const t = message.replace("Lead: ", ""); return t[0].toUpperCase() + t.slice(1); };
+
 export function LeadPage({ id }: { id: string }) {
   const { status, data } = useAudit(id);
   const [role] = useRole();
@@ -52,7 +55,7 @@ function Queue({ data }: { data: AuditData }) {
         {!waiting.length && <p className="pad muted">Belum ada kontrol yang dikirim.</p>}
         {library.sessions.map((s) => {
           const list = waiting.filter((v) => v.control.session === s.id);
-          return list.length > 0 && <div key={s.id}><h3 className="pad">{s.name}</h3>{list.map((v) => row(v.control.id, v.control.title, `${v.work.verdict} · ${v.status.message}`))}</div>;
+          return list.length > 0 && <div key={s.id}><h3 className="pad">{s.name}</h3>{list.map((v) => row(v.control.id, v.control.title, `${v.work.verdict} · ${leadTask(v.status.message)}`))}</div>;
         })}
       </section>
       {inFindings.length > 0 && <section className="card group"><h2 className="pad">Temuan Menunggu Rilis ({inFindings.length})</h2>{inFindings.map((v) => findingRow(v.control.id, v.control.title, v.group === "Lengkap" ? "Siap ditinjau" : "Setujui kontrolnya dulu"))}</section>}
@@ -64,7 +67,7 @@ function Queue({ data }: { data: AuditData }) {
         <p className="muted">Hanya untuk mencoba alur. Tombol ini tidak berarti pasal sudah dibaca, dan akan dihapus sebelum dipakai untuk audit nyata.</p>
         <p><button type="button" className="btn" onClick={() => void dispatch("Lead", { type: "validateAllDemo", auditId: audit.id }).then((e) => setMessage(e ?? "Semua pasal ditandai tervalidasi (demo)."))}>Validasi Semua untuk Demo</button> <span className="muted small" role="status">{message || `${validated} pasal sudah divalidasi`}</span></p>
       </section>
-      {finding && <FindingDialog data={data} view={finding} role="Lead" onClose={() => setFindingId(null)} onControl={() => { setFindingId(null); setOpenId(finding.control.id); }} />}
+      {finding && <FindingDialog data={data} view={finding} role="Lead" onClose={() => setFindingId(null)} onControl={() => { setFindingId(null); setOpenId(finding.control.id); }} onNext={setFindingId} />}
       {open && <Dialog labelledBy="panel-title" onClose={() => setOpenId(null)}><ControlPanel data={data} view={open} role="Lead" hideVerdict={false} onStep={step} onFinding={() => { setOpenId(null); setFindingId(open.control.id); }} onDone={() => setOpenId((waiting[at + 1] ?? waiting[at - 1])?.control.id ?? null)} onClose={() => setOpenId(null)} /></Dialog>}
     </>
   );

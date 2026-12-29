@@ -20,6 +20,13 @@ Scope from `PROMPT.md` section 11, phase 2. Started at the owner's request on 29
 - **QA check 12 asks about team certificates.** The app does not store them, so QA checks this outside the app.
 - **Role names are demo names.** They are not matched with the names in the profile until phase 3 adds sign-in.
 
+## Path to the report (added after the phase 2 review)
+
+- **Five stages are the main navigation** (`stages` in the engine): profile, documents, controls, findings, QA and release. The list of audits uses the same answer.
+- **One next step per role** (`nextStep`) carries people from the last control to findings, QA and approval.
+- **The library's English status words are translated on screen and in exports.** Stored values and the JSON are unchanged. QA hints keep the library text and add where to look in the app.
+- **An AI writes the report from one file.** The app decides verdicts, levels, counts and conclusion; the AI only writes. A Lead must check the format against what the regulator asks for.
+
 ## Still open
 
 - A Lead must review the client explanations, terms and samples. All are drafts.

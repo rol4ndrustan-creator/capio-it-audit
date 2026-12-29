@@ -2,8 +2,9 @@ import type { Cell, Row, Sheet } from "write-excel-file/universal";
 import {
   effectiveControl, evidenceOf, findingLevel, findingStep, findingType, isFinished, readyForQa, reportCanIssue, reportConclusion, requestedEvidence, sampleMinimum, visibleProfile, articleKey, type Control, type ControlView, type LogEntry, type Stamp, type StatusGroup, type Verdict,
 } from "@/audit-engine";
+import { download } from "./download";
 import { auditLog, type AuditData } from "./store";
-import { DECISION_TONE, EVIDENCE_WORD, FINDING_TONE, formatTime, LEVEL_TONE, STATUS_TONE, VERDICT_TONE, type Tone } from "./words";
+import { DECISION_TONE, EVIDENCE_WORD, FINDING_TONE, FINDING_WORD, formatTime, LEVEL_TONE, LEVEL_WORD, STATUS_TONE, VERDICT_TONE, type Tone } from "./words";
 
 /** Text and fill per tone, read from the design tokens. */
 export type Palette = Record<Tone | "header", { text: string; fill: string }>;
@@ -128,8 +129,8 @@ export function checklistSheets({ audit, library, ctx, views }: AuditData, expor
     const f = audit.findings[c.id];
     const level = findingLevel(f);
     return [
-      bold(c.id), text(c.title), text(findingType(c.label)), text(c.legal_basis), text(f.condition), text(f.cause), text(f.impact), text(f.recommendation), text(f.evidence), number(f.likelihood), number(f.impactScore), level ? tone(level, LEVEL_TONE[level]) : null, text(f.scoreReason),
-      text(findingStep(f)), text(f.released?.by ?? ""), moment(f.released), text(f.clientResponse), day(f.noResponseAsOf), text(f.pic), day(f.target), tone(f.status, FINDING_TONE[f.status]), text(f.repairEvidence), text(f.verifier),
+      bold(c.id), text(c.title), text(findingType(c.label)), text(c.legal_basis), text(f.condition), text(f.cause), text(f.impact), text(f.recommendation), text(f.evidence), number(f.likelihood), number(f.impactScore), level ? tone(LEVEL_WORD[level], LEVEL_TONE[level]) : null, text(f.scoreReason),
+      text(findingStep(f)), text(f.released?.by ?? ""), moment(f.released), text(f.clientResponse), day(f.noResponseAsOf), text(f.pic), day(f.target), tone(FINDING_WORD[f.status], FINDING_TONE[f.status]), text(f.repairEvidence), text(f.verifier),
     ];
   }), 2);
 
@@ -185,12 +186,7 @@ export async function downloadChecklist(data: AuditData, by: string): Promise<st
     const { default: write } = await import("write-excel-file/universal");
     const exported = { by, at: new Date().toISOString() };
     const blob = await write(checklistSheets(data, exported, readPalette(), await auditLog(data.audit.id)), { fontFamily: "Arial", fontSize: 10 }).toBlob();
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = exportName(data.audit.profile.nama ?? "", exported.at);
-    link.click();
-    window.setTimeout(() => URL.revokeObjectURL(url), 10_000);
+    download(blob, exportName(data.audit.profile.nama ?? "", exported.at));
     return null;
   } catch (error) {
     console.error(error);

@@ -1,4 +1,4 @@
-import { expect, fillControl, openDemo, setRole, test } from "./helpers";
+import { expect, fillControl, openDemo, setRole, stageLink, test } from "./helpers";
 
 test("one control from start to finish survives a reload", async ({ page }) => {
   await openDemo(page, "Contoh SNAP");
@@ -154,7 +154,7 @@ test("two tabs do not overwrite each other", async ({ page, context }) => {
 
 test("evidence list: 62 documents, link, repair request", async ({ page }) => {
   await openDemo(page, "Contoh BI PJP Tahunan");
-  await page.getByRole("button", { name: "Bukti", exact: true }).click();
+  await stageLink(page, "Bukti").click();
   await expect(page.locator(".document")).toHaveCount(62);
   const last = page.locator(".document").last();
   await last.getByPlaceholder("Tempel tautan").fill("javascript:alert(1)");

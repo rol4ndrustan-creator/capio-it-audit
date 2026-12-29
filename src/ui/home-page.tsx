@@ -2,12 +2,24 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { activeControls, controlViews, stages, type Audit, type Workspace } from "@/audit-engine";
+import { getLibrary } from "@/library";
 import { DEMOS, demoSteps } from "./demo";
 import { scenarioSteps } from "./demo-scenarios";
 import { Dialog, Notice } from "./parts";
 import { Header } from "./shell";
 import { clearAll, dispatch, dispatchAs, useRole, useWorkspace } from "./store";
 import { formatDate } from "./words";
+
+/** Where an audit stands, in the same words as the stages on its own page. */
+function stageOf(audit: Audit, ws: Workspace): string {
+  const library = getLibrary(audit.libraryVersion);
+  if (!library) return "";
+  const ctx = { library, evidence: ws.evidence[audit.engagementId] ?? {}, validations: ws.validations };
+  const list = stages(ctx, audit, controlViews(ctx, audit, activeControls(library, audit)));
+  const now = list.find((s) => !s.done);
+  return now ? `${now.name}: ${now.note.toLowerCase()}` : "Laporan terbit";
+}
 
 export function HomePage() {
   const { status, ws } = useWorkspace();
@@ -35,22 +47,22 @@ export function HomePage() {
     <div className="page narrow">
       <Header title="Daftar Audit" subtitle="Tahap uji coba. Jangan memasukkan data klien sungguhan.">{role !== "Klien" && <Link className="pill" href="/kalender">Kalender dan Insiden</Link>}</Header>
       <main className="stack">
-        {audits.length > 0 && (
-          <section className="card group" aria-label="Audit">
-            {audits.map((a) => (
-              <Link key={a.id} className="item queue" href={`/audit?id=${a.id}`}>
-                <span className="item-text"><b>{a.profile.nama || "Audit Baru"}</b><span className="muted small">{[a.profile.jenis, a.profile.peran].filter(Boolean).join(" · ") || "Profil belum diisi"}</span></span>
-                <span className="muted small">{formatDate(a.createdAt)}</span>
-              </Link>
-            ))}
-          </section>
-        )}
-        {!audits.length && <p className="card pad">Belum ada audit di browser ini. Mulai dengan contoh, atau buat audit baru.</p>}
         <div className="row">
           <button type="button" className="btn primary" disabled={role !== "Konsultan"} onClick={() => void create()}>Audit Baru</button>
           {(Object.keys(DEMOS) as (keyof typeof DEMOS)[]).map((k) => <button key={k} type="button" className="btn" onClick={() => void demo(k)}>Contoh {DEMOS[k]}</button>)}
           {role !== "Konsultan" && <span className="muted small">Audit baru dibuat oleh konsultan.</span>}
         </div>
+        {audits.length > 0 && (
+          <section className="card group" aria-label="Audit">
+            {audits.map((a) => (
+              <Link key={a.id} className="item queue" href={`/audit?id=${a.id}`}>
+                <span className="item-text"><b>{a.profile.nama || "Audit Baru"}</b><span className="muted small">{[a.profile.jenis, a.profile.peran].filter(Boolean).join(" · ") || "Profil belum diisi"}</span></span>
+                <span className="small audit-stage">{stageOf(a, ws)}<br /><span className="muted">Dibuat {formatDate(a.createdAt)}</span></span>
+              </Link>
+            ))}
+          </section>
+        )}
+        {!audits.length && <p className="card pad">Belum ada audit di browser ini. Mulai dengan contoh, atau buat audit baru.</p>}
         <section className="card pad stack">
           <h2>Data untuk Uji Coba</h2>
           <p className="muted">Memuat 16 audit fiktif dengan keadaan berbeda, sesuai lembar use case. Untuk mengulang uji dari awal, hapus semua data dulu.</p>

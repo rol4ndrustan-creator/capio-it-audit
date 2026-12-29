@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import {
-  addDays, can, evidenceOf, findingStep, isFinished, isObsolete, isSah, jakartaDate, nextControl, profileProblems, requestedEvidence, type ControlView, type Role, type StatusGroup,
+  addDays, can, evidenceOf, isFinished, isObsolete, isSah, jakartaDate, nextControl, profileProblems, leadQueue, requestedEvidence, type ControlView, type Role, type StatusGroup,
 } from "@/audit-engine";
 import { ControlPanel } from "./control-panel";
 import { TEAM } from "./demo";
@@ -11,7 +11,9 @@ import { EvidenceRow } from "./evidence-row";
 import { downloadChecklist } from "./export";
 import { AutoField, Badge, Bar, Dialog, Notice } from "./parts";
 import { ProfileForm } from "./profile-form";
+import { ReportPackDialog } from "./report-pack-panel";
 import { Header } from "./shell";
+import { NextStepButton, StageNav, type Tab } from "./stages";
 import { dispatch, useAudit, useMedia, usePref, useRole, useWorkspace, type AuditData } from "./store";
 import { formatDate, STATUS_MARK, STATUS_TONE, VERDICT_TONE } from "./words";
 
@@ -36,7 +38,7 @@ function Checklist({ data }: { data: AuditData }) {
   const compact = density === "ringkas" && wide;
   const { ws } = useWorkspace();
 
-  const [tab, setTab] = useState<"kontrol" | "bukti" | "temuan">("kontrol");
+  const [tab, setTab] = useState<Tab>("kontrol");
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<StatusGroup | "junior" | "">("");
   const [label, setLabel] = useState("");
@@ -46,6 +48,7 @@ function Checklist({ data }: { data: AuditData }) {
   const [findingId, setFindingId] = useState<string | null>(null);
   const [profileOpen, setProfileOpen] = useState(false);
   const [hideVerdict, setHideVerdict] = useState(false);
+  const [packOpen, setPackOpen] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [exportError, setExportError] = useState<string | null>(null);
 
@@ -97,8 +100,7 @@ function Checklist({ data }: { data: AuditData }) {
       onClick={() => { setExporting(true); void downloadChecklist(data, TEAM[role]).then((m) => { setExportError(m); setExporting(false); }); }}>{exporting ? "Menyiapkan…" : "Ekspor Excel"}</button>
   );
   const findings = views.filter((v) => audit.findings[v.control.id]);
-  const waiting = data.views.filter((v) => v.group === "Menunggu Lead").length + findings.filter((v) => findingStep(audit.findings[v.control.id]) === "Menunggu Lead").length;
-  const tester = can(role, "setWork");
+  const waiting = leadQueue(audit, views).total;
   const finding = views.find((v) => v.control.id === findingId);
 
   return (
@@ -111,11 +113,7 @@ function Checklist({ data }: { data: AuditData }) {
             <button type="button" aria-pressed={density === "ringkas"} onClick={() => setDensity("ringkas")}>Ringkas</button>
           </span>
         )}
-        <button type="button" className="pill" onClick={() => setProfileOpen(true)}>Profil Audit</button>
-        <button type="button" className="pill" aria-pressed={hideVerdict} onClick={() => setHideVerdict(!hideVerdict)}>Sembunyikan Putusan</button>
-        {(compact || !wide) && exportButton}
         {role === "Lead" && <Link className="pill" href={`/audit/lead?id=${audit.id}`}>Antrean Lead ({waiting})</Link>}
-        <Link className="pill" href={`/audit/rilis?id=${audit.id}`}>QA dan Rilis</Link>
         {linked.map((a) => <Link key={a.id} className="pill" href={`/audit?id=${a.id}`}>Audit {a.profile.peran || "peran lain"}</Link>)}
       </Header>
 
@@ -133,19 +131,16 @@ function Checklist({ data }: { data: AuditData }) {
           <section className="card pad overview" aria-label="Kemajuan">
             <div className="grow">
               <h2>{all.finished} dari {all.total} kontrol selesai</h2>
-              <p className="muted">{all.approved} disetujui Lead, {all.finished - all.approved} menunggu Lead · Bukti {accepted} dari {codes.length} diterima</p>
+              <p className="muted">{all.approved} disetujui Lead, {all.finished - all.approved} menunggu Lead</p>
               <Bar {...all} />
             </div>
-            {!problem && tester && !audit.release.issued && (
-              <div className="next">
-                {suggestion ? <><button type="button" className="btn primary" onClick={() => setOpenId(suggestion.id)}>Lanjutkan {suggestion.id}</button><p className="muted small">{suggestion.reason}</p></>
-                  : <p className="muted">{all.total && all.approved === all.total ? "Semua kontrol disetujui. Lanjutkan ke Temuan, lalu QA dan Rilis." : all.total ? "Semua kontrol sudah dikirim. Menunggu Lead." : "Isi profil untuk melihat kontrol."}</p>}
-              </div>
-            )}
+            {!problem && <NextStepButton data={data} role={role} onControl={setOpenId} onFinding={setFindingId} />}
           </section>
         )}
 
-        <div className={compact ? "tiles" : "sessions"}>
+        <StageNav data={data} tab={tab} onTab={(t) => { setTab(t); setQuery(""); }} onProfile={() => setProfileOpen(true)} />
+
+        {(compact || tab === "kontrol") && <div className={compact ? "tiles" : "sessions"}>
           {library.sessions.map((s) => {
             const list = views.filter((v) => v.control.session === s.id);
             const c = counts(list);
@@ -165,14 +160,11 @@ function Checklist({ data }: { data: AuditData }) {
               </button>
             );
           })}
-        </div>
+        </div>}
 
         <div className="split">
           <div className="list-side">
             <div className="tools" role="search">
-              <button type="button" className="pill" aria-pressed={tab === "kontrol"} onClick={() => setTab("kontrol")}>Kontrol</button>
-              <button type="button" className="pill" aria-pressed={tab === "bukti"} onClick={() => setTab("bukti")}>Bukti</button>
-              <button type="button" className="pill" aria-pressed={tab === "temuan"} onClick={() => setTab("temuan")}>Temuan ({findings.length})</button>
               <input type="search" placeholder={{ kontrol: "Cari pasal atau kontrol", bukti: "Cari dokumen", temuan: "Cari temuan" }[tab]} aria-label="Cari" value={query} onChange={(e) => setQuery(e.target.value)} />
               {tab === "kontrol" && (
                 <>
@@ -187,9 +179,11 @@ function Checklist({ data }: { data: AuditData }) {
                   <select aria-label="Label" value={label} onChange={(e) => setLabel(e.target.value)}>
                     <option value="">Semua label</option>{LABELS.map((l) => <option key={l}>{l}</option>)}
                   </select>
+                  <button type="button" className="pill" aria-pressed={hideVerdict} onClick={() => setHideVerdict(!hideVerdict)}>Sembunyikan Putusan</button>
                 </>
               )}
-              {wide && !compact && exportButton}
+              {exportButton}
+              {views.length > 0 && <button type="button" className="pill" onClick={() => setPackOpen(true)}>Bahan Laporan</button>}
             </div>
             <div className="list">
               {tab === "bukti" ? <EvidenceList data={data} codes={codes} query={q} role={role} locked={!!problem || !!audit.release.issued} onOpen={setOpenId} />
@@ -213,7 +207,8 @@ function Checklist({ data }: { data: AuditData }) {
       </main>
 
       {!compact && panel && <Dialog labelledBy="panel-title" onClose={() => setOpenId(null)}>{panel}</Dialog>}
-      {finding && <FindingDialog data={data} view={finding} role={role} onClose={() => setFindingId(null)} onControl={() => { setFindingId(null); setOpenId(finding.control.id); }} />}
+      {finding && <FindingDialog data={data} view={finding} role={role} onClose={() => setFindingId(null)} onControl={() => { setFindingId(null); setOpenId(finding.control.id); }} onNext={setFindingId} />}
+      {packOpen && <ReportPackDialog data={data} onClose={() => setPackOpen(false)} />}
       {profileOpen && (
         <Dialog labelledBy="profile-title" onClose={() => setProfileOpen(false)}>
           <div className="panel-head row nowrap"><h2 className="grow" id="profile-title">Profil Audit</h2><button type="button" className="icon" aria-label="Tutup" onClick={() => setProfileOpen(false)}>✕</button></div>

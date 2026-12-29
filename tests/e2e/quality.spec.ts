@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
-import { expect, openDemo, setRole, test } from "./helpers";
+import { expect, openDemo, setRole, stageLink, test } from "./helpers";
 
 async function accessible(page: Page) {
   const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
@@ -26,12 +26,12 @@ for (const width of [1440, 768, 390, 375])
 
 test("compact view, evidence, profile and Lead queue are accessible", async ({ page }) => {
   await openDemo(page, "Contoh BI PJP Tahunan");
-  await page.getByRole("button", { name: "Bukti", exact: true }).click();
+  await stageLink(page, "Bukti").click();
   await accessible(page);
-  await page.getByRole("button", { name: "Profil Audit" }).click();
+  await stageLink(page, "Profil Audit").click();
   await accessible(page);
   await page.keyboard.press("Escape");
-  await page.getByRole("button", { name: "Kontrol", exact: true }).click();
+  await stageLink(page, "Kontrol").click();
   await page.getByRole("button", { name: "Ringkas" }).click();
   await accessible(page);
   await setRole(page, "Lead");
@@ -45,7 +45,7 @@ for (const width of [1440, 390])
     await page.goto("./");
     await page.getByRole("button", { name: "Muat Data Uji" }).click();
     await page.locator(".item", { hasText: "U13" }).click();
-    await page.getByRole("button", { name: /^Temuan \(/ }).click();
+    await stageLink(page, "Temuan").click();
     const id = new URL(page.url()).searchParams.get("id");
     await fits(page);
     await accessible(page);

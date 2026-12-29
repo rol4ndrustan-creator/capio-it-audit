@@ -12,13 +12,13 @@ export const Bar = ({ approved, finished, total }: { approved: number; finished:
   </span>
 );
 
-export function Choices<T extends string>({ label, options, value, onPick, disabled }: {
-  label: string; options: readonly T[]; value: T | ""; onPick: (value: T | "") => void; disabled?: boolean;
+export function Choices<T extends string>({ label, options, words, value, onPick, disabled }: {
+  label: string; options: readonly T[]; /** What to show, when it differs from the stored value. */ words?: Partial<Record<T, string>>; value: T | ""; onPick: (value: T | "") => void; disabled?: boolean;
 }) {
   return (
     <div className="choices" role="group" aria-label={label}>
       {options.map((o) => (
-        <button key={o} type="button" aria-pressed={value === o} disabled={disabled} onClick={() => onPick(value === o ? "" : o)}>{o}</button>
+        <button key={o} type="button" aria-pressed={value === o} disabled={disabled} onClick={() => onPick(value === o ? "" : o)}>{words?.[o] ?? o}</button>
       ))}
     </div>
   );

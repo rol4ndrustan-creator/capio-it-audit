@@ -5,7 +5,7 @@ import help from "../../data/help-draft.json";
 import { Badge, Bar } from "./parts";
 import { Header } from "./shell";
 import { dispatch, useWorkspace, type AuditData } from "./store";
-import { CLIENT_TONE, FINDING_TONE, formatDate, LEVEL_TONE } from "./words";
+import { CLIENT_TONE, FINDING_TONE, FINDING_WORD, formatDate, LEVEL_TONE, LEVEL_WORD } from "./words";
 
 const TEXTS = help.evidence as Record<string, { why: string; contains: string; example: string }>;
 const STATUSES: ClientStatus[] = ["Belum dikirim", "Perlu diperbaiki", "Sedang dicek", "Diterima"];
@@ -53,7 +53,7 @@ export function PortalPage({ data: { audit, library, ctx } }: { data: AuditData 
               const c = library.controls.find((x) => x.id === f.controlId)!;
               return (
                 <article className="card pad stack" key={`${f.auditId}-${f.controlId}`} aria-label={c.title}>
-                  <div className="row top nowrap"><h3 className="grow">{c.title}</h3><span className="row tight">{f.level && <Badge tone={LEVEL_TONE[f.level]}>{f.level}</Badge>}<Badge tone={FINDING_TONE[f.status]}>{f.status}</Badge></span></div>
+                  <div className="row top nowrap"><h3 className="grow">{c.title}</h3><span className="row tight">{f.level && <Badge tone={LEVEL_TONE[f.level]}>{LEVEL_WORD[f.level]}</Badge>}<Badge tone={FINDING_TONE[f.status]}>{FINDING_WORD[f.status]}</Badge></span></div>
                   <p><b>Kondisi:</b> {f.condition}</p>
                   <p><b>Penyebab:</b> {f.cause}</p>
                   <p><b>Dampak:</b> {f.impact}</p>

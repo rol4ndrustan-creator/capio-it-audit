@@ -18,6 +18,10 @@ export async function openDemo(page: Page, name: "Contoh SNAP" | "Contoh BI PJP 
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("PT Contoh Pay Indonesia");
 }
 
+/** The steps at the top of an audit. Their names also hold the current count. */
+export const stageLink = (page: Page, name: "Profil Audit" | "Bukti" | "Kontrol" | "Temuan" | "QA dan Rilis") =>
+  page.getByRole("navigation", { name: "Tahap audit" }).getByRole(name === "QA dan Rilis" ? "link" : "button", { name });
+
 export async function setRole(page: Page, role: "Konsultan" | "Junior" | "Lead" | "QA" | "Penandatangan" | "Klien" | "Admin") {
   await page.locator(".menu summary").click();
   await page.getByLabel("Peran untuk demo").selectOption(role);

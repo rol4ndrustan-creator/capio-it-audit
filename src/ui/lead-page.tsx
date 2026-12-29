@@ -1,13 +1,14 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import { activeControls, findingStep, profileReady } from "@/audit-engine";
+import { activeControls, findingStep, profileReady, requestedEvidence, textKey } from "@/audit-engine";
+import help from "../../data/help-draft.json";
 import { ControlPanel } from "./control-panel";
 import { FindingDialog } from "./finding-panel";
 import { Dialog, NoteForm, Notice } from "./parts";
 import { LeadApproval } from "./profile-form";
 import { Header } from "./shell";
-import { dispatch, useAudit, useRole, type AuditData } from "./store";
+import { dispatch, useAudit, useRole, useWorkspace, type AuditData } from "./store";
 
 export function LeadPage({ id }: { id: string }) {
   const { status, data } = useAudit(id);
@@ -57,6 +58,7 @@ function Queue({ data }: { data: AuditData }) {
       {inFindings.length > 0 && <section className="card group"><h2 className="pad">Temuan Menunggu Rilis ({inFindings.length})</h2>{inFindings.map((v) => findingRow(v.control.id, v.control.title, v.group === "Lengkap" ? "Siap ditinjau" : "Setujui kontrolnya dulu"))}</section>}
       {toVerify.length > 0 && <section className="card group"><h2 className="pad">Perbaikan Perlu Diverifikasi ({toVerify.length})</h2>{toVerify.map((v) => findingRow(v.control.id, v.control.title, "Bukti perbaikan sudah ada"))}</section>}
       {!audit.release.issued && <ScopeChanges data={data} />}
+      <ClientTexts data={data} />
       <section className="card pad">
         <h2>Validasi untuk Demo</h2>
         <p className="muted">Hanya untuk mencoba alur. Tombol ini tidak berarti pasal sudah dibaca, dan akan dihapus sebelum dipakai untuk audit nyata.</p>
@@ -65,6 +67,39 @@ function Queue({ data }: { data: AuditData }) {
       {finding && <FindingDialog data={data} view={finding} role="Lead" onClose={() => setFindingId(null)} onControl={() => { setFindingId(null); setOpenId(finding.control.id); }} />}
       {open && <Dialog labelledBy="panel-title" onClose={() => setOpenId(null)}><ControlPanel data={data} view={open} role="Lead" hideVerdict={false} onStep={step} onFinding={() => { setOpenId(null); setFindingId(open.control.id); }} onDone={() => setOpenId((waiting[at + 1] ?? waiting[at - 1])?.control.id ?? null)} onClose={() => setOpenId(null)} /></Dialog>}
     </>
+  );
+}
+
+/** The client reads an explanation only after a Lead has approved it. */
+function ClientTexts({ data: { audit, library, views } }: { data: AuditData }) {
+  const { ws } = useWorkspace();
+  const [error, setError] = useState<string | null>(null);
+  const texts = help.evidence as Record<string, { why: string; contains: string; example: string }>;
+  const codes = requestedEvidence(views.map((v) => v.control));
+  const open = codes.filter((c) => !ws.clientTexts[textKey(library.meta.version, c)]);
+  const approve = (list: string[], demo: boolean) => void dispatch("Lead", { type: "approveText", auditId: audit.id, codes: list, demo }).then(setError);
+  return (
+    <section className="card group">
+      <div className="pad">
+        <h2>Teks untuk Klien</h2>
+        <p className="muted">{codes.length - open.length} dari {codes.length} penjelasan dokumen disetujui. Klien hanya melihat penjelasan yang sudah Anda setujui.</p>
+        {error && <p className="error" role="alert">{error}</p>}
+      </div>
+      {open.length > 0 && (
+        <details className="pad">
+          <summary>Periksa {open.length} Penjelasan</summary>
+          <p className="row"><button type="button" className="btn small" onClick={() => approve(open, true)}>Setujui Semua untuk Demo</button><span className="muted small">Hanya untuk mencoba alur. Tidak berarti teksnya sudah dibaca.</span></p>
+          {open.map((code) => (
+            <div className="document" key={code}>
+              <p><b>{library.evidence.find((e) => e.code === code)!.name}</b> <span className="muted small">{code}</span></p>
+              <p>{texts[code].why}</p>
+              <p className="muted small">File yang baik: {texts[code].contains} Contoh: {texts[code].example}.</p>
+              <div><button type="button" className="btn small" aria-label={`Setujui teks ${code}`} onClick={() => approve([code], false)}>Setujui Teks</button></div>
+            </div>
+          ))}
+        </details>
+      )}
+    </section>
   );
 }
 

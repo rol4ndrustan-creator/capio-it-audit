@@ -1,6 +1,7 @@
 import { NO_EVIDENCE, evidenceOf } from "./evidence";
 import { pendingQaChecks, positiveConclusion, readyForQa, reportCanIssue, reportConclusion } from "./decisions";
 import { draftFinding, findingContentProblems, isObsolete } from "./findings";
+import { clientStatus, textKey, type ClientTexts } from "./portal";
 import { activeControls, articleKey, effectiveControl, profileReady, visibleProfile } from "./scope";
 import { controlStatus, isFailedVerdict, workOf } from "./status";
 import type { Audit, Control, EngineContext, EngineLibrary, Evidence, EvidenceMap, Finding, QaResult, Role, Stamp, Validations, Work } from "./types";
@@ -20,9 +21,13 @@ export interface Workspace {
   /** Evidence per engagement, so linked audits ask for a document once. */
   evidence: Record<string, EvidenceMap>;
   validations: Validations;
+  /** Explanations of documents a Lead approved for clients. */
+  clientTexts: ClientTexts;
+  /** Official holidays by date, entered by an Admin. Never guessed. */
+  holidays: Record<string, string>;
 }
 
-export const EMPTY_WORKSPACE: Workspace = { audits: {}, evidence: {}, validations: {} };
+export const EMPTY_WORKSPACE: Workspace = { audits: {}, evidence: {}, validations: {}, clientTexts: {}, holidays: {} };
 
 export interface Actor {
   name: string;
@@ -31,7 +36,7 @@ export interface Actor {
 
 /** Sample fields are saved one by one, so two quick edits never overwrite each other. */
 export type WorkPatch = Partial<Pick<Work, "design" | "operation" | "facts" | "verdict" | "reason"> & { sample: Partial<Work["sample"]> }>;
-export type EvidencePatch = Partial<Pick<Evidence, "status" | "link" | "note" | "due">>;
+export type EvidencePatch = Partial<Pick<Evidence, "status" | "link" | "note" | "due" | "absent">>;
 /** Written by the consultant. A change after sending or release takes the finding back to draft. */
 const CONTENT_FIELDS = ["condition", "cause", "impact", "recommendation", "evidence", "likelihood", "impactScore", "scoreReason"] as const;
 const FOLLOW_UP_FIELDS = ["status", "repairEvidence"] as const;
@@ -71,7 +76,12 @@ export type Action =
   | { type: "setRuling"; auditId: string; answer: "Ya" | "Tidak"; reason: string }
   | { type: "sign"; auditId: string; as: Signer }
   | { type: "issueReport"; auditId: string }
-  | { type: "reopen"; auditId: string; reason: string };
+  | { type: "reopen"; auditId: string; reason: string }
+  | { type: "clientEvidence"; auditId: string; code: string; link: string; absent?: string }
+  | { type: "clientAnswer"; auditId: string; controlId: string; response: string; pic: string; target: string }
+  | { type: "approveText"; auditId: string; codes: string[]; demo?: boolean }
+  /** Not about one audit: auditId stays empty. An empty name removes the date. */
+  | { type: "setHoliday"; auditId: ""; date: string; name: string };
 
 /** An action that the rules do not allow. The message is shown to the user. */
 export class ActionError extends Error {}
@@ -83,6 +93,7 @@ const PERMISSIONS: Record<Action["type"], Role[]> = {
   send: ["Konsultan", "Junior"], readArticle: ["Lead"], validateArticle: ["Lead"], validateAllDemo: ["Lead"], approve: ["Lead"], return: ["Lead"],
   setFinding: ["Konsultan", "Junior"], sendFinding: ["Konsultan", "Junior"], releaseFinding: ["Lead"], returnFinding: ["Lead"], closeFinding: ["Lead"],
   dropFinding: ["Konsultan", "Junior", "Lead"], setQa: ["QA"], setRuling: ["Lead"], sign: ["Lead", "QA", "Penandatangan"], issueReport: ["Lead"], reopen: ["Lead"],
+  clientEvidence: ["Klien"], clientAnswer: ["Klien"], approveText: ["Lead"], setHoliday: ["Admin"],
 };
 
 export const can = (role: Role, type: Action["type"]) => PERMISSIONS[type].includes(role);
@@ -92,7 +103,7 @@ const LEAD_ANSWERS = ["terima", "scope", "tglscope", "tglreg"];
 const CONTENT_ANSWERS = ["peran", "paket", "tingkat"];
 const FIELD_NAMES: Record<string, string> = {
   design: "Desain", operation: "Pelaksanaan", sample: "Sampel", facts: "Fakta", verdict: "Putusan", reason: "Alasan atau batasan",
-  status: "Status", link: "Tautan", note: "Catatan", due: "Batas",
+  status: "Status", link: "Tautan", note: "Catatan", due: "Batas", absent: "Pernyataan dokumen tidak ada",
   condition: "Kondisi", cause: "Penyebab", impact: "Dampak", recommendation: "Rekomendasi", evidence: "Bukti", likelihood: "Skor kemungkinan", impactScore: "Skor dampak",
   scoreReason: "Alasan skor", clientResponse: "Tanggapan klien", noResponseAsOf: "Belum ada tanggapan per", pic: "PIC", target: "Target", repairEvidence: "Bukti perbaikan",
 };
@@ -104,10 +115,10 @@ const SIGNERS: Record<Signer, { role: Role; name: string }> = {
 /** Changes to what the report says. They undo the approvals of the report. */
 const MATERIAL: Action["type"][] = [
   "setProfile", "reviewGaps", "setLeadScope", "setHighRisk", "setWork", "setEvidence", "send", "approve", "return",
-  "setFinding", "sendFinding", "releaseFinding", "returnFinding", "closeFinding", "dropFinding",
+  "setFinding", "sendFinding", "releaseFinding", "returnFinding", "closeFinding", "dropFinding", "clientEvidence", "clientAnswer",
 ];
 /** Still possible after the report is out. */
-const AFTER_ISSUE: Action["type"][] = ["setFinding", "closeFinding", "reopen", "copyForRole", "validateArticle", "validateAllDemo", "setEvidence"];
+const AFTER_ISSUE: Action["type"][] = ["setFinding", "closeFinding", "reopen", "copyForRole", "validateArticle", "validateAllDemo", "setEvidence", "clientEvidence", "approveText"];
 
 export function newAudit(id: string, engagementId: string, libraryVersion: string, at: string, profile: Record<string, string> = {}): Audit {
   return {
@@ -203,6 +214,15 @@ function change(
     return { workspace: saveAudit(newAudit(action.auditId, action.auditId, library.meta.version, at, action.profile)), log };
   }
 
+  if (action.type === "setHoliday") {
+    if (!/^\d{4}-\d\d-\d\d$/.test(action.date) || Number.isNaN(Date.parse(action.date))) deny("Isi tanggal libur.");
+    const holidays = { ...ws.holidays };
+    if (action.name.trim()) holidays[action.date] = action.name.trim();
+    else delete holidays[action.date];
+    note(action.name.trim() ? "Libur resmi dicatat" : "Libur resmi dihapus", `${action.date} ${action.name.trim() || ws.holidays[action.date] || ""}`.trim());
+    return { workspace: { ...ws, holidays }, log };
+  }
+
   const audit = ws.audits[action.auditId] ?? deny("Audit tidak ditemukan.");
   if (audit.libraryVersion !== library.meta.version) deny("Versi pustaka tidak cocok dengan audit ini.");
   if (audit.release.issued && !AFTER_ISSUE.includes(action.type)) deny("Laporan sudah terbit. Lead harus membuka kembali audit ini dulu.");
@@ -219,6 +239,42 @@ function change(
   const saveFinding = (f: Finding) => saveAudit({ ...audit, findings: { ...audit.findings, [controlId]: f } });
   const done = (workspace: Workspace) => ({ workspace, log });
   const unchanged = { workspace: ws, log: [] };
+  /** Shared by the audit team and the client: a new link is unchecked, and approvals that relied on the old one fall away. */
+  const saveEvidence = (code: string, patch: EvidencePatch): Workspace => {
+    if (!library.evidence.some((e) => e.code === code)) deny("Bukti tidak dikenal.");
+    const before = evidenceOf(evidence, code);
+    const diff = changed(before, patch);
+    if (!diff.length) return ws;
+    if (diff.some(([k]) => k === "link" || k === "status")) ready();
+    if (Object.values(ws.audits).some((a) => a.engagementId === audit.engagementId && a.release.issued && activeControls(library, a).some((c) => c.evidence.includes(code))))
+      deny("Bukti ini dipakai di laporan yang sudah terbit.");
+    const next: Evidence = { ...before, ...patch };
+    if ("link" in patch && patch.link !== before.link) {
+      // A new link has not been checked yet.
+      next.link = next.link.trim();
+      next.absent = patch.absent ?? "";
+      if (next.link && !/^https?:\/\/\S+$/i.test(next.link)) deny("Tautan harus diawali http:// atau https://");
+      if (!patch.status) next.status = next.link ? "Diterima" : "Belum diterima";
+    }
+    const accepted = next.status === "Valid" || next.status === "Tidak ada (dikonfirmasi klien)";
+    if (accepted && !next.link) deny("Tempel tautannya dulu.");
+    if (next.status === "Perlu klarifikasi" && !next.note.trim()) deny("Tulis apa yang perlu diperbaiki.");
+    if (next.status !== before.status || next.link !== before.link) next.checked = accepted ? stamp : null;
+    for (const [k, v] of diff) note(`Bukti ${code}: ${FIELD_NAMES[k]}`, `${show(before[k as keyof Evidence])} → ${show(v)}`, "");
+    // Approvals that relied on the old evidence no longer hold, in every audit of this engagement.
+    const audits = { ...ws.audits };
+    if (next.status !== before.status || next.link !== before.link) {
+      const users = library.controls.filter((c) => c.evidence.includes(code));
+      for (const a of Object.values(ws.audits).filter((x) => x.engagementId === audit.engagementId))
+        for (const c of users) {
+          const w = audits[a.id].work[c.id];
+          if (!w || withdraw(w) === w) continue;
+          audits[a.id] = { ...audits[a.id], work: { ...audits[a.id].work, [c.id]: withdraw(w) } };
+          note(w.approval ? "Persetujuan kontrol dibatalkan" : "Ditarik dari Lead", `Bukti ${code} berubah`, c.id, a.id);
+        }
+    }
+    return { ...ws, audits, evidence: { ...ws.evidence, [audit.engagementId]: { ...evidence, [code]: next } } };
+  };
 
   switch (action.type) {
     case "copyForRole": {
@@ -331,41 +387,8 @@ function change(
       return done(saveWork({ question: { ...q, answer: action.text.trim() } }));
     }
 
-    case "setEvidence": {
-      const code = action.code;
-      if (!library.evidence.some((e) => e.code === code)) deny("Bukti tidak dikenal.");
-      const before = evidenceOf(evidence, code);
-      const diff = changed(before, action.patch);
-      if (!diff.length) return unchanged;
-      if (diff.some(([k]) => k === "link" || k === "status")) ready();
-      if (Object.values(ws.audits).some((a) => a.engagementId === audit.engagementId && a.release.issued && activeControls(library, a).some((c) => c.evidence.includes(code))))
-        deny("Bukti ini dipakai di laporan yang sudah terbit.");
-      const next: Evidence = { ...before, ...action.patch };
-      if ("link" in action.patch && action.patch.link !== before.link) {
-        // A new link has not been checked yet.
-        next.link = next.link.trim();
-        if (next.link && !/^https?:\/\/\S+$/i.test(next.link)) deny("Tautan harus diawali http:// atau https://");
-        if (!action.patch.status) next.status = next.link ? "Diterima" : "Belum diterima";
-      }
-      const accepted = next.status === "Valid" || next.status === "Tidak ada (dikonfirmasi klien)";
-      if (accepted && !next.link) deny("Tempel tautannya dulu.");
-      if (next.status === "Perlu klarifikasi" && !next.note.trim()) deny("Tulis apa yang perlu diperbaiki.");
-      if (next.status !== before.status || next.link !== before.link) next.checked = accepted ? stamp : null;
-      for (const [k, v] of diff) note(`Bukti ${code}: ${FIELD_NAMES[k]}`, `${show(before[k as keyof Evidence])} → ${show(v)}`, "");
-      // Approvals that relied on the old evidence no longer hold, in every audit of this engagement.
-      const audits = { ...ws.audits };
-      if (next.status !== before.status || next.link !== before.link) {
-        const users = library.controls.filter((c) => c.evidence.includes(code));
-        for (const a of Object.values(ws.audits).filter((x) => x.engagementId === audit.engagementId))
-          for (const c of users) {
-            const w = audits[a.id].work[c.id];
-            if (!w || withdraw(w) === w) continue;
-            audits[a.id] = { ...audits[a.id], work: { ...audits[a.id].work, [c.id]: withdraw(w) } };
-            note(w.approval ? "Persetujuan kontrol dibatalkan" : "Ditarik dari Lead", `Bukti ${code} berubah`, c.id, a.id);
-          }
-      }
-      return done({ ...ws, audits, evidence: { ...ws.evidence, [audit.engagementId]: { ...evidence, [code]: next } } });
-    }
+    case "setEvidence":
+      return done(saveEvidence(action.code, action.patch));
 
     case "requestEvidence": {
       ready();
@@ -544,6 +567,37 @@ function change(
       if (!audit.release.issued) deny("Laporan belum terbit.");
       note("Audit dibuka kembali", action.reason.trim() || deny("Tulis alasannya."));
       return done(saveAudit(resetRelease({ ...audit, release: { ...audit.release, issued: null } })));
+    }
+
+    case "clientEvidence": {
+      const e = evidenceOf(evidence, action.code);
+      if (!e.requested || !activeControls(library, audit).some((c) => c.evidence.includes(action.code))) deny("Dokumen ini belum diminta.");
+      if (clientStatus(e) === "Diterima") deny("Dokumen ini sudah diterima. Hubungi konsultan jika perlu diganti.");
+      if (!action.link.trim()) deny(action.absent === undefined ? "Tempel tautannya dulu." : "Tempel tautan surat yang sudah ditandatangani.");
+      const absent = action.absent === undefined ? "" : action.absent.trim() || deny("Tulis penjelasan singkat.");
+      // Sent again after a request to repair, even when the link itself stayed the same.
+      return done(saveEvidence(action.code, { link: action.link.trim(), status: "Diterima", absent }));
+    }
+
+    case "clientAnswer": {
+      const f = audit.findings[controlId];
+      if (!f?.released) deny("Temuan tidak ditemukan.");
+      if (f.status === "Closed terverifikasi") deny("Temuan ini sudah ditutup.");
+      const [response, pic, target] = [action.response.trim() || deny("Tulis tanggapan Anda."), action.pic.trim() || deny("Tulis nama PIC."), action.target || deny("Isi target selesai.")];
+      const next = { ...f, clientResponse: response, noResponseAsOf: "", pic, target };
+      const diff = changed(f, next);
+      if (!diff.length) return unchanged;
+      note("Klien menanggapi temuan", `${response} (PIC ${pic}, target ${target})`);
+      return done(saveFinding(next));
+    }
+
+    case "approveText": {
+      const clientTexts = { ...ws.clientTexts };
+      const fresh = action.codes.filter((code) => library.evidence.some((e) => e.code === code) && !clientTexts[textKey(library.meta.version, code)]);
+      if (!fresh.length) return unchanged;
+      for (const code of fresh) clientTexts[textKey(library.meta.version, code)] = { ...stamp, demo: !!action.demo };
+      note(action.demo ? "DEMO: teks untuk klien disetujui" : "Teks untuk klien disetujui", fresh.join(", "));
+      return done({ ...ws, clientTexts });
     }
   }
 }

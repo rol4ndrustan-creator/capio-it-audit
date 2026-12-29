@@ -1,4 +1,4 @@
-import type { ControlLabel, EvidenceStatus, FindingStatus, FindingStep, Level, Role, StatusGroup, Verdict } from "@/audit-engine";
+import type { ClientStatus, ControlLabel, EvidenceStatus, FindingStatus, FindingStep, Level, Role, StatusGroup, Verdict } from "@/audit-engine";
 
 export type Tone = "neutral" | "info" | "warning" | "danger" | "success" | "violet" | "orange" | "teal";
 
@@ -24,12 +24,15 @@ export const FINDING_TONE: Record<FindingStatus, Tone> = { Open: "danger", "In P
 export const FINDING_STEP_TONE: Record<FindingStep, Tone> = { Draf: "neutral", Dikembalikan: "danger", "Menunggu Lead": "warning", Dirilis: "info" };
 export const LEVEL_TONE: Record<Level, Tone> = { Low: "info", Medium: "warning", High: "danger", Critical: "danger" };
 export const DECISION_TONE: Record<string, Tone> = { Ya: "success", Tidak: "danger", "Putusan Lead": "warning", "Belum bisa dinilai": "neutral" };
+export const CLIENT_TONE: Record<ClientStatus, Tone> = { "Belum dikirim": "neutral", "Sedang dicek": "warning", "Perlu diperbaiki": "danger", Diterima: "success" };
 /** What each demo role can do, shown in the role menu. */
-export const ROLE_HELP: Partial<Record<Role, string>> = {
+export const ROLE_HELP: Record<Role, string> = {
   Konsultan: "Mengisi profil, mengecek bukti, menguji kontrol, menulis temuan, dan mengirimnya ke Lead. Tidak bisa menyetujui.",
   Junior: "Mengecek bukti, menguji semua kontrol, menulis temuan, dan mengirimnya ke Lead, sama seperti konsultan. Tidak bisa mengisi profil atau menyetujui.",
   Lead: "Menyetujui lingkup, memvalidasi pasal, menjawab pertanyaan, membagi tugas ke junior, menyetujui atau mengembalikan kontrol, merilis temuan ke klien, dan menyetujui laporan. Tidak bisa mengubah jawaban.",
   QA: "Mengisi 14 pemeriksaan QA dan menyetujui laporan. Hanya melihat isi audit, tidak bisa mengubahnya.",
+  Klien: "Mengirim tautan dokumen dan menanggapi temuan yang sudah dirilis. Tidak melihat putusan, fakta, atau catatan internal.",
+  Admin: "Mengisi libur resmi di halaman Kalender. Hanya melihat isi audit, tidak bisa mengubahnya.",
   Penandatangan: "Menyetujui laporan setelah Lead dan QA. Hanya melihat isi audit, tidak bisa mengubahnya.",
 };
 export const LABEL_TONE: Record<ControlLabel, Tone> = { Wajib: "violet", Bersyarat: "orange", "Praktik baik": "teal", "Pasal belum dicek": "warning" };

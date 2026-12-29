@@ -9,6 +9,8 @@ export interface AuditStore {
   update(change: Change): Promise<Workspace>;
   /** Log entries of one control, newest first. */
   history(auditId: string, controlId: string): Promise<LogEntry[]>;
+  /** Every log entry of one audit, oldest first within each control. */
+  auditLog(auditId: string): Promise<LogEntry[]>;
   /** Removes everything, the log included. Only for resetting test data. */
   clear(): Promise<void>;
   /** Called when another tab saved something. Returns the unsubscribe function. */

@@ -1,9 +1,9 @@
 import type { Cell, Row, Sheet } from "write-excel-file/universal";
 import {
-  effectiveControl, evidenceOf, findingType, isFinished, requestedEvidence, sampleMinimum, articleKey, type Control, type ControlView, type Stamp, type StatusGroup, type Verdict,
+  effectiveControl, evidenceOf, findingLevel, findingStep, findingType, isFinished, readyForQa, reportCanIssue, reportConclusion, requestedEvidence, sampleMinimum, visibleProfile, articleKey, type Control, type ControlView, type LogEntry, type Stamp, type StatusGroup, type Verdict,
 } from "@/audit-engine";
-import type { AuditData } from "./store";
-import { EVIDENCE_WORD, formatTime, STATUS_TONE, VERDICT_TONE, type Tone } from "./words";
+import { auditLog, type AuditData } from "./store";
+import { DECISION_TONE, EVIDENCE_WORD, FINDING_TONE, formatTime, LEVEL_TONE, STATUS_TONE, VERDICT_TONE, type Tone } from "./words";
 
 /** Text and fill per tone, read from the design tokens. */
 export type Palette = Record<Tone | "header", { text: string; fill: string }>;
@@ -21,8 +21,8 @@ const day = (iso: string): Cell => (iso ? { value: new Date(iso), type: Date, fo
 const moment = (s: Stamp | null | undefined): Cell =>
   s ? { value: new Date(new Date(s.at).getTime() + JAKARTA), type: Date, format: "dd/mm/yyyy hh:mm", align: "left", alignVertical: "top" } : null;
 
-/** The checklist as it stands now: summary, one row per control, the full details, and the documents. */
-export function checklistSheets({ audit, library, ctx, views }: AuditData, exported: Stamp, palette: Palette): Sheet<Blob>[] {
+/** The working paper as it stands now: summary, checklist, full details, documents, profile, findings, QA and release, and the history. */
+export function checklistSheets({ audit, library, ctx, views }: AuditData, exported: Stamp, palette: Palette, history: LogEntry[] = []): Sheet<Blob>[] {
   const tone = (value: string, t: Tone): Cell => (value ? { value, type: String, wrap: true, alignVertical: "top", fontWeight: "bold", textColor: palette[t].text, backgroundColor: palette[t].fill } : null);
   const head = (title: string): Cell => ({ value: title, type: String, fontWeight: "bold", wrap: true, alignVertical: "center", textColor: palette.header.text, backgroundColor: palette.header.fill });
   const bold = (value: string, fontSize?: number): Cell => ({ value, type: String, fontWeight: "bold", alignVertical: "top", ...(fontSize && { fontSize }) });
@@ -46,7 +46,7 @@ export function checklistSheets({ audit, library, ctx, views }: AuditData, expor
     ["Catatan cakupan Lead", audit.gapsNote ?? ""],
   ];
   const summary: Row[] = [
-    [bold("Daftar Periksa Audit", 14)],
+    [bold("Kertas Kerja Audit", 14)],
     [text("Dokumen kerja internal. Jangan dikirim ke klien.")],
     [text("Isi file ini adalah keadaan saat diekspor dan tidak berubah saat aplikasi berubah.")],
     [],
@@ -118,11 +118,53 @@ export function checklistSheets({ audit, library, ctx, views }: AuditData, expor
     ];
   }), 2);
 
-  return [{ sheet: "Ringkasan", data: summary, columns: [{ width: 28 }, { width: 48 }, { width: 12 }], showGridLines: false }, checklist, details, documents];
+  const profile = table("Profil", [["Bagian", 32], ["Pertanyaan", 56], ["Jawaban", 60]],
+    visibleProfile(library, p).questions.map((q): Row => [text(q.section), text(q.question), text(p[q.key] ?? "")]), 0);
+
+  const findings = table("Temuan", [
+    ["Kode", 8], ["Kontrol", 36], ["Jenis", 22], ["Pasal", 32], ["Kondisi", 48], ["Penyebab", 36], ["Dampak", 36], ["Rekomendasi", 40], ["Bukti", 20], ["Kemungkinan", 13], ["Skor Dampak", 10], ["Tingkat", 11], ["Alasan Skor", 32],
+    ["Tahap", 16], ["Dirilis Oleh", 18], ["Tanggal Dirilis", 17], ["Tanggapan Klien", 40], ["Belum Ada per Tanggal", 14], ["PIC", 18], ["Target", 13], ["Status", 18], ["Bukti Perbaikan", 40], ["Verifikator", 18],
+  ], views.filter((v) => audit.findings[v.control.id]).map(({ control: c }): Row => {
+    const f = audit.findings[c.id];
+    const level = findingLevel(f);
+    return [
+      bold(c.id), text(c.title), text(findingType(c.label)), text(c.legal_basis), text(f.condition), text(f.cause), text(f.impact), text(f.recommendation), text(f.evidence), number(f.likelihood), number(f.impactScore), level ? tone(level, LEVEL_TONE[level]) : null, text(f.scoreReason),
+      text(findingStep(f)), text(f.released?.by ?? ""), moment(f.released), text(f.clientResponse), day(f.noResponseAsOf), text(f.pic), day(f.target), tone(f.status, FINDING_TONE[f.status]), text(f.repairEvidence), text(f.verifier),
+    ];
+  }), 2);
+
+  const { issued, ruling } = audit.release;
+  const conclusion = issued ? { answer: issued.conclusion, reasons: issued.reasons } : reportConclusion(ctx, audit);
+  const decisions: [string, { answer: string; reasons: string[] }][] = [["Siap untuk QA", readyForQa(ctx, audit)], ["Laporan boleh terbit", reportCanIssue(ctx, audit)], ["Kesimpulan positif", conclusion]];
+  const approvals: [string, Stamp | null | undefined][] = [["Lead", audit.release.lead], ["QA", audit.release.qa], ["Penandatangan", audit.release.signatory], ["Laporan terbit", issued]];
+  const release: Sheet<Blob> = {
+    sheet: "QA dan Rilis", showGridLines: false, columns: [{ width: 8 }, { width: 56 }, { width: 20 }, { width: 48 }, { width: 20 }, { width: 17 }],
+    data: [
+      [null, head("Keputusan"), head("Jawaban"), head("Alasan")],
+      ...decisions.map(([name, d]): Row => [null, bold(name), tone(d.answer, DECISION_TONE[d.answer] ?? "neutral"), text(d.reasons.join("\n"))]),
+      ...(ruling ? [[null, bold("Putusan Lead"), text(ruling.answer), text(ruling.reason), text(ruling.by), moment(ruling)] as Row] : []),
+      [],
+      [head("No"), head("Pemeriksaan QA"), head("Hasil"), head("Alasan"), head("Dicek Oleh"), head("Tanggal")],
+      ...library.qa_checks.map((c): Row => {
+        const a = audit.qa[c.no];
+        return [number(c.no), text(c.check), text(!a ? "Belum dicek" : a.stale ? `Cek ulang (sebelumnya ${a.result})` : a.result), text(a?.reason ?? ""), text(a?.checked?.by ?? ""), moment(a?.checked)];
+      }),
+      [],
+      [null, head("Persetujuan"), head("Status"), null, head("Oleh"), head("Tanggal")],
+      ...approvals.map(([name, s]): Row => [null, bold(name), text(s ? "Sudah" : "Belum"), null, text(s?.by ?? ""), moment(s)]),
+      [],
+      [null, text("Hasil audit tidak menjamin penerimaan oleh regulator.")],
+    ],
+  };
+
+  const changes = table("Riwayat", [["Waktu", 17], ["Oleh", 18], ["Peran", 14], ["Kontrol", 9], ["Perubahan", 34], ["Rincian", 80]],
+    [...history].sort((a, b) => a.at.localeCompare(b.at)).map((e): Row => [moment(e), text(e.by), text(e.role), text(e.controlId), text(e.action), text(e.detail)]), 0);
+
+  return [{ sheet: "Ringkasan", data: summary, columns: [{ width: 28 }, { width: 48 }, { width: 12 }], showGridLines: false }, checklist, details, documents, profile, findings, release, changes];
 }
 
 export const exportName = (name: string, at: string) =>
-  `Daftar Periksa ${(name || "Audit").replace(/[^\p{L}\p{N} ._-]+/gu, "").trim().slice(0, 80)} ${new Date(new Date(at).getTime() + JAKARTA).toISOString().slice(0, 10)}.xlsx`;
+  `Kertas Kerja ${(name || "Audit").replace(/[^\p{L}\p{N} ._-]+/gu, "").trim().slice(0, 80)} ${new Date(new Date(at).getTime() + JAKARTA).toISOString().slice(0, 10)}.xlsx`;
 
 /** The build shortens colours such as fff. Excel needs all six digits. */
 export const fullHex = (colour: string) => colour.trim().replace(/^#(.)(.)(.)$/, "#$1$1$2$2$3$3");
@@ -142,7 +184,7 @@ export async function downloadChecklist(data: AuditData, by: string): Promise<st
   try {
     const { default: write } = await import("write-excel-file/universal");
     const exported = { by, at: new Date().toISOString() };
-    const blob = await write(checklistSheets(data, exported, readPalette()), { fontFamily: "Arial", fontSize: 10 }).toBlob();
+    const blob = await write(checklistSheets(data, exported, readPalette(), await auditLog(data.audit.id)), { fontFamily: "Arial", fontSize: 10 }).toBlob();
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;

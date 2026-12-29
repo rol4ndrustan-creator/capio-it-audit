@@ -116,15 +116,25 @@ test("text typed just before a reload is kept", async ({ page }) => {
   await openDemo(page, "Contoh SNAP");
   await page.locator(".item").first().click();
   await page.getByRole("textbox", { name: "Fakta" }).fill("Belum sempat disimpan");
-  let asked = false;
-  page.once("dialog", async (d) => {
-    asked = d.type() === "beforeunload";
-    await d.accept();
-  });
   await page.reload();
-  expect(asked).toBe(true);
   await page.locator(".item").first().click();
   await expect(page.getByRole("textbox", { name: "Fakta" })).toHaveValue("Belum sempat disimpan");
+});
+
+test("a save cut off by closing the page is finished on the next load, once", async ({ page }) => {
+  await openDemo(page, "Contoh SNAP");
+  await page.locator(".item").first().click();
+  const facts = page.getByRole("textbox", { name: "Fakta" });
+  for (let i = 0; i < 6; i++) {
+    await facts.fill(`Isi ke-${i}`);
+    if (i % 2) await facts.blur();
+    await page.reload();
+    await page.locator(".item").first().click();
+    await expect(facts).toHaveValue(`Isi ke-${i}`);
+  }
+  await page.getByText("Riwayat Perubahan").click();
+  await expect(page.getByText(/→ Isi ke-5/)).toHaveCount(1);
+  expect(await page.evaluate(() => localStorage.getItem("capio-unsaved"))).toBeNull();
 });
 
 test("two tabs do not overwrite each other", async ({ page, context }) => {

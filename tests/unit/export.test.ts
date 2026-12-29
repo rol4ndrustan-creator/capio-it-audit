@@ -67,7 +67,16 @@ describe("Excel export", () => {
   it("gives Excel six-digit colours", () => {
     expect([fullHex(" #fff"), fullHex("#1c379c")]).toEqual(["#ffffff", "#1c379c"]);
   });
+  it("holds the findings, the 14 QA checks and the history", () => {
+    const [, , , , profile, findings, release] = sheets("U13");
+    expect(profile.find((r) => r[1] === library.profile_questions.find((q) => q.key === "nama")!.question)![2]).toContain("U13");
+    expect(findings.slice(1).map((r) => r[13])).toEqual(["Draf", "Dikembalikan", "Menunggu Lead", "Dirilis", "Dirilis", "Dirilis", "Dirilis"]);
+    for (const c of library.qa_checks) expect(release.some((r) => r[1] === c.check)).toBe(true);
+    const issued = sheets("U15")[6];
+    expect(issued.find((r) => r[1] === "Kesimpulan positif")![2]).toBe("Tidak");
+    expect(issued.find((r) => r[1] === "Laporan terbit")![2]).toBe("Sudah");
+  });
   it("makes a safe file name", () => {
-    expect(exportName('PT A/B: "x"', "2026-12-28T20:00:00Z")).toBe("Daftar Periksa PT AB x 2026-12-29.xlsx");
+    expect(exportName('PT A/B: "x"', "2026-12-28T20:00:00Z")).toBe("Kertas Kerja PT AB x 2026-12-29.xlsx");
   });
 });

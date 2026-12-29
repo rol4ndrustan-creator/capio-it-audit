@@ -57,3 +57,9 @@ export const findingStep = (f: Finding): FindingStep =>
 /** The control passes now, but someone already worked on its finding. A person decides whether to drop it. */
 export const isObsolete = (audit: Audit, controlId: string) =>
   !!audit.findings[controlId] && !["Memenuhi sebagian", "Tidak memenuhi"].includes(audit.work[controlId]?.verdict ?? "");
+
+/** The only parts of a finding a client may see. Everything else is internal. */
+export const clientFinding = (f: Finding) => ({
+  controlId: f.controlId, condition: f.condition, cause: f.cause, impact: f.impact, recommendation: f.recommendation, level: findingLevel(f), status: f.status,
+  response: f.clientResponse, pic: f.pic, target: f.target,
+});

@@ -5,6 +5,7 @@ export * from "./sampling";
 export * from "./status";
 export * from "./findings";
 export * from "./decisions";
+export * from "./portal";
 export * from "./deadlines";
 export * from "./xp";
 export * from "./actions";

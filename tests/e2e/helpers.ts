@@ -18,10 +18,12 @@ export async function openDemo(page: Page, name: "Contoh SNAP" | "Contoh BI PJP 
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("PT Contoh Pay Indonesia");
 }
 
-export async function setRole(page: Page, role: "Konsultan" | "Junior" | "Lead" | "QA" | "Penandatangan") {
+export async function setRole(page: Page, role: "Konsultan" | "Junior" | "Lead" | "QA" | "Penandatangan" | "Klien" | "Admin") {
   await page.locator(".menu summary").click();
   await page.getByLabel("Peran untuk demo").selectOption(role);
-  await page.locator(".menu summary").click();
+  await expect(page.locator(".menu summary")).toContainText(role);
+  // Switching to or from the client loads another screen, whose menu is already closed.
+  await page.locator(".menu").evaluate((menu: HTMLDetailsElement) => { menu.open = false; });
 }
 
 /** Fills the open control form with a passing result. */

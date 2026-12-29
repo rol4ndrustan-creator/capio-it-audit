@@ -6,7 +6,7 @@ import { AutoField, Badge, NoteForm } from "./parts";
 import { dispatch, type AuditData } from "./store";
 import { EVIDENCE_WORD, formatDate } from "./words";
 
-const EVIDENCE_HELP = help.evidence as Record<string, { contains: string; example: string }>;
+const EVIDENCE_HELP = help.evidence as Record<string, { why: string; contains: string; example: string }>;
 
 /** One document: its link, its status, and the check. Used in the control form and in the evidence list. */
 export function EvidenceRow({ data, code, role, editable }: { data: AuditData; code: string; role: Role; editable: boolean }) {
@@ -36,10 +36,12 @@ export function EvidenceRow({ data, code, role, editable }: { data: AuditData; c
       </div>
       <details className="wide small">
         <summary>Penjelasan dan Contoh</summary>
+        <p><b>Kegunaannya:</b> {EVIDENCE_HELP[code].why}</p>
         <p><b>Isi yang dicari:</b> {EVIDENCE_HELP[code].contains}</p>
         <p><b>Contoh fiktif:</b> {EVIDENCE_HELP[code].example}.</p>
         <p className="muted">{help.status}</p>
       </details>
+      {record.absent && <p className="small wide"><b>Klien menyatakan dokumen ini tidak ada:</b> {record.absent} Periksa suratnya, lalu pilih Dokumen Tidak Ada atau Minta Perbaikan.</p>}
       {record.status === "Perlu klarifikasi" && <p className="small wide">Perlu diperbaiki: {record.note}</p>}
       {asking && (
         <div className="wide">

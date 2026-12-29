@@ -2,10 +2,10 @@ import { openDB, type DBSchema, type IDBPDatabase } from "idb";
 import { EMPTY_WORKSPACE, type Audit, type EvidenceMap, type LogEntry, type Validations, type Workspace } from "@/audit-engine";
 import type { AuditStore } from "./types";
 
-type StateValue = Audit | EvidenceMap | Validations;
+type StateValue = Audit | EvidenceMap | Validations | Workspace["clientTexts"] | Workspace["holidays"];
 
 interface Schema extends DBSchema {
-  /** Keys: "audits/<id>", "evidence/<engagementId>", "validations". */
+  /** Keys: "audits/<id>", "evidence/<engagementId>", "validations", "clientTexts", "holidays". */
   state: { key: string; value: StateValue };
   log: { key: number; value: LogEntry; indexes: { control: [string, string] } };
 }
@@ -16,6 +16,8 @@ function toWorkspace(keys: string[], values: StateValue[]): Workspace {
     const [kind, id] = key.split("/");
     if (kind === "audits") ws.audits[id] = values[i] as Audit;
     else if (kind === "evidence") ws.evidence[id] = values[i] as EvidenceMap;
+    else if (kind === "clientTexts") ws.clientTexts = values[i] as Workspace["clientTexts"];
+    else if (kind === "holidays") ws.holidays = values[i] as Workspace["holidays"];
     else ws.validations = values[i] as Validations;
   });
   return ws;
@@ -26,7 +28,7 @@ function changedRecords(before: Workspace, after: Workspace): [string, StateValu
   const out: [string, StateValue][] = [];
   for (const kind of ["audits", "evidence"] as const)
     for (const [id, value] of Object.entries(after[kind])) if (before[kind][id] !== value) out.push([`${kind}/${id}`, value]);
-  if (before.validations !== after.validations) out.push(["validations", after.validations]);
+  for (const kind of ["validations", "clientTexts", "holidays"] as const) if (before[kind] !== after[kind]) out.push([kind, after[kind]]);
   return out;
 }
 
@@ -74,6 +76,9 @@ export function browserStore(): AuditStore {
       const tx = (await db()).transaction(["state", "log"], "readwrite");
       await Promise.all([tx.objectStore("state").clear(), tx.objectStore("log").clear(), tx.done]);
       channel.postMessage("changed");
+    },
+    async auditLog(auditId) {
+      return (await db()).getAllFromIndex("log", "control", IDBKeyRange.bound([auditId], [auditId, []]));
     },
     async history(auditId, controlId) {
       return (await (await db()).getAllFromIndex("log", "control", [auditId, controlId])).reverse();

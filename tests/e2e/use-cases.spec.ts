@@ -480,7 +480,7 @@ test("UC-42 two tabs stay in step", async ({ page, context }) => {
 test("UC-43 export the checklist to Excel", async ({ page }) => {
   await audit(page, "U02");
   const [file] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Ekspor Excel" }).click()]);
-  expect(file.suggestedFilename()).toMatch(/^Daftar Periksa U02 .*\.xlsx$/);
+  expect(file.suggestedFilename()).toMatch(/^Kertas Kerja U02 .*\.xlsx$/);
   const bytes = await readFile(await file.path());
   expect(bytes.subarray(0, 2).toString()).toBe("PK");
   if (process.env.EXPORT_COPY) await file.saveAs(process.env.EXPORT_COPY);
@@ -655,4 +655,147 @@ test("UC-55 an issued audit is locked until the Lead reopens it", async ({ page 
   await page.getByLabel("Alasan membuka kembali").fill("Koreksi nama klien");
   await page.getByRole("button", { name: "Buka Kembali", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Laporan Sudah Terbit" })).toHaveCount(0);
+});
+
+const portal = async (page: Page, name: string) => {
+  await audit(page, name);
+  await setRole(page, "Klien");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Portal Klien");
+};
+const needs = async (page: Page) => Number(/\d+/.exec(await page.getByRole("heading", { name: /Anda perlu menyiapkan/ }).innerText())![0]);
+const filterDocs = (page: Page, name: string) => page.getByRole("group", { name: "Saring dokumen" }).getByRole("button", { name: new RegExp(`^${name} `) }).click();
+
+test("UC-56 the client sends a link", async ({ page }) => {
+  await portal(page, "U10");
+  const before = await needs(page);
+  await filterDocs(page, "Belum dikirim");
+  const card = page.locator(".client-doc").first();
+  await card.getByRole("button", { name: "Kirim Tautan" }).click();
+  await expect(card.getByText("Tempel tautannya dulu.")).toBeVisible();
+  await card.getByLabel("Tautan file").fill("bukan tautan");
+  await card.getByRole("button", { name: "Kirim Tautan" }).click();
+  await expect(card.getByText("Tautan harus diawali http:// atau https://")).toBeVisible();
+  await card.getByLabel("Tautan file").fill("https://contoh.example/dari-klien");
+  await card.getByRole("button", { name: "Kirim Tautan" }).click();
+  await expect(page.getByRole("heading", { name: `Anda perlu menyiapkan ${before - 1} dokumen lagi` })).toBeVisible();
+});
+
+test("UC-57 the client repairs a document", async ({ page }) => {
+  await portal(page, "U10");
+  await filterDocs(page, "Perlu diperbaiki");
+  const card = page.locator(".client-doc");
+  await expect(card).toHaveCount(1);
+  await expect(card.getByText("Halaman 2 terpotong.")).toBeVisible();
+  await card.getByLabel("Tautan file").fill("https://contoh.example/lengkap");
+  await card.getByRole("button", { name: "Kirim Tautan" }).click();
+  await expect(page.getByText("Tidak ada dokumen dengan status ini.")).toBeVisible();
+});
+
+test("UC-58 a document that does not exist needs a reason and a letter, and the consultant confirms", async ({ page }) => {
+  await portal(page, "U10");
+  await filterDocs(page, "Belum dikirim");
+  const card = page.locator(".client-doc").first();
+  await card.getByRole("button", { name: "Dokumen Ini Tidak Ada" }).click();
+  await card.getByLabel("Tautan surat pernyataan yang sudah ditandatangani").fill("https://contoh.example/surat");
+  await card.getByRole("button", { name: "Kirim Pernyataan" }).click();
+  await expect(card.getByText("Tulis penjelasan singkat.")).toBeVisible();
+  await setRole(page, "Konsultan");
+  await documents(page);
+  const row = page.locator(".document", { hasText: "Klien menyatakan dokumen ini tidak ada" });
+  await expect(row).toHaveCount(1);
+  await row.getByRole("button", { name: "Dokumen Tidak Ada" }).click();
+  await expect(row.locator(".badge").first()).toHaveText("Tidak ada (dikonfirmasi klien)");
+});
+
+test("UC-59 the client answers a released finding and sees nothing internal", async ({ page }) => {
+  await portal(page, "U13");
+  await expect(page.locator("article:not(.client-doc)")).toHaveCount(4);
+  for (const hidden of ["Tidak memenuhi", "Memenuhi sebagian", "Alasan skor", "Pernah terjadi satu kali", "Tulis siapa yang seharusnya memeriksa", "XP"]) await expect(page.locator("body")).not.toContainText(hidden);
+  await expect(page.getByRole("link", { name: "1 temuan menunggu tanggapan Anda" })).toBeVisible();
+  const finding = page.locator("article", { has: page.getByRole("button", { name: "Kirim Tanggapan" }) });
+  await finding.getByRole("button", { name: "Kirim Tanggapan" }).click();
+  await expect(finding.getByText("Tulis tanggapan Anda.")).toBeVisible();
+  await finding.getByLabel("Tanggapan Anda").fill("Kami setuju");
+  await finding.getByLabel("PIC yang memperbaiki").fill("Tono Contoh");
+  await finding.getByLabel("Target selesai").fill("2027-03-01");
+  await finding.getByRole("button", { name: "Kirim Tanggapan" }).click();
+  await expect(page.getByText(/menunggu tanggapan Anda/)).toHaveCount(0);
+});
+
+test("UC-60 the client cannot open internal pages", async ({ page }) => {
+  await portal(page, "U13");
+  const id = new URL(page.url()).searchParams.get("id");
+  for (const path of ["audit/lead", "audit/rilis", "audit/profil"]) {
+    await page.goto(`./${path}?id=${id}`);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Portal Klien");
+  }
+  await page.goto("./kalender");
+  await expect(page.getByText("Halaman ini untuk tim audit.")).toBeVisible();
+});
+
+test("UC-61 the client reads an explanation only after the Lead approves it", async ({ page }) => {
+  await portal(page, "U12");
+  await expect(page.locator(".client-doc").first().getByText("Penjelasan belum tersedia.")).toBeVisible();
+  const code = await page.locator(".client-doc").first().getByRole("heading").innerText();
+  await setRole(page, "Lead");
+  await page.getByRole("link", { name: /Antrean Lead/ }).click();
+  await page.getByText(/^Periksa \d+ Penjelasan$/).click();
+  await page.locator(".document", { hasText: code }).getByRole("button", { name: /^Setujui teks/ }).click();
+  await setRole(page, "Klien");
+  await expect(page.locator(".client-doc").first().getByText("Penjelasan belum tersedia.")).toHaveCount(0);
+  await expect(page.locator(".client-doc").first().getByText(/^File yang baik:/)).toBeVisible();
+});
+
+const calendar = async (page: Page, role: "Admin" | "Konsultan" = "Konsultan") => {
+  await setRole(page, role);
+  await page.getByRole("link", { name: "Kalender dan Insiden" }).click();
+  await expect(page.locator(".document")).toHaveCount(16);
+};
+
+test("UC-62 incident deadlines, on time and late", async ({ page }) => {
+  await calendar(page);
+  await page.getByLabel("Jenis audit").selectOption("BI PJP tahunan");
+  await page.getByLabel("Waktu kejadian (WIB)").fill("2026-12-28T10:00");
+  await page.getByLabel("Waktu diketahui (WIB)").fill("2026-12-28T11:00");
+  await expect(page.getByText("28 Des 2026, 12:00 WIB")).toBeVisible();
+  await expect(page.getByText("Kirim laporan paling lambat 31 Des 2026")).toBeVisible();
+  const reported = page.getByLabel("Waktu laporan dikirim (opsional)");
+  for (const [time, verdict] of [["2026-12-30T09:00", "Tepat waktu"], ["2026-12-31T11:00", "Hari batas: tanya Lead"], ["2027-01-01T09:00", "Terlambat"]]) {
+    await reported.fill(time);
+    await expect(page.getByText(verdict, { exact: true })).toBeVisible();
+  }
+});
+
+test("UC-63 an unsupported type says ask the Lead, and impossible times are refused", async ({ page }) => {
+  await calendar(page);
+  await page.getByLabel("Jenis audit").selectOption("Audit umum");
+  await page.getByLabel("Waktu kejadian (WIB)").fill("2026-12-28T10:00");
+  await page.getByLabel("Waktu diketahui (WIB)").fill("2026-12-28T11:00");
+  await expect(page.getByText("Belum didukung. Tanya Lead")).toBeVisible();
+  await page.getByLabel("Waktu diketahui (WIB)").fill("2026-12-28T09:00");
+  await expect(page.getByText("Waktu diketahui tidak boleh sebelum waktu kejadian.")).toBeVisible();
+});
+
+test("UC-64 a holiday from the Admin moves a deadline", async ({ page }) => {
+  await calendar(page, "Admin");
+  const year = Number(/\d{4}/.exec(await page.getByRole("heading", { name: /^Kalender Laporan/ }).innerText())![0]);
+  for (let y = year; y < 2027; y++) await page.getByRole("button", { name: "Tahun berikutnya" }).click();
+  await expect(page.getByText("Libur resmi 2027 belum diisi.")).toBeVisible();
+  // 30 November 2027 is a Tuesday, so the deadline moves to Wednesday.
+  const duty = page.locator(".document", { hasText: "RBSP tahun berikutnya" });
+  await expect(duty).toContainText("30 Nov 2027");
+  await page.getByLabel("Tanggal").fill("2027-11-30");
+  await page.getByLabel("Nama libur").fill("Libur Contoh");
+  await page.getByRole("button", { name: "Tambah Libur" }).click();
+  await expect(duty).toContainText("1 Des 2027");
+  await page.reload();
+  for (let y = year; y < 2027; y++) await page.getByRole("button", { name: "Tahun berikutnya" }).click();
+  await expect(page.getByText("30 Nov 2027: Libur Contoh")).toBeVisible();
+  await page.getByRole("button", { name: "Hapus Libur Contoh" }).click();
+  await expect(duty).toContainText("30 Nov 2027");
+});
+
+test("UC-65 a BI PJP report shows its delivery deadline", async ({ page }) => {
+  await release(page, "U15");
+  await expect(page.getByText(/^Batas penyampaian laporan:/)).toBeVisible();
 });

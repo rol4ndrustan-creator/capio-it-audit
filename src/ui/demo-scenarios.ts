@@ -187,6 +187,12 @@ export function scenarioSteps(newId: () => string, now = new Date()): Step[] {
   const extra = library.controls.find((c) => c.group === u10.controls[0].group && !u10.controls.includes(c)) ?? library.controls.find((c) => !u10.controls.includes(c))!;
   u10.add("Lead", { type: "setLeadScope", auditId: u10.id, controlId: u10.controls[0].id, decision: "out", reason: "Sudah diperiksa di audit lain (contoh fiktif)." },
     { type: "setLeadScope", auditId: u10.id, controlId: extra.id, decision: "in", reason: "Diminta klien (contoh fiktif)." });
+  // The client has sent one link, says one document does not exist, and must repair one.
+  const [sent, none, broken] = requestedEvidence(u10.controls.slice(1));
+  u10.add("Klien", { type: "clientEvidence", auditId: u10.id, code: sent, link: link(sent) },
+    { type: "clientEvidence", auditId: u10.id, code: none, link: link("surat-pernyataan"), absent: "Dokumen ini belum pernah kami buat (contoh fiktif)." })
+    .evidence([broken], { status: "Perlu klarifikasi", note: "Halaman 2 terpotong. Kirim file yang lengkap." })
+    .add("Lead", { type: "approveText", auditId: u10.id, codes: [sent, none, broken], demo: true });
   all.push(u10);
 
   // U11: all documents accepted, nothing tested yet.

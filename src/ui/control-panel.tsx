@@ -17,6 +17,7 @@ const DRAFTS = drafts.samples as Record<string, Record<string, string>>;
 const READ_ONLY: Partial<Record<Role, string>> = {
   Lead: "Anda melihat sebagai Lead. Jawaban diisi konsultan atau junior. Lead memvalidasi pasal, lalu menyetujui atau mengembalikan kontrol.",
   QA: "Anda melihat sebagai QA. Isi kontrol tidak bisa diubah. Hasil pemeriksaan dicatat di halaman QA dan Rilis.",
+  Admin: "Anda melihat sebagai Admin. Isi kontrol tidak bisa diubah.",
   Penandatangan: "Anda melihat sebagai Penandatangan. Isi kontrol tidak bisa diubah.",
 };
 

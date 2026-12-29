@@ -48,12 +48,8 @@ export function AutoField({ label, value, save, multiline, hideLabel, type = "te
 
   const flush = () => pending.current?.run();
   useEffect(() => {
-    // Browsers drop a save that starts while the page unloads. Save now and let the browser ask, which gives it time to finish.
-    const leave = (e: BeforeUnloadEvent) => {
-      if (!pending.current) return;
-      pending.current.run();
-      e.preventDefault();
-    };
+    // Start the save now. If the page closes before it ends, the store finishes it on the next load.
+    const leave = () => pending.current?.run();
     window.addEventListener("beforeunload", leave);
     return () => {
       window.removeEventListener("beforeunload", leave);

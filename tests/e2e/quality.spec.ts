@@ -39,6 +39,33 @@ test("compact view, evidence, profile and Lead queue are accessible", async ({ p
   await accessible(page);
 });
 
+for (const width of [1440, 390])
+  test(`findings, release, portal and calendar at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("./");
+    await page.getByRole("button", { name: "Muat Data Uji" }).click();
+    await page.locator(".item", { hasText: "U13" }).click();
+    await page.getByRole("button", { name: /^Temuan \(/ }).click();
+    const id = new URL(page.url()).searchParams.get("id");
+    await fits(page);
+    await accessible(page);
+    await page.locator(".item").first().click();
+    await accessible(page);
+    await page.goto(`./audit/rilis?id=${id}`);
+    await expect(page.getByRole("heading", { name: "Tiga Keputusan" })).toBeVisible();
+    await fits(page);
+    await accessible(page);
+    await setRole(page, "Klien");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Portal Klien");
+    await fits(page);
+    await accessible(page);
+    await setRole(page, "Admin");
+    await page.goto("./kalender");
+    await expect(page.locator(".document")).toHaveCount(16);
+    await fits(page);
+    await accessible(page);
+  });
+
 test("keyboard: open, move and close a control", async ({ page }) => {
   await openDemo(page, "Contoh SNAP");
   const first = page.locator(".item").first();

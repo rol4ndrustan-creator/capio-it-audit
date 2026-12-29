@@ -1,6 +1,6 @@
 # Capio Audit Quest
 
-Guided IT audit workspace for PT Capio Teknologi Indonesia. Phase 1 is a prototype with fictional data only: everything is stored in the browser, and there is no sign-in or server storage.
+Guided IT audit workspace for PT Capio Teknologi Indonesia. Phases 1 and 2 are a prototype with fictional data only: everything is stored in the browser, and there is no sign-in or server storage.
 
 ## Run it
 
@@ -11,7 +11,7 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3000 and choose "Contoh SNAP" or "Contoh BI PJP Tahunan". Switch between Konsultan, Junior and Lead in the menu at the top right. Juniors test controls in parallel with the consultant; only the Lead approves. Help texts live in `data/help-draft.json` and are drafts until a Lead has checked them.
+Open http://localhost:3000 and choose "Contoh SNAP" or "Contoh BI PJP Tahunan". Switch roles in the menu at the top right: Konsultan, Junior, Lead, QA, Penandatangan, Klien and Admin. Juniors test controls in parallel with the consultant; only the Lead approves. Help texts live in `data/help-draft.json` and are drafts until a Lead has checked them.
 
 `npm run build` then `npm start` runs the production version. The build output in `.next/standalone` needs only Node.js, so it can go into a container.
 
@@ -33,11 +33,18 @@ SITE_URL=https://rol4ndrustan-creator.github.io/capio-it-audit/ npm run e2e
 
 "Muat Data Uji" on the start page loads 16 fictional audits in different states (`src/ui/demo-scenarios.ts`). They are built with normal actions, so each state is one the app can really reach. "Hapus Semua Data" clears the browser, log included.
 
-`docs/use-case-test.xlsx` has 45 use cases for a person to run. `tests/e2e/use-cases.spec.ts` runs the same cases, with the same numbers. Change both together.
+`docs/use-case-test.xlsx` has 65 use cases for a person to run. `tests/e2e/use-cases.spec.ts` runs the same cases, with the same numbers. Change both together.
 
 ## Excel export
 
-"Ekspor Excel" downloads the checklist as it stands: summary, one row per control, all details, and the documents (`src/ui/export.ts`). It is an internal file and holds verdicts and facts, so it must not go to a client. The file is made in the browser with `write-excel-file`, loaded only on click. This is not yet the full working paper of phase 2: complete findings, QA and release are missing.
+"Ekspor Excel" downloads the working paper as it stands: summary, checklist, all control details, documents, profile, findings, QA and release, and the change log (`src/ui/export.ts`). It is an internal file and holds verdicts and facts, so it must not go to a client. The file is made in the browser with `write-excel-file`, loaded only on click.
+
+## Client portal, calendar and release
+
+- The Klien role opens the portal at every address of an audit. It shows only what `clientView()` in `src/audit-engine/portal.ts` returns: requested documents and released findings. Add nothing to that function that a client may not read.
+- A client sees the explanation of a document only after a Lead approves it. The drafts are in `data/help-draft.json`. An approval belongs to one library version.
+- Official holidays are entered by the Admin on the Kalender page. The app never fills them in, and warns when a year has none.
+- "Tandai Laporan Terbit" records that a report went out and locks the audit. The app does not write the report itself.
 
 ## Check it
 
@@ -66,9 +73,10 @@ An audit keeps the library version it started with.
 
 Article validations belong to one library version, so a Lead validates again after an update.
 
-## Limits of phase 1
+## Limits of this prototype
 
 - Data stays in one browser on one device. Clearing browser data deletes it.
 - Roles are a demo switch, not access control. The change log is not tamper-proof.
-- Not built yet: full Temuan, QA and release screens, calendar, client portal, Excel export. Their rules are already in the engine and tested.
+- The client portal is a view for the demo, not a protected site: anyone can switch roles. Real clients need phase 3.
+- No e-mails or reminders are sent.
 - Remove "Validasi Semua untuk Demo", "Muat Data Uji" and "Hapus Semua Data" before phase 3.

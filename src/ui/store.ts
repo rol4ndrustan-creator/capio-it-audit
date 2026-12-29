@@ -36,7 +36,7 @@ function subscribe(listener: () => void) {
   if (!store) {
     store = browserStore();
     store.onOutsideChange(() => void reload());
-    void reload();
+    void restore().then(reload);
   }
   return () => void listeners.delete(listener);
 }
@@ -48,9 +48,48 @@ export async function dispatch(role: Role, ...actions: Action[]): Promise<string
   return dispatchAs(actions.map((action) => [role, action]));
 }
 
-export async function dispatchAs(steps: [Role, Action][]): Promise<string | null> {
+interface Write {
+  at: string;
+  steps: [Role, Action][];
+}
+
+/** Writes that have started but are not on the disk yet. A browser drops them when the page unloads. */
+const running = new Set<Write>();
+const UNSAVED = "capio-unsaved";
+/** Typed answers. Saving one twice changes nothing, so they can safely be repeated on the next load. */
+const REPEATABLE: Action["type"][] = ["setWork", "setEvidence", "setProfile", "setFinding", "noteGaps"];
+const repeatable = (w: Write) => w.steps.every(([, a]) => REPEATABLE.includes(a.type));
+
+if (typeof window !== "undefined") {
+  window.addEventListener("beforeunload", (e) => {
+    if ([...running].some((w) => !repeatable(w))) e.preventDefault();
+  });
+  // localStorage is written at once, so it still works while the page closes.
+  window.addEventListener("pagehide", () => {
+    const open = [...running].filter(repeatable);
+    if (open.length) localStorage.setItem(UNSAVED, JSON.stringify([...readUnsaved(), ...open]));
+  });
+}
+
+function readUnsaved(): Write[] {
+  try {
+    return JSON.parse(localStorage.getItem(UNSAVED) ?? "[]") as Write[];
+  } catch {
+    return [];
+  }
+}
+
+/** Finishes the writes that the last page could not. One that no longer fits, such as for a deleted audit, is skipped. */
+async function restore() {
+  const open = readUnsaved();
+  for (const { steps, at } of open) await dispatchAs(steps, at);
+  if (open.length) localStorage.removeItem(UNSAVED);
+}
+
+export async function dispatchAs(steps: [Role, Action][], at = new Date().toISOString()): Promise<string | null> {
   if (!store) return "Penyimpanan belum siap. Coba lagi.";
-  const at = new Date().toISOString();
+  const write = { at, steps };
+  running.add(write);
   try {
     const ws = await store.update((start) => {
       let workspace = start;
@@ -71,6 +110,8 @@ export async function dispatchAs(steps: [Role, Action][]): Promise<string | null
     if (error instanceof ActionError) return error.message;
     console.error(error);
     return "Gagal menyimpan di browser ini. Muat ulang halaman, lalu coba lagi.";
+  } finally {
+    running.delete(write);
   }
 }
 
@@ -87,6 +128,8 @@ export async function clearAll(): Promise<string | null> {
 }
 
 export const history = (auditId: string, controlId: string) => store?.history(auditId, controlId) ?? Promise.resolve([]);
+
+export const auditLog = (auditId: string) => store?.auditLog(auditId) ?? Promise.resolve([]);
 
 export interface AuditData {
   audit: Audit;
@@ -129,7 +172,7 @@ export function usePref<T extends string>(key: string, options: readonly T[]): [
 }
 
 /** Demo roles that have screens. */
-export const ROLES = ["Konsultan", "Junior", "Lead", "QA", "Penandatangan"] as const;
+export const ROLES = ["Konsultan", "Junior", "Lead", "QA", "Penandatangan", "Klien", "Admin"] as const;
 export const useRole = () => usePref<Role>("peran", ROLES);
 
 export function useMedia(query: string) {

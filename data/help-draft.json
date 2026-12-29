@@ -543,482 +543,602 @@
  ],
  "evidence": {
   "BKT-001": {
+   "why": "Agar kami bisa mencocokkan layanan Anda dengan izin yang diberikan.",
    "contains": "Surat resmi BI yang menyebut nama klien, paket, dan tanggal.",
    "example": "Surat BI fiktif, paket 2, PDF lengkap dengan halaman lampiran"
   },
   "BKT-002": {
+   "why": "Agar kami tahu produk apa saja yang berjalan dan perlu diperiksa.",
    "contains": "Semua produk yang aktif, tanggal mulai, dan statusnya.",
    "example": "Tabel 6 produk, 5 aktif dan 1 dihentikan"
   },
   "BKT-003": {
+   "why": "Agar kami bisa mengecek apakah perubahan pemilik dan pengurus sudah dilaporkan.",
    "contains": "Akta terbaru beserta susunan pengurus dan pemilik saham saat ini.",
    "example": "Akta perubahan Juni 2026 dan bagan kepemilikan"
   },
   "BKT-004": {
+   "why": "Agar kami bisa mengecek laporan apa saja yang sudah dikirim dan kapan.",
    "contains": "Tanda terima dengan nama laporan, tanggal, dan jam kirim.",
    "example": "Folder 14 tanda terima, nama file memuat tanggalnya"
   },
   "BKT-005": {
+   "why": "Agar kami tahu siapa bertanggung jawab atas apa dan apakah tugasnya terpisah.",
    "contains": "Bagan organisasi terbaru, SK yang ditandatangani, dan tugas setiap jabatan.",
    "example": "Bagan 2026, 5 SK, dan 5 uraian tugas"
   },
   "BKT-006": {
+   "why": "Agar kami bisa mengecek rencana bisnis dan sistem yang sudah disampaikan ke BI.",
    "contains": "Dokumen final, bukti kirim, dan surat BI jika sudah terbit.",
    "example": "Dokumen rencana, tanda terima, dan surat persetujuan"
   },
   "BKT-007": {
+   "why": "Agar kami bisa mengecek apakah penilaian mandiri didukung data yang benar.",
    "contains": "Nilai setiap aspek, cara hitung, dan data sumbernya.",
    "example": "Lembar hitung Excel dengan rumus dan 24 sertifikat"
   },
   "BKT-008": {
+   "why": "Agar kami bisa melihat bagaimana Direksi dan Komisaris mengawasi risiko TI.",
    "contains": "Tanggal, peserta, pembahasan, keputusan, dan penanggung jawab.",
    "example": "Risalah rapat triwulan 2, ditandatangani, 3 keputusan"
   },
   "BKT-009": {
+   "why": "Agar kami bisa mengecek apakah aturan kerja TI lengkap, disahkan, dan masih baru.",
    "contains": "Daftar dokumen dengan nomor, versi, tanggal sah, dan file aslinya.",
    "example": "Tabel 22 dokumen dan 22 file PDF bertanda tangan"
   },
   "BKT-010": {
+   "why": "Agar kami bisa mengecek apakah petugas punya keahlian yang dibutuhkan.",
    "contains": "Kebutuhan kompetensi per jabatan, nama personel, dan masa berlaku sertifikat.",
    "example": "Tabel 12 orang, dengan salinan sertifikat"
   },
   "BKT-011": {
+   "why": "Agar kami bisa melihat hasil pemeriksaan internal dan tindak lanjutnya.",
    "contains": "Lingkup, periode, temuan, dan status tindak lanjut.",
    "example": "Laporan audit internal 2026, 7 temuan"
   },
   "BKT-012": {
+   "why": "Agar kami bisa melihat hasil audit sebelumnya dan siapa auditornya.",
    "contains": "Laporan lengkap dan bukti auditor terdaftar saat audit berlangsung.",
    "example": "Laporan audit 2025 dan cetakan daftar auditor"
   },
   "BKT-013": {
+   "why": "Agar kami bisa melihat hasil audit keamanan siber dan siapa auditornya.",
    "contains": "Laporan lengkap dengan lingkup audit dan bukti pendaftaran auditor.",
    "example": "Laporan audit keamanan siber, 60 halaman"
   },
   "BKT-014": {
+   "why": "Agar kami bisa mengecek apakah masalah lama sudah benar-benar diperbaiki.",
    "contains": "Nomor temuan, pemilik, target, status, dan bukti perbaikannya.",
    "example": "Tabel 10 temuan, 8 selesai dengan tautan bukti"
   },
   "BKT-015": {
+   "why": "Agar kami tahu batas risiko yang Anda tetapkan dan cara mengelolanya.",
    "contains": "Metode penilaian, limit, toleransi, dan pengesahan.",
    "example": "Kebijakan versi 3, disahkan Direksi Maret 2026"
   },
   "BKT-016": {
+   "why": "Agar kami bisa mengecek apakah risiko siber sudah dicatat dan ditangani.",
    "contains": "Risiko, dampak, kemungkinan, pemilik, dan bukti penanganan.",
    "example": "Tabel 18 risiko siber, diperbarui Oktober 2026"
   },
   "BKT-017": {
+   "why": "Agar kami tahu layanan mana yang harus pulih lebih dulu saat ada gangguan.",
    "contains": "Layanan penting, dampak jika berhenti, dan target pemulihannya.",
    "example": "Dokumen analisis untuk 9 layanan, sudah disetujui"
   },
   "BKT-018": {
+   "why": "Agar kami bisa mengecek kapan peringatan dini muncul dan apa tindakannya.",
    "contains": "Nilai ambang batas, dasar penetapannya, dan kejadian saat terlampaui.",
    "example": "Tabel 8 indikator dan 3 catatan pelampauan"
   },
   "BKT-019": {
+   "why": "Agar kami bisa mengecek arah dan aturan keamanan siber perusahaan.",
    "contains": "Dokumen yang disahkan beserta peta jalan dan hasil evaluasinya.",
    "example": "Rencana 2026 sampai 2028 dan evaluasi tahunan"
   },
   "BKT-020": {
+   "why": "Agar kami bisa mengecek hasil penilaian keamanan siber dan daftar sistem pentingnya.",
    "contains": "Nilai setiap area, bukti pendukung, dan daftar sistem yang dinilai.",
    "example": "Lembar penilaian dan 30 bukti pendukung"
   },
   "BKT-021": {
+   "why": "Agar kami bisa mengecek siapa punya akses ke sistem dan apakah sesuai tugasnya.",
    "contains": "Hak setiap peran dan daftar akun langsung dari sistem, bertanggal.",
    "example": "Matriks 11 peran dan ekspor 240 akun"
   },
   "BKT-022": {
+   "why": "Agar kami bisa menelusuri siapa yang meminta dan menyetujui setiap akses.",
    "contains": "Pemohon, penyetuju, tanggal disetujui, dan tanggal dijalankan.",
    "example": "Ekspor 35 tiket akses selama periode audit"
   },
   "BKT-023": {
+   "why": "Agar kami bisa mengecek apakah akses orang yang keluar atau pindah sudah dicabut.",
    "contains": "Nama atau ID, tanggal keluar atau pindah, langsung dari SDM.",
    "example": "Daftar 16 orang, dengan tanggal hari terakhir"
   },
   "BKT-024": {
+   "why": "Agar kami bisa mengecek cara masuk ke sistem dan siapa pemegang akun istimewa.",
    "contains": "Pengaturan login yang aktif dan daftar akun admin beserta pemiliknya.",
    "example": "Tangkapan layar pengaturan 2FA dan daftar 9 akun admin"
   },
   "BKT-025": {
+   "why": "Agar kami bisa mengecek apakah data penting dilindungi dengan benar.",
    "contains": "Tingkat kerahasiaan data, cara enkripsi, dan catatan pergantian kunci.",
    "example": "Standar enkripsi dan 2 berita acara ganti kunci"
   },
   "BKT-026": {
+   "why": "Agar kami bisa mengecek data pribadi apa yang disimpan dan cara melindunginya.",
    "contains": "Jenis data, tujuan, masa simpan, dan contoh pelaksanaannya.",
    "example": "Tabel 14 jenis data dan 1 permintaan penghapusan"
   },
   "BKT-027": {
+   "why": "Agar kami bisa mengecek perlindungan jaringan dan komputer dari serangan.",
    "contains": "Aturan yang sedang aktif dan status antimalware setiap perangkat.",
    "example": "Ekspor aturan firewall dan laporan 180 perangkat"
   },
   "BKT-028": {
+   "why": "Agar kami bisa mengecek apakah celah keamanan ditemukan dan diperbaiki.",
    "contains": "Daftar celah, tingkat bahaya, tanggal ditemukan, dan tanggal ditutup.",
    "example": "Laporan pindai September dan log patch"
   },
   "BKT-029": {
+   "why": "Agar kami bisa mengecek apakah kejadian mencurigakan terlihat dan ditindaklanjuti.",
    "contains": "Sumber log, masa simpan, dan contoh peringatan sampai selesai.",
    "example": "Daftar 12 sumber log dan 5 peringatan"
   },
   "BKT-030": {
+   "why": "Agar kami bisa melihat hasil uji keamanan oleh penguji luar dan perbaikannya.",
    "contains": "Target uji, metode, celah, hasil uji ulang, dan pendaftaran penguji.",
    "example": "Laporan pentest, laporan uji ulang, dan bukti terdaftar"
   },
   "BKT-031": {
+   "why": "Agar kami bisa mengecek apakah pegawai dan pihak terkait dilatih soal keamanan siber.",
    "contains": "Rencana, materi, peserta, dan hasil evaluasi.",
    "example": "Rencana pelatihan 2026 dan daftar hadir 95 orang"
   },
   "BKT-032": {
+   "why": "Agar kami bisa mengecek apakah pegawai dan vendor diperiksa dan menjaga kerahasiaan.",
    "contains": "Hasil pemeriksaan dan perjanjian yang ditandatangani. Tutup data pribadi yang tidak perlu.",
    "example": "Berkas 5 pegawai baru dan 2 vendor"
   },
   "BKT-033": {
+   "why": "Agar kami tahu model AI apa yang dipakai dan bagaimana diuji.",
    "contains": "Nama model, kegunaan, pemilik, hasil uji, dan pemantauan.",
    "example": "Tabel 2 model dan laporan ujinya"
   },
   "BKT-034": {
+   "why": "Agar kami bisa mengecek apakah perlindungan siber dievaluasi secara berkala.",
    "contains": "Lingkup, hasil, kelemahan, dan perbaikan.",
    "example": "Laporan evaluasi 2026, 4 perbaikan"
   },
   "BKT-035": {
+   "why": "Agar kami bisa mengecek apakah tim Anda siap saat terjadi insiden.",
    "contains": "Langkah saat insiden, nama anggota, kontak, dan pengesahan.",
    "example": "Rencana versi 2 dan SK tim 7 orang"
   },
   "BKT-036": {
+   "why": "Agar kami bisa mengecek insiden apa saja yang terjadi dan cara menanganinya.",
    "contains": "Semua kejadian dengan waktu terjadi dan waktu diketahui. Jika tidak ada, surat pernyataan.",
    "example": "Tabel 4 kejadian, atau surat nihil bertanda tangan"
   },
   "BKT-037": {
+   "why": "Agar kami bisa mengecek apakah insiden diberitahukan dan dilaporkan ke BI.",
    "contains": "Salinan pemberitahuan dan laporan dengan tanggal dan jam kirim.",
    "example": "Email pemberitahuan dan tanda terima laporan"
   },
   "BKT-038": {
+   "why": "Agar kami bisa mengecek apakah penanganan insiden pernah dilatih.",
    "contains": "Skenario, peserta, hasil, dan perbaikan.",
    "example": "Laporan simulasi ransomware, 11 peserta"
   },
   "BKT-039": {
+   "why": "Agar kami bisa mengecek rencana Anda untuk tetap melayani saat ada gangguan besar.",
    "contains": "Dokumen final berisi peran, langkah, kontak, dan pengesahan.",
    "example": "BCP versi 5 dan DRP versi 4, disahkan 2026"
   },
   "BKT-040": {
+   "why": "Agar kami bisa mengecek lokasi dan fasilitas pusat data utama dan cadangan.",
    "contains": "Alamat, masa kontrak, kapasitas, dan spesifikasi kedua lokasi.",
    "example": "2 kontrak dan tabel perbandingan kapasitas"
   },
   "BKT-041": {
+   "why": "Agar kami bisa mengecek apakah pemulihan sistem pernah diuji dan berapa lama.",
    "contains": "Tanggal, lokasi, skenario, waktu pulih nyata, dan tanda tangan.",
    "example": "Berita acara uji Agustus 2026, pulih dalam 42 menit"
   },
   "BKT-042": {
+   "why": "Agar kami bisa mengecek apakah data dicadangkan dan bisa dipulihkan.",
    "contains": "Status backup per hari dan bukti data berhasil dipulihkan.",
    "example": "Log 240 hari dan 1 berita acara pemulihan"
   },
   "BKT-043": {
+   "why": "Agar kami tahu sistem apa saja yang ada dan bagaimana saling terhubung.",
    "contains": "Nama sistem, pemilik, lokasi, dan gambar hubungannya.",
    "example": "Tabel 37 sistem dan diagram terbaru"
   },
   "BKT-044": {
+   "why": "Agar kami bisa mengecek apakah transaksi dan kapasitas sistem dipantau.",
    "contains": "Angka dan grafik per periode, langsung dari alat pemantauan.",
    "example": "Laporan ketersediaan bulanan, Januari sampai Desember"
   },
   "BKT-045": {
+   "why": "Agar kami bisa mengecek apakah perubahan sistem diuji dan disetujui dulu.",
    "contains": "Perubahan, pemohon, hasil uji, penyetuju, dan waktu dipasang.",
    "example": "Ekspor 60 perubahan dan tiketnya"
   },
   "BKT-046": {
+   "why": "Agar kami bisa mengecek apakah aplikasi dibuat dengan cara yang aman.",
    "contains": "Standar yang berlaku dan hasil pindai terbaru beserta perbaikannya.",
    "example": "Standar kode dan laporan pindai November"
   },
   "BKT-047": {
+   "why": "Agar kami bisa mengecek persetujuan BI atas pengembangan sistem.",
    "contains": "Surat asli dengan nomor, tanggal, objek, dan syarat.",
    "example": "2 surat BI dan daftar tindak lanjut"
   },
   "BKT-048": {
+   "why": "Agar kami bisa mengecek apakah pengembangan dijalankan dan dilaporkan sesuai rencana.",
    "contains": "Tanggal mulai berjalan, isi pengembangan, dan tanda terima.",
    "example": "Laporan realisasi dan tanda terimanya"
   },
   "BKT-049": {
+   "why": "Agar kami bisa memilih contoh transaksi dan menelusurinya sampai selesai.",
    "contains": "Semua transaksi dalam periode dengan ID, waktu, nilai, dan status.",
    "example": "Ekspor transaksi satu bulan, data pribadi disamarkan"
   },
   "BKT-050": {
+   "why": "Agar kami bisa mengecek cara Anda menemukan dan menangani transaksi mencurigakan.",
    "contains": "Aturan yang aktif, peringatan yang muncul, dan keputusan petugas.",
    "example": "Daftar 15 aturan dan 20 peringatan"
   },
   "BKT-051": {
+   "why": "Agar kami bisa mengecek apakah catatan transaksi cocok dengan uang di bank.",
    "contains": "Catatan sistem, mutasi bank, selisih, dan penyelesaiannya.",
    "example": "Rekonsiliasi 15 hari beserta mutasi bank"
   },
   "BKT-052": {
+   "why": "Agar kami bisa mengecek apakah dana merchant dipisahkan dan dicairkan.",
    "contains": "Nama rekening, kegunaan, saldo, serta tanggal terima dan cair.",
    "example": "Surat bank dan 10 contoh pencairan"
   },
   "BKT-053": {
+   "why": "Agar kami bisa mengecek apakah merchant di bawah akun lain dikenali dan dipantau.",
    "contains": "Merchant, identitas, transaksi, dan hasil pemantauan.",
    "example": "Tabel 80 merchant dan 3 tindakan"
   },
   "BKT-054": {
+   "why": "Agar kami bisa mengecek apakah pengaduan dicatat dan diselesaikan.",
    "contains": "Nomor tiket, tanggal masuk, kategori, dan tanggal selesai.",
    "example": "Ekspor 120 tiket pengaduan"
   },
   "BKT-055": {
+   "why": "Agar kami bisa mengecek apakah mitra dinilai sebelum bekerja sama.",
    "contains": "Aspek yang dinilai, hasil, tanggal, dan penilai.",
    "example": "Formulir penilaian 4 vendor sebelum kontrak"
   },
   "BKT-056": {
+   "why": "Agar kami bisa mengecek isi perjanjian dan janji layanan mitra Anda.",
    "contains": "Perjanjian lengkap, masa berlaku, tanda tangan, dan lampiran SLA.",
    "example": "Kontrak vendor pusat data dan lampirannya"
   },
   "BKT-057": {
+   "why": "Agar kami bisa mengecek apakah kinerja mitra dievaluasi dan ditindaklanjuti.",
    "contains": "Nilai kinerja, masalah, dan tindak lanjut.",
    "example": "Evaluasi semester 1 untuk 4 vendor"
   },
   "BKT-058": {
+   "why": "Agar kami bisa mengecek pencegahan pencucian uang dan pelaksanaannya.",
    "contains": "Kebijakan yang berlaku dan contoh pemeriksaan pelanggan yang disamarkan.",
    "example": "Kebijakan dan 10 berkas pelanggan"
   },
   "BKT-059": {
+   "why": "Agar kami bisa mengecek cara Anda melindungi konsumen.",
    "contains": "Dokumen yang disahkan, termasuk pengaduan dan data konsumen.",
    "example": "Kebijakan versi 2 dan 3 prosedur"
   },
   "BKT-060": {
+   "why": "Agar kami tahu API pembayaran mana yang memakai SNAP dan siapa mitranya.",
    "contains": "Nama API, kategori, versi, mitra, dan status.",
    "example": "Tabel 9 API dan 5 mitra"
   },
   "BKT-061": {
+   "why": "Agar kami bisa mengecek apakah setiap API sudah diuji di Developer Site.",
    "contains": "Nama API, tanggal, skenario berhasil dan gagal, serta hasilnya.",
    "example": "Unduhan hasil uji 9 API"
   },
   "BKT-062": {
+   "why": "Agar kami bisa mengecek apakah fungsi API sudah diuji bersama mitra.",
    "contains": "Skenario, hasil, peserta, tanggal, dan tanda tangan.",
    "example": "2 berita acara: uji internal dan uji mitra"
   },
   "BKT-063": {
+   "why": "Agar kami bisa mengecek aturan kerja untuk membuat, mengubah, dan merawat Open API.",
    "contains": "Prosedur yang disahkan, dengan nomor halaman untuk setiap aspek.",
    "example": "SOP 34 halaman dan tabel penunjuk halaman"
   },
   "BKT-064": {
+   "why": "Agar kami bisa mengecek apakah rekomendasi ASPI ada sebelum mitra terhubung.",
    "contains": "Surat dengan nama pihak, API, nomor, dan tanggal.",
    "example": "1 surat klien dan 5 surat mitra"
   },
   "BKT-065": {
+   "why": "Agar kami bisa mengecek komitmen Direksi dan persetujuan atau laporan ke BI.",
    "contains": "Surat bertanda tangan dan bukti sudah diterima BI.",
    "example": "Surat komitmen dan tanda terima"
   },
   "BKT-066": {
+   "why": "Agar kami bisa mengecek apakah kelayakan pengguna layanan dinilai dulu.",
    "contains": "Kriteria penilaian dan hasilnya untuk setiap mitra.",
    "example": "SOP dan 5 hasil penilaian"
   },
   "BKT-067": {
+   "why": "Agar kami bisa mengecek isi kontrak antara penyedia dan pengguna layanan.",
    "contains": "Kontrak lengkap dan masih berlaku dengan setiap mitra.",
    "example": "5 kontrak bertanda tangan"
   },
   "BKT-068": {
+   "why": "Agar kami bisa mengecek apakah penambahan pengguna layanan sudah dilaporkan.",
    "contains": "Daftar mitra baru per triwulan dan tanda terima.",
    "example": "4 laporan dan 4 tanda terima"
   },
   "BKT-069": {
+   "why": "Agar kami bisa mengecek apakah konsumen memberi izin dan bisa mencabutnya.",
    "contains": "Tampilan persetujuan, tujuan, waktu disetujui, dan waktu dicabut.",
    "example": "Tangkapan layar dan log 10 persetujuan"
   },
   "BKT-070": {
+   "why": "Agar kami bisa mengecek kebocoran data dan transaksi tidak wajar yang pernah terjadi.",
    "contains": "Waktu kejadian, waktu diketahui, dan pemberitahuan. Jika tidak ada, surat pernyataan.",
    "example": "Tabel 1 kejadian, atau surat nihil"
   },
   "BKT-071": {
+   "why": "Agar kami bisa mengecek apakah sambungan ke Open API terlindungi.",
    "contains": "Versi TLS setiap alamat API, dengan tanggal pengecekan.",
    "example": "Hasil pindai 9 endpoint"
   },
   "BKT-072": {
+   "why": "Agar kami bisa mengecek pengaman pada setiap permintaan ke Open API.",
    "contains": "Pengaturan yang sedang aktif. Tutup kunci dan token asli.",
    "example": "Ekspor konfigurasi, rahasia sudah ditutup"
   },
   "BKT-073": {
+   "why": "Agar kami bisa mengecek cara kunci keamanan dibuat, dikirim, dan diganti.",
    "contains": "Siapa mengelola, kapan dibuat, diganti, dan dihapus. Jangan kirim kuncinya.",
    "example": "Prosedur dan 2 catatan pergantian kunci"
   },
   "BKT-074": {
+   "why": "Agar kami bisa mengecek siapa yang boleh terhubung ke Open API.",
    "contains": "Mode dan aturan yang aktif serta daftar IP yang diizinkan.",
    "example": "Ekspor aturan WAF dan 14 alamat IP"
   },
   "BKT-075": {
+   "why": "Agar kami bisa melihat hasil audit SNAP sebelumnya.",
    "contains": "Lingkup, tanggal, auditor, temuan, dan tindak lanjut.",
    "example": "Laporan audit 2026, 3 temuan"
   },
   "BKT-076": {
+   "why": "Agar kami bisa mengecek persetujuan kerja sama dengan pihak asing.",
    "contains": "Surat persetujuan, nama pihak asing, dan lingkup kerja sama.",
    "example": "1 surat persetujuan dan ringkasan kerja sama"
   },
   "BKT-077": {
+   "why": "Agar kami paham cara bisnis berjalan dan bagaimana transaksi mengalir.",
    "contains": "Peran setiap pihak, alur dana, alur data, dan biaya.",
    "example": "Dokumen 12 halaman dan diagram alur"
   },
   "BKT-078": {
+   "why": "Agar kami bisa mengecek dasar penentuan jenis pengembangan sistem.",
    "contains": "Setiap kriteria, fakta pengembangan, dan kesimpulannya.",
    "example": "Tabel analisis, ditandatangani penanggung jawab"
   },
   "BKT-079": {
+   "why": "Agar kami bisa mengecek apakah risiko dari perubahan sistem sudah dinilai.",
    "contains": "Risiko akibat perubahan, dampak, penanganan, dan pemiliknya.",
    "example": "Tabel 9 risiko perubahan"
   },
   "BKT-080": {
+   "why": "Agar kami bisa mengecek pengaturan keamanan di sistem yang baru.",
    "contains": "Pengaturan nyata dari sistem baru, dengan tanggal dan sumber.",
    "example": "Ekspor konfigurasi dan tangkapan layar bertanggal"
   },
   "BKT-081": {
+   "why": "Agar kami bisa mengecek kapan sistem baru mulai dipakai untuk transaksi.",
    "contains": "Rencana tanggal, waktu diaktifkan, dan transaksi setelahnya.",
    "example": "Jadwal dan log aktivasi"
   },
   "BKT-082": {
+   "why": "Agar kami bisa mengecek apakah sistem baru bisa pindah ke cadangan dan kembali.",
    "contains": "Langkah, waktu mulai dan selesai, hasil, serta tanda tangan.",
    "example": "3 berita acara uji pada bulan yang sama"
   },
   "BKT-083": {
+   "why": "Agar kami bisa mengecek apakah pengguna sudah menguji dan menerima sistemnya.",
    "contains": "Skenario, hasil, penguji, tanggal, dan semua tanda tangan.",
    "example": "Berita acara 40 skenario, semua berhasil"
   },
   "BKT-084": {
+   "why": "Agar kami tahu bagian infrastruktur mana yang berubah dan bentuk akhirnya.",
    "contains": "Perangkat lama dan baru, lokasi, spesifikasi, dan gambar akhir.",
    "example": "Tabel 12 perubahan dan diagram akhir"
   },
   "BKT-085": {
+   "why": "Agar kami bisa mengecek informasi produk yang diterima konsumen.",
    "contains": "Versi yang dilihat pengguna, beserta tanggal berlakunya.",
    "example": "PDF produk dan tangkapan layar aplikasi"
   },
   "BKT-086": {
+   "why": "Agar kami bisa mengecek apakah sistem Anda sudah terdaftar sebagai PSE.",
    "contains": "Tanda daftar dengan nama badan hukum dan sistem.",
    "example": "Cetakan tanda daftar dan tanggal ceknya"
   },
   "BKT-087": {
+   "why": "Agar kami bisa mengecek aturan main yang berlaku dan persetujuannya.",
    "contains": "Dokumen versi terbaru dan surat persetujuannya.",
    "example": "Tata tertib versi 3 dan surat persetujuan"
   },
   "BKT-088": {
+   "why": "Agar kami bisa mengecek persetujuan regulator atas sistem dan perubahannya.",
    "contains": "Surat dengan nama sistem, versi, atau perubahan yang disetujui.",
    "example": "2 surat persetujuan"
   },
   "BKT-089": {
+   "why": "Agar kami bisa mengecek apakah perusahaan benar-benar memegang kendali sistemnya.",
    "contains": "Bukti akun utama dan kode dikuasai klien. Jangan kirim sandinya.",
    "example": "Kontrak dan tangkapan layar pemilik akun"
   },
   "BKT-090": {
+   "why": "Agar kami bisa mengecek sambungan dengan bursa, kliring, dan pihak lain.",
    "contains": "Pihak yang terhubung, cara koneksi, dan catatan koneksi aktif.",
    "example": "3 perjanjian dan log koneksi satu hari"
   },
   "BKT-091": {
+   "why": "Agar kami bisa mengecek apakah data disimpan cukup lama dan masih bisa dibuka.",
    "contains": "Lama simpan, pengaturan yang aktif, dan contoh data lama yang masih terbuka.",
    "example": "Kebijakan dan contoh data tahun 2021"
   },
   "BKT-092": {
+   "why": "Agar kami bisa mengecek sertifikat keamanan informasi dan bagian yang dicakup.",
    "contains": "Sertifikat yang masih berlaku, lingkup, dan daftar kendalinya.",
    "example": "Sertifikat dan SoA versi terbaru"
   },
   "BKT-093": {
+   "why": "Agar kami bisa mengecek sertifikat keamanan milik penyedia cloud Anda.",
    "contains": "Sertifikat penyedia yang mencakup layanan dan wilayah yang dipakai.",
    "example": "3 sertifikat dari laman penyedia"
   },
   "BKT-094": {
+   "why": "Agar kami bisa mengecek apakah order dan transaksi pelanggan tercatat benar.",
    "contains": "Pesanan dan transaksi dengan ID, waktu, dan status.",
    "example": "Ekspor satu hari, nama pelanggan disamarkan"
   },
   "BKT-095": {
+   "why": "Agar kami bisa mengecek apakah dana pelanggan dipisahkan dari dana perusahaan.",
    "contains": "Pemilik rekening, jenis, mutasi, dan surat langsung dari bank.",
    "example": "Surat konfirmasi dan mutasi satu bulan"
   },
   "BKT-096": {
+   "why": "Agar kami bisa mengecek apakah serangan dianalisis dan sistem deteksi diuji.",
    "contains": "Sumber serangan, dampak, tindakan, dan akurasi deteksi.",
    "example": "2 analisis dan 1 hasil uji deteksi"
   },
   "BKT-097": {
+   "why": "Agar kami bisa mengecek apa yang dipelajari dan diperbaiki setelah insiden.",
    "contains": "Penyebab utama, perbaikan, pelajaran, dan bukti diterima manajemen.",
    "example": "Laporan evaluasi dan risalah rapat"
   },
   "BKT-098": {
+   "why": "Agar kami bisa mengecek cara uang elektronik dan penggunanya dikelola.",
    "contains": "Cara mencatat identitas, saluran isi ulang, dan contoh data yang disamarkan.",
    "example": "Prosedur dan 10 contoh pengguna"
   },
   "BKT-099": {
+   "why": "Agar kami bisa mengecek apakah agen dinilai dan dievaluasi.",
    "contains": "Berkas setiap agen, berurutan menurut tanggal.",
    "example": "Berkas 5 agen: penilaian, sertifikat, perjanjian"
   },
   "BKT-100": {
+   "why": "Agar kami bisa mengecek pengaman kartu dan pemberitahuan transaksi.",
    "contains": "Prosedur, spesifikasi kartu, dan catatan pemberitahuan transaksi.",
    "example": "Prosedur kartu dan 10 log pemberitahuan"
   },
   "BKT-101": {
+   "why": "Agar kami bisa mengecek apakah dana dikembalikan ke sumber asalnya.",
    "contains": "Langkah, target waktu, dan contoh dana masuk kembali.",
    "example": "Prosedur dan 5 contoh pengembalian"
   },
   "BKT-102": {
+   "why": "Agar kami bisa mengecek audit dan rencana cadangan penyelenggara penunjang.",
    "contains": "Laporan terbaru yang mencakup layanan yang dipakai klien.",
    "example": "Laporan audit penyedia dan hasil uji BCP"
   },
   "BKT-103": {
+   "why": "Agar kami bisa mengecek isi kontrak dengan pengguna jasa.",
    "contains": "Kontrak atau syarat versi yang berlaku bagi pengguna.",
    "example": "Syarat dan ketentuan versi Mei 2026"
   },
   "BKT-104": {
+   "why": "Agar kami bisa mengecek laporan pelindungan konsumen ke BI.",
    "contains": "Rencana, anggaran, bukti kegiatan, dan tanda terima laporan.",
    "example": "Rencana edukasi dan 4 laporan pengaduan"
   },
   "BKT-105": {
+   "why": "Agar kami bisa mengecek cara mencegah fraud dan menilai dampak pada data.",
    "contains": "Kebijakan atau draf, penanggung jawab, dan hasil penilaian.",
    "example": "Draf kebijakan fraud dan 1 penilaian dampak"
   },
   "BKT-106": {
+   "why": "Agar kami bisa mengecek kelengkapan berkas permohonan ke ASPI.",
    "contains": "Semua berkas permohonan, lengkap dengan tanda tangan.",
    "example": "1 folder berisi 4 dokumen"
   },
   "BKT-107": {
+   "why": "Agar kami bisa mengecek isi kontrak dengan pembuat sistem Open API.",
    "contains": "Nama pengembang, lingkup kerja, masa berlaku, dan tanda tangan.",
    "example": "Kontrak pembangunan API"
   },
   "BKT-108": {
+   "why": "Agar kami bisa mengecek laporan dan pemberitahuan yang dikirim ke OJK.",
    "contains": "Nama laporan, tanggal, jam kirim, dan nomor referensi.",
    "example": "Folder 6 tanda terima OJK"
   },
   "BKT-109": {
+   "why": "Agar kami bisa mengecek susunan dan kegiatan komite pengarah TI.",
    "contains": "Susunan anggota, tanggal rapat, keputusan, dan tindak lanjut.",
    "example": "SK komite dan 4 risalah"
   },
   "BKT-110": {
+   "why": "Agar kami bisa mengecek rancangan dan rencana TI perusahaan.",
    "contains": "Gambaran sistem saat ini, rencana, dan persetujuan.",
    "example": "Diagram arsitektur dan rencana 5 tahun"
   },
   "BKT-111": {
+   "why": "Agar kami bisa mengecek aplikasi inti perbankan dan pengaturannya.",
    "contains": "Fungsi, pengaturan yang aktif, dan versi aplikasi.",
    "example": "Panduan aplikasi dan ekspor pengaturan"
   },
   "BKT-112": {
+   "why": "Agar kami bisa mengecek apakah proses akhir hari dan backup berjalan.",
    "contains": "Tanggal, waktu mulai dan selesai, status, dan masalahnya.",
    "example": "Log 15 tanggal"
   },
   "BKT-113": {
+   "why": "Agar kami bisa mengecek siapa yang masuk ruang server dan kondisi ruangannya.",
    "contains": "Siapa masuk, kapan, serta hasil pemeriksaan ruangan.",
    "example": "Log akses satu bulan dan 4 lembar pemeriksaan"
   },
   "BKT-114": {
+   "why": "Agar kami bisa mengecek apakah ketahanan terhadap serangan siber pernah diuji.",
    "contains": "Skenario, peserta, hasil, dan perbaikan.",
    "example": "Laporan latihan serangan phishing"
   },
   "BKT-115": {
+   "why": "Agar kami bisa mengecek dasar penilaian kesiapan keamanan siber.",
    "contains": "Jawaban, nilai, dan bukti untuk setiap pertanyaan.",
    "example": "Lembar penilaian dengan tautan bukti"
   },
   "BKT-116": {
+   "why": "Agar kami bisa mengecek rencana dan cakupan audit intern TI.",
    "contains": "Dokumen final, jadwal setahun, dan persetujuan.",
    "example": "Pedoman audit dan rencana 2026"
   },
   "BKT-117": {
+   "why": "Agar kami bisa mengecek kelanjutan aplikasi jika penyedianya berhenti.",
    "contains": "Hak atas kode jika penyedia berhenti dan cara mendapatkannya.",
    "example": "Perjanjian penitipan kode sumber"
   },
   "BKT-118": {
+   "why": "Agar kami bisa mengecek cara data dikelola dan dijaga mutunya.",
    "contains": "Pemilik data, aturan kualitas, dan cara mengelola basis data.",
    "example": "Kebijakan data versi 1 dan daftar pemilik data"
   },
   "BKT-119": {
+   "why": "Agar kami bisa mengecek penilaian pihak luar atas audit intern TI.",
    "contains": "Nama pengkaji, lingkup, hasil, dan pernyataan independen.",
    "example": "Laporan kaji ulang fungsi audit"
   },
   "BKT-120": {
+   "why": "Agar kami bisa mengecek perlindungan agar data tidak keluar tanpa izin.",
    "contains": "Aturan yang aktif, perangkat yang dicakup, dan contoh kejadian.",
    "example": "Ekspor aturan dan laporan 1 bulan"
   }

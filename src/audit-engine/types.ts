@@ -67,6 +67,8 @@ export interface Evidence {
   link: string;
   note: string;
   due: string;
+  /** The client says this document does not exist, in their own words. The link then holds their signed letter. */
+  absent?: string;
   requested: Stamp | null;
   checked: Stamp | null;
 }

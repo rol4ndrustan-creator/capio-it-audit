@@ -139,7 +139,7 @@ function Checklist({ data }: { data: AuditData }) {
             {!problem && tester && !audit.release.issued && (
               <div className="next">
                 {suggestion ? <><button type="button" className="btn primary" onClick={() => setOpenId(suggestion.id)}>Lanjutkan {suggestion.id}</button><p className="muted small">{suggestion.reason}</p></>
-                  : <p className="muted">{all.total ? "Semua kontrol sudah dikirim. Menunggu Lead." : "Isi profil untuk melihat kontrol."}</p>}
+                  : <p className="muted">{all.total && all.approved === all.total ? "Semua kontrol disetujui. Lanjutkan ke Temuan, lalu QA dan Rilis." : all.total ? "Semua kontrol sudah dikirim. Menunggu Lead." : "Isi profil untuk melihat kontrol."}</p>}
               </div>
             )}
           </section>

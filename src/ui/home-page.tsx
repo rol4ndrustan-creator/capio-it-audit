@@ -33,7 +33,7 @@ export function HomePage() {
 
   return (
     <div className="page narrow">
-      <Header title="Daftar Audit" subtitle="Tahap uji coba. Jangan memasukkan data klien sungguhan." />
+      <Header title="Daftar Audit" subtitle="Tahap uji coba. Jangan memasukkan data klien sungguhan.">{role !== "Klien" && <Link className="pill" href="/kalender">Kalender dan Insiden</Link>}</Header>
       <main className="stack">
         {audits.length > 0 && (
           <section className="card group" aria-label="Audit">

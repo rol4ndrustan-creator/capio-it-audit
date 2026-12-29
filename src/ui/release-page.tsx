@@ -2,13 +2,13 @@
 import Link from "next/link";
 import { useState } from "react";
 import {
-  pendingQaChecks, positiveConclusion, readyForQa, reportCanIssue, reportConclusion, visibleProfile, type Action, type QaResult, type Role, type Signer,
+  jakartaDate, pendingQaChecks, positiveConclusion, readyForQa, reportCanIssue, reportConclusion, reportDueDate, visibleProfile, type Action, type QaResult, type Role, type Signer,
 } from "@/audit-engine";
 import { TEAM } from "./demo";
 import { Badge, Choices, NoteForm, Notice } from "./parts";
 import { Header } from "./shell";
-import { dispatch, useAudit, useRole, type AuditData } from "./store";
-import { DECISION_TONE, formatTime } from "./words";
+import { dispatch, useAudit, useRole, useWorkspace, type AuditData } from "./store";
+import { DECISION_TONE, formatDate, formatTime } from "./words";
 
 export function ReleasePage({ id }: { id: string }) {
   const { status, data } = useAudit(id);
@@ -30,11 +30,15 @@ export function ReleasePage({ id }: { id: string }) {
 
 function Issued({ data: { audit }, role }: { data: AuditData; role: Role }) {
   const { issued } = audit.release;
+  const { ws } = useWorkspace();
   if (!issued) return null;
+  const holidays = Object.keys(ws.holidays);
+  const due = reportDueDate(audit.profile.jenis ?? "", jakartaDate(new Date(issued.at)), holidays);
   return (
     <section className="card pad stack">
       <div className="row"><h2 className="grow">Laporan Sudah Terbit</h2><Badge tone="success">Terbit</Badge></div>
       <p>Ditandai terbit oleh {issued.by}, {formatTime(issued.at)}. Kesimpulan positif: <b>{issued.conclusion}</b>.</p>
+      {due && <p>Batas penyampaian laporan: <b>{formatDate(due)}</b>, 10 hari kerja setelah selesai.{!holidays.some((d) => d.startsWith(due.slice(0, 4))) && <span className="muted"> Libur resmi {due.slice(0, 4)} belum diisi di <Link className="link" href="/kalender">Kalender</Link>, jadi tanggal ini bisa bergeser.</span>}</p>}
       <p className="muted">Audit ini terkunci. Yang masih bisa diubah hanya tindak lanjut temuan.</p>
       {role === "Lead" && (
         <details><summary>Buka Kembali Audit</summary>

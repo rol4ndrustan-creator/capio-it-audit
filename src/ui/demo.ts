@@ -3,7 +3,7 @@ import { currentLibrary } from "@/library";
 
 /** Fictional people for the demo. Real sign-in comes in phase 3. */
 export const TEAM: Record<Role, string> = {
-  Konsultan: "Rani Contoh", Junior: "Sari Contoh", Lead: "Bima Contoh", QA: "Dewi Contoh", Klien: "Tono Contoh", Admin: "Adi Contoh",
+  Konsultan: "Rani Contoh", Junior: "Sari Contoh", Lead: "Bima Contoh", QA: "Dewi Contoh", Klien: "Tono Contoh", Admin: "Adi Contoh", Penandatangan: "Hadi Contoh",
 };
 
 export const DEMOS = { tahunan: "BI PJP Tahunan", snap: "SNAP" } as const;
@@ -14,7 +14,7 @@ export function demoProfile(golden: string, today: string): Record<string, strin
     ...currentLibrary.golden_tests.find((g) => g.name === golden)!.profile,
     nama: "PT Contoh Pay Indonesia", kontrak: "PKS-CONTOH-001", izin: "Surat contoh 001", sistem: "Payment gateway contoh",
     luar: "Tidak ada", awal: "2026-01-01", akhir: "2026-12-31", cutoff: addDays(today, 30), lead: TEAM.Lead, aud1: TEAM.Konsultan, aud2: TEAM.Junior,
-    qa: TEAM.QA, pd: TEAM.Admin, rinci: "Tidak ada", terima: "", scope: "",
+    qa: TEAM.QA, pd: TEAM.Penandatangan, rinci: "Tidak ada", terima: "", scope: "",
   };
 }
 

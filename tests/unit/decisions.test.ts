@@ -7,7 +7,7 @@ import { AT, audit, ctx, goodSample, goodWork, library, stamp } from "./helpers"
 
 const fullFinding = (id: string, over: Partial<Finding> = {}): Finding => ({
   ...draftFinding(id, "Kondisi", ["BKT-001"], AT), cause: "Belum diketahui", impact: "x", recommendation: "x", likelihood: 2, impactScore: 2, scoreReason: "x",
-  noResponseAsOf: "2026-12-28", pic: "x", target: "2027-01-31", ...over,
+  noResponseAsOf: "2026-12-28", released: stamp, pic: "x", target: "2027-01-31", ...over,
 });
 
 /** All active controls done, with some verdicts changed. */
@@ -35,7 +35,7 @@ describe("three decisions", () => {
     expect(readyForQa(ctx(), a)).toEqual({ answer: "Tidak", reasons: ["1 dari 65 kontrol belum Lengkap"] });
     const b = finished("tahunan", { D05: "Tidak memenuhi" });
     b.findings.D05 = draftFinding("D05", "x", [], AT);
-    expect(readyForQa(ctx(), b).reasons).toEqual(["1 temuan belum lengkap"]);
+    expect(readyForQa(ctx(), b).reasons).toEqual(["1 temuan belum lengkap", "1 temuan belum dirilis Lead"]);
   });
 
   it("the report needs QA and three approvals", () => {

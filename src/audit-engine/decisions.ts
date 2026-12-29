@@ -1,4 +1,4 @@
-import { findingProblems } from "./findings";
+import { findingProblems, isObsolete } from "./findings";
 import { activeControls, effectiveControl, isDesignOnly, profileProblems, visibleProfile } from "./scope";
 import { controlStatus, workOf } from "./status";
 import type { Audit, EngineContext } from "./types";
@@ -19,16 +19,24 @@ export function readyForQa(ctx: EngineContext, audit: Audit): Decision<"Ya" | "T
   if (Object.values(audit.leadScope).some((s) => !s.reason.trim())) reasons.push("Lead: tulis alasan lingkup");
   const incomplete = controls.filter((c) => audit.findings[c.id] && findingProblems(audit.findings[c.id]).length);
   if (incomplete.length) reasons.push(`${incomplete.length} temuan belum lengkap`);
+  const unreleased = controls.filter((c) => audit.findings[c.id] && !audit.findings[c.id].released);
+  if (unreleased.length) reasons.push(`${unreleased.length} temuan belum dirilis Lead`);
+  const obsolete = controls.filter((c) => isObsolete(audit, c.id));
+  if (obsolete.length) reasons.push(`${obsolete.length} temuan tidak cocok lagi dengan putusan kontrolnya`);
   return reasons.length ? { answer: "Tidak", reasons } : { answer: "Ya", reasons: ["Profil, kontrol, dan temuan sudah lengkap"] };
 }
+
+/** QA checks that still stand in the way: not done, failed, without a reason, or done before the audit changed. */
+export const pendingQaChecks = (ctx: EngineContext, audit: Audit) =>
+  ctx.library.qa_checks.filter(({ no }) => {
+    const r = audit.qa[no];
+    return !r || r.stale || r.result === "Tidak lulus" || (r.result === "Tidak berlaku" && !r.reason.trim());
+  });
 
 export function reportCanIssue(ctx: EngineContext, audit: Audit): Decision<"Ya" | "Tidak"> {
   const reasons: string[] = [];
   if (readyForQa(ctx, audit).answer !== "Ya") reasons.push("Belum siap untuk QA");
-  const pending = ctx.library.qa_checks.filter(({ no }) => {
-    const r = audit.qa[no];
-    return !r || r.result === "Tidak lulus" || (r.result === "Tidak berlaku" && !r.reason.trim());
-  });
+  const pending = pendingQaChecks(ctx, audit);
   if (pending.length) reasons.push(`${pending.length} pemeriksaan QA belum lulus`);
   const { lead, qa, signatory } = audit.release;
   if (!lead) reasons.push("Lead belum menyetujui");
@@ -59,4 +67,12 @@ export function positiveConclusion(ctx: EngineContext, audit: Audit): Decision<C
     .map((r) => `${r.id} (${r.label}): ${r.verdict}`);
   if (lead.length) return result("Putusan Lead", lead);
   return result("Ya", [designOnly ? "Terbatas pada desain" : "Tidak ada kontrol yang menghalangi"]);
+}
+
+/** The conclusion as it goes into the report: the engine's answer, or the Lead's ruling where the engine leaves it to the Lead. */
+export function reportConclusion(ctx: EngineContext, audit: Audit): { answer: Conclusion; reasons: string[] } {
+  const { answer, reasons, designOnly } = positiveConclusion(ctx, audit);
+  const ruling = audit.release.ruling;
+  const final = answer === "Putusan Lead" && ruling ? { answer: ruling.answer, reasons: [...reasons, `Putusan Lead: ${ruling.reason}`] } : { answer, reasons };
+  return designOnly && !final.reasons.includes("Terbatas pada desain") ? { ...final, reasons: [...final.reasons, "Terbatas pada desain"] } : final;
 }

@@ -54,7 +54,7 @@ export type Design = "Sesuai" | "Tidak sesuai" | "Tidak diuji";
 export type Operation = "Berjalan" | "Ada pengecualian" | "Tidak berjalan" | "Tidak diuji";
 export type Verdict = "Memenuhi" | "Memenuhi sebagian" | "Tidak memenuhi" | "Bukti belum cukup" | "Tidak berlaku";
 export type EvidenceStatus = "Belum diterima" | "Diterima" | "Perlu klarifikasi" | "Valid" | "Tidak ada (dikonfirmasi klien)";
-export type Role = "Konsultan" | "Junior" | "Lead" | "QA" | "Klien" | "Admin";
+export type Role = "Konsultan" | "Junior" | "Lead" | "QA" | "Klien" | "Admin" | "Penandatangan";
 
 /** Who did something, and when (ISO timestamp). */
 export interface Stamp {
@@ -120,9 +120,31 @@ export interface Finding {
   status: FindingStatus;
   repairEvidence: string;
   verifier: string;
+  /** Sent to the Lead, then released to the client. Missing on findings from phase 1. */
+  sent?: Stamp | null;
+  released?: Stamp | null;
+  returned?: (Stamp & { note: string }) | null;
 }
 
 export type QaResult = "Lulus" | "Tidak lulus" | "Tidak berlaku";
+
+export interface QaAnswer {
+  result: QaResult;
+  reason: string;
+  checked?: Stamp;
+  /** The audit changed after this check, so QA has to look again. */
+  stale?: boolean;
+}
+
+export interface Release {
+  lead: Stamp | null;
+  qa: Stamp | null;
+  signatory: Stamp | null;
+  /** The Lead's ruling, needed when the engine answers "Putusan Lead". */
+  ruling?: (Stamp & { answer: "Ya" | "Tidak"; reason: string }) | null;
+  /** The report is out. The audit is locked, except for following up on findings. */
+  issued?: (Stamp & { conclusion: string; reasons: string[] }) | null;
+}
 
 export interface Audit {
   id: string;
@@ -138,8 +160,8 @@ export interface Audit {
   highRisk: Record<string, { reason: string; by: string }>;
   work: Record<string, Work>;
   findings: Record<string, Finding>;
-  qa: Record<number, { result: QaResult; reason: string }>;
-  release: { lead: Stamp | null; qa: Stamp | null; signatory: Stamp | null };
+  qa: Record<number, QaAnswer>;
+  release: Release;
 }
 
 export type EvidenceMap = Record<string, Evidence>;

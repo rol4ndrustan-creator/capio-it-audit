@@ -1,4 +1,4 @@
-import type { ControlLabel, Finding } from "./types";
+import type { Audit, ControlLabel, Finding } from "./types";
 
 export type Level = "Critical" | "High" | "Medium" | "Low";
 
@@ -21,8 +21,8 @@ export function draftFinding(controlId: string, condition: string, evidence: str
   };
 }
 
-/** Fields still missing. Empty means the finding is complete. "Belum diketahui" is an accepted cause. */
-export function findingProblems(f: Finding): string[] {
+/** What the consultant writes. Must be complete before the Lead can review it. "Belum diketahui" is an accepted cause. */
+export function findingContentProblems(f: Finding): string[] {
   const out: string[] = [];
   const need = (value: string, name: string) => value.trim() || out.push(name);
   need(f.condition, "kondisi");
@@ -32,6 +32,13 @@ export function findingProblems(f: Finding): string[] {
   need(f.evidence, "bukti");
   if (!findingLevel(f)) out.push("kedua skor");
   need(f.scoreReason, "alasan skor");
+  return out;
+}
+
+/** Fields still missing. Empty means the finding is complete. */
+export function findingProblems(f: Finding): string[] {
+  const out = findingContentProblems(f);
+  const need = (value: string, name: string) => value.trim() || out.push(name);
   if (!f.clientResponse.trim() && !f.noResponseAsOf) out.push("tanggapan klien");
   need(f.pic, "PIC");
   need(f.target, "target");
@@ -41,3 +48,12 @@ export function findingProblems(f: Finding): string[] {
   }
   return out;
 }
+
+export type FindingStep = "Draf" | "Dikembalikan" | "Menunggu Lead" | "Dirilis";
+
+export const findingStep = (f: Finding): FindingStep =>
+  f.released ? "Dirilis" : f.sent ? "Menunggu Lead" : f.returned ? "Dikembalikan" : "Draf";
+
+/** The control passes now, but someone already worked on its finding. A person decides whether to drop it. */
+export const isObsolete = (audit: Audit, controlId: string) =>
+  !!audit.findings[controlId] && !["Memenuhi sebagian", "Tidak memenuhi"].includes(audit.work[controlId]?.verdict ?? "");

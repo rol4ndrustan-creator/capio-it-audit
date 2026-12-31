@@ -33,6 +33,8 @@ SITE_URL=https://rol4ndrustan-creator.github.io/capio-it-audit/ npm run e2e
 
 "Muat Data Uji" on the start page loads 16 fictional audits in different states (`src/ui/demo-scenarios.ts`). They are built with normal actions, so each state is one the app can really reach. "Hapus Semua Data" clears the browser, log included.
 
+`docs/training/HANDOFF.md` is the brief for the training materials. After a library change, run `node docs/training/build-data.mjs`.
+
 `docs/use-case-test.xlsx` has 72 use cases for a person to run. `tests/e2e/use-cases.spec.ts` runs the same cases, with the same numbers. Change both together.
 
 ## Excel export

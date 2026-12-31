@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Capio Audit: Tiga Opsi Tampilan</title>
+<style>
+/* Capio Blue tokens, from docs/capio-blue.md. The only file with raw colours, radii and font values. */
+:root {
+  --font: "Plus Jakarta Sans Variable", system-ui, sans-serif;
+  --primary: #2454e0;
+  --primary-hover: #1c42c2;
+  --primary-deep: #1c379c;
+  --primary-soft: #eff5ff;
+  --primary-tint: #93b6fb;
+  --on-primary: #ffffff;
+  --canvas: #f2f3f6;
+  --surface: #ffffff;
+  --surface-muted: #f7f8fa;
+  --line: #e4e6eb;
+  --line-button: #b9bec8;
+  --line-strong: #8b92a0;
+  --ink: #14161b;
+  --ink-muted: #5e6573;
+  --success: #177a45;
+  --success-soft: #e5f5ec;
+  --warning: #9a5b00;
+  --warning-soft: #fff3dc;
+  --danger: #c2343a;
+  --danger-soft: #fdecec;
+  --violet: #5b3cc4;
+  --violet-soft: #f1ecfe;
+  --orange: #a4461a;
+  --orange-soft: #fdeee4;
+  --teal: #0e6b66;
+  --teal-soft: #e2f4f2;
+  --scrim: rgb(20 22 27 / 0.4);
+  --shadow-card: 0 1px 2px rgb(20 22 27 / 0.04), 0 4px 16px -6px rgb(20 22 27 / 0.06);
+  --shadow-dialog: 0 12px 32px -8px rgb(20 22 27 / 0.18);
+  --radius-card: 20px;
+  --radius-dialog: 28px;
+  --radius-field: 12px;
+  --radius-badge: 8px;
+  --radius-pill: 999px;
+  --text-title: 600 22px/30px var(--font);
+  --text-heading: 600 17px/24px var(--font);
+  --text-body: 400 14px/20px var(--font);
+  --text-small: 400 12.5px/18px var(--font);
+  --text-overline: 400 11px/16px var(--font);
+}
+
+*{box-sizing:border-box}body{margin:0;background:var(--canvas);color:var(--ink);font:400 15px/22px var(--font)}
+button{font:inherit;color:inherit;cursor:pointer}h1,h2,h3,p{margin:0}h1{font:600 24px/32px var(--font);text-wrap:balance}h2{font:600 16px/24px var(--font)}
+:focus-visible{outline:3px solid var(--primary-tint);outline-offset:2px}
+.top{background:var(--ink);color:var(--on-primary);padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;font-size:13px}
+.seg{display:flex;gap:4px;flex-wrap:wrap}.seg button{border:1px solid var(--ink-muted);background:none;border-radius:var(--radius-pill);padding:7px 14px;min-height:36px}.seg [aria-pressed=true]{background:var(--on-primary);color:var(--ink)}
+.about{max-width:720px;margin:18px auto 0;padding:0 16px;color:var(--ink-muted);font-size:13px}
+main{max-width:720px;margin:0 auto;padding:20px 16px 60px;display:grid;gap:14px}main.wide{max-width:1080px}
+.card{background:var(--surface);border-radius:var(--radius-card);box-shadow:var(--shadow-card);padding:22px}
+.muted{color:var(--ink-muted)}.small{font-size:13px;line-height:19px}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.grow{flex:1;min-width:0}.gap{display:grid;gap:14px}
+.btn{background:var(--primary);color:var(--on-primary);border:0;border-radius:var(--radius-pill);padding:12px 24px;font-weight:600;min-height:46px}.btn:hover{background:var(--primary-hover)}.btn:disabled{background:var(--line);color:var(--ink-muted);cursor:default}
+.link{background:none;border:0;color:var(--primary);font-weight:600;padding:10px 4px;min-height:44px}
+.why{display:inline-block;border-radius:var(--radius-badge);padding:3px 9px;font-size:13px;font-weight:600;background:var(--primary-soft);color:var(--primary-deep)}.why.w{background:var(--warning-soft);color:var(--warning)}.why.d{background:var(--danger-soft);color:var(--danger)}.why.s{background:var(--success-soft);color:var(--success)}
+.item{display:flex;gap:14px;align-items:center;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:14px 0;min-height:60px}.item:first-of-type{border-top:0}.item:hover b{color:var(--primary)}.item b{font-weight:600;display:block}
+.n{color:var(--ink-muted);width:18px;text-align:center}
+details>summary{cursor:pointer;font-weight:600;min-height:28px}details[open]>summary{margin-bottom:8px}
+.ans{display:grid;gap:10px}.ans button{text-align:left;background:var(--surface);border:1.5px solid var(--line-button);border-radius:16px;padding:14px 18px;min-height:56px}.ans button:hover,.ans [aria-pressed=true]{border-color:var(--primary);background:var(--primary-soft)}.ans b{display:block}
+input,textarea{font:inherit;width:100%;border:1.5px solid var(--line-strong);border-radius:var(--radius-field);padding:11px 14px;background:var(--surface);color:var(--ink)}label{display:grid;gap:6px;font-weight:600;font-size:14px}label input{font-weight:400}
+.bar{height:6px;background:var(--line);border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--primary)}
+.box{background:var(--surface-muted);border-radius:var(--radius-field);padding:12px 16px}
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;align-items:start}.col{display:grid;gap:10px}.tile{background:var(--surface);border:0;border-radius:16px;box-shadow:var(--shadow-card);padding:16px;text-align:left;display:grid;gap:8px;width:100%}
+@media(max-width:760px){.cols{grid-template-columns:1fr}h1{font-size:21px;line-height:28px}}
+</style></head><body>
+<div class="top"><b>Mockup, data fiktif</b><div class="seg" id="o" role="group" aria-label="Opsi"></div><div class="seg" id="r" role="group" aria-label="Peran"></div></div>
+<p class="about" id="about"></p><main id="m"></main>
+<script>
+// Rule texts are copied word for word from data/audit-library.json (0.6). Everything else is fictional.
+const K=[
+{id:'E07',t:'Backup berhasil dan dapat dipulihkan',dasar:'Praktik baik. Pendukung: PADG 24/2024 Pasal 48 ayat (3) huruf b (integritas backup saat pemulihan insiden)',rule:'Backup diuji pulih secara berkala agar integritasnya terbukti sebelum dibutuhkan.',pass:'Backup sampel berhasil dan restore menghasilkan data utuh.',fail:'Backup gagal tanpa tindakan, atau restore gagal.',d:'Cek jadwal, cakupan, dan perlindungan backup.',o:'Uji sampel hari. Saksikan satu restore dan periksa datanya.',docs:1,why:'Dikembalikan Lead',c:'d',left:'Perbaiki 1 hal'},
+{id:'D04',t:'Akses dicabut saat orang keluar atau pindah',dasar:'PADG 24/2024 Pasal 22 huruf a',rule:'Manajemen akses mencakup pencabutan. Batas harinya mengikuti SOP klien karena pasal tidak menetapkan angka.',pass:'Semua sampel dicabut dalam batas SOP.',fail:'Ada akun orang keluar yang masih aktif atau terlambat dicabut.',d:'Catat batas waktu pencabutan di SOP klien.',o:'Bandingkan daftar keluar dari SDM dengan akun aktif. Hitung hari pencabutan.',docs:3,why:'Belum selesai',c:'w',left:'Tinggal fakta dan putusan'},
+{id:'A02',t:'Perubahan modal, pemilik, pengurus, dan data izin dilaporkan',dasar:'PADG 32/2025 Pasal 206 ayat (4) huruf a dan b',rule:'Perubahan dilaporkan ke BI paling lambat 20 hari kerja setelah perubahan.',pass:'Semua perubahan dilaporkan dalam 20 hari kerja, atau memang tidak ada perubahan.',fail:'Ada perubahan yang terlambat atau tidak dilaporkan.',d:'Bandingkan akta terakhir dengan data yang dilaporkan ke BI.',o:'Untuk setiap perubahan, hitung hari kerja sampai tanggal tanda terima BI.',docs:2,why:'Dokumen sudah masuk',c:'',left:'Siap diperiksa'}];
+const D=[
+{t:'Daftar pegawai dan vendor yang keluar atau pindah dari SDM',w:'Nama atau ID, tanggal keluar atau pindah, langsung dari SDM.',why:'Perlu diperbaiki',c:'d',note:'Halaman 2 terpotong. Kirim file yang lengkap.'},
+{t:'Akta terakhir, susunan pengurus, dan struktur kepemilikan',w:'Akta terbaru beserta susunan pengurus dan pemilik saham saat ini.',why:'Batas 6 Jan',c:'w'},
+{t:'Tanda terima semua laporan ke BI selama periode audit',w:'Tanda terima dengan nama laporan, tanggal, dan jam kirim.',why:'Batas 6 Jan',c:'w'}];
+const O={a:['A. Daftar Prioritas','Halaman depan hanya berisi yang harus dikerjakan, sudah diurutkan. Nomor 1 punya tombol. Sisanya terlipat.'],b:['B. Satu Pertanyaan','Satu layar, satu pertanyaan. Tidak ada daftar. Aplikasi yang memilih urutannya.'],c:['C. Papan Tiga Kolom','Kerjakan, Menunggu, Selesai. Semua terlihat, jadi mudah dipantau.']};
+const s={o:'a',r:'konsultan',step:-1,k:2,d:-1,sent:0,open:false};
+const $=(x)=>document.getElementById(x),go=(p)=>{Object.assign(s,p);draw();scrollTo(0,0)};window.go=go;
+const why=(x)=>`<span class="why ${x.c}">${x.why}</span>`;
+const more=(t,b)=>`<section class="card"><details><summary>${t}</summary>${b}</details></section>`;
+const bar=(p)=>`<div class="bar" role="img" aria-label="${p}%"><i style="width:${p}%"></i></div>`;
+const STEP=[
+ (k)=>['Apakah dokumennya lengkap?',`${k.docs} dokumen dari klien.`,[['Ya, lengkap'],['Belum','Tulis apa yang kurang. Klien melihatnya di portal.']]],
+ (k)=>['Apakah aturan mainnya sudah benar?',k.d,[['Sesuai'],['Tidak sesuai'],['Tidak diuji']]],
+ (k)=>['Apakah dijalankan?',k.o,[['Berjalan'],['Ada pengecualian'],['Tidak berjalan'],['Tidak diuji']]],
+ ()=>['Apa yang Anda temukan?','Isi singkat. Aplikasi menyusun kalimatnya.',null],
+ (k)=>['Apa putusan Anda?','Pilih yang cocok dengan temuan Anda.',[['Memenuhi',k.pass],['Tidak memenuhi',k.fail],['Memenuhi sebagian'],['Bukti belum cukup']]]];
+function form(){const k=K[s.k],[q,h,a]=STEP[s.step](k);return `<div class="row"><button class="link" onclick="go({step:${s.step-1}})">Kembali</button><span class="grow"></span><span class="muted small">Langkah ${s.step+1} dari 5</span></div>${bar((s.step+1)*20)}
+<section class="card gap"><p class="muted small">${k.id} · ${k.t}</p><h1>${q}</h1><p>${h}</p>${a?`<div class="ans">${a.map(([t,x])=>`<button onclick="go({step:${s.step+1}})"><b>${t}</b>${x?`<span class="muted small">${x}</span>`:''}</button>`).join('')}</div>`:`<div class="gap"><label>Yang diperiksa<input placeholder="Contoh: log backup"></label><label>Jumlah<input placeholder="Contoh: 15 hari"></label><label>Hasil<input placeholder="Contoh: 13 berhasil"></label><label>Yang tidak sesuai<input placeholder="Contoh: 2 gagal tanpa tindak lanjut"></label></div><div><button class="btn" onclick="go({step:4})">Lanjut</button></div>`}</section>
+<section class="card small"><details><summary>Lihat aturannya</summary><p>${k.rule}</p><p class="muted">${k.dasar}</p></details></section><p class="muted small">Tersimpan otomatis.</p>`}
+const done=()=>`<section class="card gap"><h1>${K[s.k].id} terkirim ke Lead</h1><p class="muted">Sisa hari ini: 2 kontrol.</p><div><button class="btn" onclick="go({step:0,k:${(s.k+1)%3}})">Lanjut ke ${K[(s.k+1)%3].id}</button> <button class="link" onclick="go({step:-1})">Cukup dulu</button></div></section>`;
+function konsultan(){
+ if(s.step>4)return done();if(s.step>=0)return form();
+ const wait=more('Menunggu orang lain (14)','<p class="muted">9 kontrol menunggu dokumen klien. 5 kontrol menunggu Lead. Anda tidak perlu melakukan apa pun.</p>'),fin=more('Selesai (22)','<p class="muted">22 dari 65 kontrol sudah disetujui Lead.</p>');
+ if(s.o==='a'){const f=K[0];return `<section class="card gap"><p class="muted small">Kerjakan sekarang</p><div>${why(f)}</div><h1>${f.t}</h1><p>Lead: “Lampirkan hasil restore bulan Oktober.”</p><div><button class="btn" onclick="go({k:0,step:0})">Perbaiki ${f.id}</button></div></section>
+<section class="card"><h2>Setelah itu</h2>${K.slice(1).map((k,i)=>`<button class="item" onclick="go({k:${i+1},step:0})"><span class="n">${i+2}</span><span class="grow"><b>${k.t}</b><span class="muted small">${k.left}</span></span>${why(k)}</button>`).join('')}<button class="link" onclick="this.textContent='26 kontrol lain tampil di sini'">Lihat 26 lainnya</button></section>${wait}${fin}`}
+ if(s.o==='b')return `<section class="card gap"><h1>3 kontrol untuk hari ini</h1><p class="muted">Mulai dari yang dikembalikan Lead. Satu pertanyaan setiap layar.</p>${bar(34)}<p class="muted small">22 dari 65 disetujui</p><div><button class="btn" onclick="go({k:0,step:0})">Mulai</button></div></section>`;
+ const col=(t,n,b)=>`<section class="col"><h2>${t} <span class="muted">${n}</span></h2>${b}</section>`,tile=(t,x,o)=>`<button class="tile" ${o??''}><span>${x}</span><b>${t}</b></button>`;
+ return `<div class="cols">${col('Kerjakan',29,K.map((k,i)=>tile(k.t,why(k),`onclick="go({k:${i},step:0})"`)).join('')+'<p class="muted small">26 lainnya</p>')}${col('Menunggu',14,tile('Kompetensi SDM sistem pembayaran terpenuhi','<span class="why w">Klien, batas 6 Jan</span>')+tile('Aktivitas berjalan sesuai paket izin','<span class="why">Lead</span>')+'<p class="muted small">12 lainnya</p>')}${col('Selesai',22,'<div class="card muted small">22 disetujui Lead</div>')}</div>`}
+function doc(i,wiz){const d=D[i];return `${wiz?`<div class="row"><span class="muted small">Dokumen ${i+1} dari 3</span></div>${bar((i+1)*33)}`:`<div><button class="link" onclick="go({d:-1})">Kembali</button></div>`}<section class="card gap"><div>${why(d)}</div><h1>${d.t}</h1>${d.note?`<p class="box">${d.note}</p>`:''}<p>Isi yang dicari: ${d.w}</p><label>Tautan file<input placeholder="Tempel tautan dari Drive atau SharePoint"></label><div class="row"><button class="btn" onclick="go({d:${wiz?(i<2?i+1:9):-1},sent:${Math.max(s.sent,i+1)}})">Kirim</button><button class="link" onclick="go({d:${wiz?(i<2?i+1:9):-1}})">${wiz?'Lewati Dulu':'Nanti'}</button><button class="link">Dokumen Tidak Ada</button></div></section>`}
+function klien(){
+ if(s.d===9)return '<section class="card gap"><h1>Selesai untuk minggu ini</h1><p class="muted">Kami memeriksa dokumen Anda. Permintaan berikutnya mulai 13 Jan.</p></section>';
+ if(s.d>=0)return doc(s.d,s.o==='b');
+ const later=more('Nanti (36)','<p class="muted">13 Jan: 14 dokumen. 20 Jan: 12 dokumen. 27 Jan: 10 dokumen.</p>'),ok=more('Sudah dikirim (2)','<p class="muted">2 sedang dicek. Anda tidak perlu melakukan apa pun.</p>');
+ if(s.o==='a')return `<section class="card"><h1>Kirim 3 dokumen sampai Rabu, 6 Jan</h1><p class="muted">Mulai dari nomor 1.</p>${D.map((d,i)=>`<button class="item" onclick="go({d:${i}})"><span class="n">${i+1}</span><span class="grow"><b>${d.t}</b></span>${why(d)}</button>`).join('')}<div style="margin-top:12px"><button class="btn" onclick="go({d:0})">Mulai dari Nomor 1</button></div></section>${later}${ok}`;
+ if(s.o==='b')return `<section class="card gap"><h1>Kirim 3 dokumen sampai Rabu, 6 Jan</h1><p class="muted">Kami tampilkan satu per satu. Anda bisa berhenti kapan saja.</p><div><button class="btn" onclick="go({d:0})">Mulai</button></div></section>`;
+ const col=(t,n,b)=>`<section class="col"><h2>${t} <span class="muted">${n}</span></h2>${b}</section>`;
+ return `<div class="cols">${col('Kirim',39,D.map((d,i)=>`<button class="tile" onclick="go({d:${i}})"><span>${why(d)}</span><b>${d.t}</b></button>`).join('')+'<p class="muted small">36 lainnya</p>')}${col('Sedang Dicek',2,'<div class="card muted small">2 dokumen</div>')}${col('Diterima',0,'<div class="card muted small">Belum ada</div>')}</div>`}
+function draw(){
+ $('o').innerHTML=Object.entries(O).map(([k,[t]])=>`<button aria-pressed="${s.o===k}" onclick="go({o:'${k}',step:-1,d:-1})">${t}</button>`).join('');
+ $('r').innerHTML=['konsultan','klien'].map(r=>`<button aria-pressed="${s.r===r}" onclick="go({r:'${r}',step:-1,d:-1})">${r==='klien'?'Klien':'Konsultan'}</button>`).join('');
+ $('about').textContent=O[s.o][1];const home=s.r==='konsultan'?s.step<0:s.d<0;$('m').className=s.o==='c'&&home?'wide':'';$('m').innerHTML=s.r==='klien'?klien():konsultan()}
+const h=location.hash.slice(1).split('-');if(O[h[0]])s.o=h[0];if(h[1]==='klien')s.r='klien';draw();
+</script></body></html>

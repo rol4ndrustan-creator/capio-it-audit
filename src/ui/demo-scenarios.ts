@@ -2,7 +2,7 @@ import {
   activeControls, addDays, jakartaDate, requestedEvidence, type Action, type Control, type EvidencePatch, type FindingPatch, type Role, type WorkPatch,
 } from "@/audit-engine";
 import { currentLibrary as library } from "@/library";
-import { approveScope, demoProfile } from "./demo";
+import { approveScope, demoProfile, requestBySession } from "./demo";
 
 type Step = [Role, Action];
 type Result = Omit<WorkPatch, "sample"> & { sample?: WorkPatch["sample"] };
@@ -23,9 +23,9 @@ class Builder {
     for (const a of actions) this.steps.push([role, a]);
     return this;
   }
-  open(due = 14) {
-    this.steps.push(...approveScope(this.id, this.today));
-    return this.add("Konsultan", { type: "requestEvidence", auditId: this.id, due: addDays(this.today, due) });
+  open() {
+    this.steps.push(...approveScope(this.id, this.today), ...requestBySession(this.id, this.controls, this.today));
+    return this;
   }
   /** Received; accepted unless the patch says otherwise. */
   evidence(codes: string[], patch: EvidencePatch = { status: "Valid" }) {

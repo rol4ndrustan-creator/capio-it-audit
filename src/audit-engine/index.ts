@@ -6,6 +6,7 @@ export * from "./status";
 export * from "./findings";
 export * from "./decisions";
 export * from "./portal";
+export * from "./board";
 export * from "./progress";
 export * from "./report";
 export * from "./deadlines";

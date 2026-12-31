@@ -1,21 +1,22 @@
 "use client";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
-  articleKey, can, evidenceOf, FACTS_TEMPLATE, findingStep, isLinked, missingItems, profileProblems, sampleMinimum, sampleProblems, verdictConflict, visibleProfile,
-  type Action, type ControlView, type LogEntry, type Role, type Verdict, type WorkPatch,
+  articleKey, can, controlPlan, evidenceOf, FACTS_TEMPLATE, findingStep, isLinked, missingItems, profileProblems, sampleMinimum, sampleProblems, verdictConflict, visibleProfile,
+  type Action, type ControlView, type Design, type LogEntry, type Operation, type Role, type Verdict, type WorkPatch,
 } from "@/audit-engine";
 import help from "../../data/help-draft.json";
 import drafts from "../../data/samples-draft.json";
 import { EvidenceRow } from "./evidence-row";
-import { AutoField, Badge, Choices, NoteForm, Step, useSteps } from "./parts";
+import { AutoField, NoteForm, PanelHead, Select } from "./parts";
 import { termsIn } from "./terms";
 import { dispatch, history, type AuditData } from "./store";
-import { formatTime, LABEL_TONE, STATUS_TONE } from "./words";
+import { Tag } from "./work-view";
+import { CONTROL_TONE, formatTime } from "./words";
 
 const DRAFTS = drafts.samples as Record<string, Record<string, string>>;
 
 const READ_ONLY: Partial<Record<Role, string>> = {
-  Lead: "Anda melihat sebagai Lead. Jawaban diisi konsultan atau junior. Lead memvalidasi pasal, lalu menyetujui atau mengembalikan kontrol.",
+  Lead: "Anda melihat sebagai Lead. Baca pasalnya, lalu setujui atau kembalikan. Jawaban diisi konsultan atau junior.",
   QA: "Anda melihat sebagai QA. Isi kontrol tidak bisa diubah. Hasil pemeriksaan dicatat di halaman QA dan Rilis.",
   Admin: "Anda melihat sebagai Admin. Isi kontrol tidak bisa diubah.",
   Penandatangan: "Anda melihat sebagai Penandatangan. Isi kontrol tidak bisa diubah.",
@@ -29,7 +30,7 @@ interface PanelProps {
   onStep: (direction: 1 | -1) => void;
   /** Called after the control has been passed on. */
   onDone: () => void;
-  onClose?: () => void;
+  onClose: () => void;
   onFinding: () => void;
 }
 
@@ -39,7 +40,6 @@ export function ControlPanel({ data, view, role, hideVerdict, onStep, onDone, on
   const id = control.id;
   const [error, setError] = useState<string | null>(null);
   const [helping, setHelping] = useState(false);
-  const title = useRef<HTMLHeadingElement>(null);
 
   const run = useCallback(async (action: Action) => {
     const message = await dispatch(role, action);
@@ -61,7 +61,6 @@ export function ControlPanel({ data, view, role, hideVerdict, onStep, onDone, on
     const message = await run({ type: "send", auditId: audit.id, controlId: id });
     if (message) return;
     onDone();
-    title.current?.focus();
   }, [run, audit.id, id, onDone]);
 
   useEffect(() => {
@@ -82,30 +81,17 @@ export function ControlPanel({ data, view, role, hideVerdict, onStep, onDone, on
     : problem ? `Terkunci. ${problem.message}`
     : group === "Lengkap" ? `Disetujui ${work.approval!.by}, ${formatTime(work.approval!.at)}. Mengubah jawaban membatalkan persetujuan.`
     : group === "Menunggu Lead" ? `Sudah dikirim ke Lead. Langkah berikutnya: ${status.message.replace("Lead: ", "")}.`
+    : !tester ? ""
     : missing.length ? `Belum ada: ${missing.join(", ")}.`
     : "Lengkap, siap dikirim.";
+  const card = controlPlan([view], role, { evidence: ctx.evidence })[0];
 
   return (
     <>
-      <div className="panel-head">
-        <div className="row nowrap top">
-          <div className="grow">
-            <div className="row tight">
-              <span className="muted small">{id}</span>
-              <Badge tone={LABEL_TONE[control.label]}>{control.label}</Badge>
-              <Badge tone={STATUS_TONE[group]}>{group}</Badge>
-            </div>
-            <h2 id="panel-title" ref={title} tabIndex={-1}>{control.title}</h2>
-          </div>
-          <button type="button" className="icon" aria-label="Kontrol sebelumnya" title="Alt + ↑" onClick={() => onStep(-1)}>↑</button>
-          <button type="button" className="icon" aria-label="Kontrol berikutnya" title="Alt + ↓" onClick={() => onStep(1)}>↓</button>
-          {onClose && <button type="button" className="icon" aria-label="Tutup" onClick={onClose}>✕</button>}
-        </div>
-        <p className="muted small">{control.legal_basis} <SourceLink data={data} source={control.source} /></p>
-      </div>
+      <PanelHead id="panel-title" title={control.title} onClose={onClose} meta={<><span>{id}</span><span>{control.label}</span><Tag tone={CONTROL_TONE[card.state]}>{card.state}</Tag></>} />
 
-      <div className="panel-body" key={id} tabIndex={-1}>
-        {work.returned && !work.sent && <p className="alert danger"><b>Dikembalikan {work.returned.by}.</b> {work.returned.note}</p>}
+      <div className="panel-body" key={id}>
+        {work.returned && !work.sent && <p className="alert danger"><b>{work.returned.by}:</b> {work.returned.note}</p>}
         {work.handover && (
           <div className="alert info row">
             <p className="grow"><b>Tugas junior.</b> {work.handover.note}</p>
@@ -113,26 +99,28 @@ export function ControlPanel({ data, view, role, hideVerdict, onStep, onDone, on
           </div>
         )}
         <Question data={data} view={view} role={role} run={submit} />
-        <Rule data={data} view={view} />
-        {role === "Lead" && !issued && <LeadBox data={data} view={view} run={submit} />}
-        {!editable && !problem && !tester && <p className="alert info">{READ_ONLY[role]}</p>}
-        <Form data={data} view={view} role={role} editable={editable} missing={missing} all={!editable || !onClose} hideVerdict={hideVerdict} run={run} onFinding={onFinding} />
-        <History auditId={audit.id} controlId={id} version={JSON.stringify(work)} />
+        {!editable && !problem && !tester && <p className="muted small">{READ_ONLY[role]}</p>}
+        <Form data={data} view={view} role={role} editable={editable} hideVerdict={hideVerdict} run={run} onFinding={onFinding} />
+        <div className="folds">
+          <Rule data={data} view={view} open={role === "Lead"} />
+          {role === "Lead" && !issued && <LeadBox data={data} view={view} run={submit} />}
+          <History auditId={audit.id} controlId={id} version={JSON.stringify(work)} />
+        </div>
       </div>
 
       <div className="panel-foot">
         {helping && <Help view={view} role={role} auditId={audit.id} run={submit} onClose={() => setHelping(false)} />}
         {error && <p className="error" role="alert">{error}</p>}
+        <p className="muted small" role="status">{hint}</p>
         <div className="row">
-          {tester && <button type="button" className="btn primary" disabled={!canSend} title="Ctrl + Enter" onClick={() => void pass()}>Kirim dan Lanjut</button>}
+          {tester && <button type="button" className="btn primary" disabled={!canSend} title="Ctrl + Enter" onClick={() => void pass()}>Kirim ke Lead</button>}
           {role === "Lead" && !issued && <LeadStep view={view} auditId={audit.id} run={run} submit={submit} onDone={onDone} />}
-          <span className="muted small grow" role="status">{hint}</span>
+          {tester && !issued && <button type="button" className="link quiet" aria-expanded={helping} onClick={() => setHelping(!helping)}>Minta Bantuan</button>}
           {editable && !waiting && (
-            <button type="button" className="link" aria-pressed={work.later} onClick={() => void run({ type: "setLater", auditId: audit.id, controlId: id, later: !work.later })}>
+            <button type="button" className="link quiet" aria-pressed={work.later} onClick={() => void run({ type: "setLater", auditId: audit.id, controlId: id, later: !work.later })}>
               {work.later ? "Batal Tandai Nanti" : "Tandai Nanti"}
             </button>
           )}
-          {tester && !issued && <button type="button" className="btn" aria-expanded={helping} onClick={() => setHelping(!helping)}>Minta Bantuan</button>}
         </div>
       </div>
     </>
@@ -149,51 +137,61 @@ function SourceLink({ data, source }: { data: AuditData; source: string | null }
   return url ? <a className="link" href={url} target="_blank" rel="noopener noreferrer">Buka Sumber</a> : <span>· Tautan sumber: Tanya Lead</span>;
 }
 
-function Rule({ data, view: { control } }: { data: AuditData; view: ControlView }) {
-  const { audit, library, ctx } = data;
-  const validation = ctx.validations[articleKey(library, audit.profile, control)];
-  const { paket } = visibleProfile(library, audit.profile).answers;
+/** What passes and what fails, word for word from the library. It stands right above the verdict. */
+function Criteria({ data, view: { control } }: { data: AuditData; view: ControlView }) {
+  const { paket } = visibleProfile(data.library, data.audit.profile).answers;
   const minimum = control.minimum_by_package && (paket ? control.minimum_by_package[paket] : undefined);
-  const variant = articleKey(library, audit.profile, control).endsWith(":non-pjp") ? `${control.id}:non-pjp` : control.id;
-  const samples = DRAFTS[variant];
+  return (
+    <dl className="box criteria">
+      <dt>Memenuhi jika</dt><dd>{control.pass_if}</dd>
+      <dt>Tidak memenuhi jika</dt><dd>{control.fail_if}</dd>
+      {control.minimum_by_package && <><dt>Angka untuk {paket ?? "paket klien"}</dt><dd>{!minimum || minimum === "Tidak disebut" ? "Tidak disebut. Tanya Lead" : minimum}</dd></>}
+    </dl>
+  );
+}
+
+function Rule({ data, view: { control }, open }: { data: AuditData; view: ControlView; open: boolean }) {
+  const { audit, library, ctx } = data;
+  const key = articleKey(library, audit.profile, control);
+  const validation = ctx.validations[key];
+  const { paket } = visibleProfile(library, audit.profile).answers;
+  const minimum = control.minimum_by_package && paket ? control.minimum_by_package[paket] : "";
+  const samples = DRAFTS[key.endsWith(":non-pjp") ? `${control.id}:non-pjp` : control.id];
   const docs = control.evidence.map((code) => library.evidence.find((e) => e.code === code)!.name);
   const terms = termsIn([control.title, control.rule_summary, control.pass_if, control.fail_if, control.test_design, control.test_operation, control.common_mistake, control.example_note, minimum ?? "", ...docs].join("\n"));
   return (
-    <section className="rule" aria-label="Aturan">
-      <p>{control.rule_summary}</p>
-      {control.minimum_by_package && <p className="box"><b>Angka untuk {paket ?? "paket klien"}:</b> {!minimum || minimum === "Tidak disebut" ? "Tidak disebut. Tanya Lead" : minimum}</p>}
-      <div className="two">
-        <div className="box"><b>Memenuhi jika</b><p>{control.pass_if}</p></div>
-        <div className="box"><b>Tidak memenuhi jika</b><p>{control.fail_if}</p></div>
-      </div>
-      <p className="muted small">
-        Status pasal: {control.article_status}. {validation ? `Divalidasi ${validation.by}${validation.demo ? " (demo)" : ""}.` : "Belum divalidasi Lead."}
-      </p>
-      {terms.length > 0 && (
-        <details>
-          <summary>Arti Istilah: {terms.map((t) => t.term).join(", ")}</summary>
-          <dl className="terms">
-            {terms.map((t) => <div key={t.term}><dt>{t.term}</dt><dd>{t.meaning}{t.check && <span className="muted"> Belum dicek ke teks resmi.</span>}</dd></div>)}
-          </dl>
-          <p className="muted small">{help.status}. Penjelasan ini bukan bunyi peraturan.</p>
-        </details>
-      )}
+    <>
+      <details open={open}>
+        <summary>Aturan</summary>
+        <p>{control.rule_summary}</p>
+        <p className="muted small">{control.legal_basis} <SourceLink data={data} source={control.source} /></p>
+        <p className="muted small">Status pasal: {control.article_status}. {validation ? `Divalidasi ${validation.by}${validation.demo ? " (demo)" : ""}.` : "Belum divalidasi Lead."}</p>
+      </details>
       <details>
         <summary>Contoh dan Kesalahan Umum</summary>
         <p><b>Kesalahan umum:</b> {control.common_mistake}</p>
         <p><b>Contoh fiktif:</b> {control.example_note}</p>
         {samples && (
           <div className="box">
-            <Badge tone="warning">{drafts.status}</Badge>
+            <Tag tone="warning">{drafts.status}</Tag>
             {Object.entries(samples).map(([verdict, text]) => <p key={verdict}><b>{verdict}:</b> {text}</p>)}
           </div>
         )}
       </details>
-    </section>
+      {terms.length > 0 && (
+        <details>
+          <summary>Arti Istilah</summary>
+          <dl className="terms">
+            {terms.map((t) => <div key={t.term}><dt>{t.term}</dt><dd>{t.meaning}{t.check && <span className="muted"> Belum dicek ke teks resmi.</span>}</dd></div>)}
+          </dl>
+          <p className="muted small">{help.status}. Penjelasan ini bukan bunyi peraturan.</p>
+        </details>
+      )}
+    </>
   );
 }
 
-function Form({ data, view, role, editable, missing, all, hideVerdict, run, onFinding }: { data: AuditData; view: ControlView; role: Role; editable: boolean; missing: string[]; /** Show every step at once. */ all: boolean; hideVerdict: boolean; run: Run; onFinding: () => void }) {
+function Form({ data, view, role, editable, hideVerdict, run, onFinding }: { data: AuditData; view: ControlView; role: Role; editable: boolean; hideVerdict: boolean; run: Run; onFinding: () => void }) {
   const { audit, library } = data;
   const { control, work } = view;
   const save = (patch: WorkPatch) => run({ type: "setWork", auditId: audit.id, controlId: control.id, patch });
@@ -201,60 +199,47 @@ function Form({ data, view, role, editable, missing, all, hideVerdict, run, onFi
   const verdicts = options.verdict as Verdict[];
   const fitting = work.design && work.operation ? verdicts.filter((v) => !verdictConflict(work, v) && v !== "Tidak berlaku" && !(work.operation === "Tidak diuji" && v === "Memenuhi" && audit.profile.tingkat !== "Uji desain saja")) : [];
   const tested = !!work.operation && work.operation !== "Tidak diuji";
-  const needsReason = work.verdict === "Bukti belum cukup" || work.verdict === "Tidak berlaku";
-  const sampled = !!control.sample_frequency && tested;
-  const lacks = (part: string) => missing.some((m) => m.includes(part));
-  const steps = [["Bukti", !lacks("bukti")], ["Desain", !!work.design], ["Pelaksanaan", !!work.operation], ...(sampled ? [["Sampel", !lacks("sampel")]] : []), ["Fakta", !lacks("fakta")], ["Putusan", !lacks("putusan") && !!work.verdict]] as [string, boolean][];
-  const stepOf = useSteps(steps.map(([, done]) => done), { all, start: 0 });
-  const step = (name: string, filled: string | null = "") => {
-    const index = steps.findIndex(([n]) => n === name);
-    return { title: `${index + 1}. ${name}`, done: steps[index][1], className: "question", ...stepOf(name, index, !!filled) };
-  };
+  const finding = audit.findings[control.id];
 
   return (
     <>
-      <Step id="q-evidence" {...step("Bukti")}>
-        <p className="muted">{editable ? "Tempel tautan ke dokumen klien, misalnya di Google Drive atau SharePoint. File tidak diunggah ke sini." : "Tautan ke dokumen klien. File disimpan di luar aplikasi ini."}</p>
+      <section className="question" aria-labelledby="q-docs">
+        <h3 id="q-docs">Dokumen klien</h3>
         {control.evidence.map((code) => <EvidenceRow key={code} data={data} code={code} role={role} editable={editable} />)}
-      </Step>
-      <Step id="q-design" {...step("Desain", work.design)}>
-        <p className="muted">{control.test_design}</p>
-        <Choices label="Hasil desain" options={options.design} value={work.design} disabled={!editable} onPick={(design) => void save({ design: design as typeof work.design })} />
-      </Step>
-      <Step id="q-operation" {...step("Pelaksanaan", work.operation)}>
-        <p className="muted">{control.test_operation}</p>
-        <Choices label="Hasil pelaksanaan" options={options.operation} value={work.operation} disabled={!editable} onPick={(operation) => void save({ operation: operation as typeof work.operation })} />
-      </Step>
-      {sampled && <Step id="q-sample" {...step("Sampel")}><SampleFields data={data} view={view} frequency={control.sample_frequency!} editable={editable} save={save} /></Step>}
-      <Step id="q-facts" {...step("Fakta", work.facts)}>
+      </section>
+      <Select label="Desain: apakah aturannya sudah benar?" hint={control.test_design} options={options.design as Design[]} value={work.design} disabled={!editable} onPick={(design) => void save({ design })} />
+      <Select label="Pelaksanaan: apakah benar dijalankan?" hint={control.test_operation} options={options.operation as Operation[]} value={work.operation} disabled={!editable} onPick={(operation) => void save({ operation })} />
+      {control.sample_frequency && tested && <SampleFields data={data} view={view} frequency={control.sample_frequency} editable={editable} save={save} />}
+      <div className="question">
+        <AutoField label="Fakta: apa yang Anda temukan?" hint="Tulis yang dicek, jumlahnya, hasilnya, dan pengecualiannya." multiline value={work.facts} disabled={!editable} placeholder={FACTS_TEMPLATE} save={(facts) => save({ facts })} />
         {editable && !work.facts && <FactsHelper save={(facts) => void save({ facts })} />}
-        <AutoField label="Fakta" hideLabel multiline value={work.facts} disabled={!editable} placeholder={FACTS_TEMPLATE} save={(facts) => save({ facts })} />
-      </Step>
+      </div>
+      <Criteria data={data} view={view} />
       {!hideVerdict && (
-        <Step id="q-verdict" {...step("Putusan", work.verdict)}>
-          <Choices label="Putusan" options={verdicts} value={work.verdict} disabled={!editable} onPick={(verdict) => void save({ verdict })} />
-          {fitting.length > 0 && <p className="muted small">Cocok dengan hasil uji: {fitting.join(", ")}. Anda yang memutuskan.</p>}
-          {needsReason && (
-            <AutoField key={work.verdict} label={work.verdict === "Tidak berlaku" ? "Alasan tidak berlaku" : "Batasan: apa yang belum bisa dipastikan?"} value={work.reason} disabled={!editable} save={(reason) => save({ reason })} />
+        <div className="question">
+          <Select label="Putusan: apakah kontrol ini memenuhi?" hint={fitting.length ? `Cocok dengan hasil uji: ${fitting.join(", ")}. Anda yang memutuskan.` : undefined} options={verdicts} value={work.verdict} disabled={!editable} onPick={(verdict) => void save({ verdict })} />
+          {(work.verdict === "Bukti belum cukup" || work.verdict === "Tidak berlaku") && (
+            <AutoField key={work.verdict} label={work.verdict === "Tidak berlaku" ? "Alasan: mengapa tidak berlaku?" : "Batasan: apa yang belum bisa dipastikan?"} value={work.reason} disabled={!editable} save={(reason) => save({ reason })} />
           )}
-          {audit.findings[control.id] && <div className="box small row">
-            <p className="grow"><b>{findingStep(audit.findings[control.id]) === "Draf" ? "Draf temuan dibuat otomatis:" : "Temuan:"}</b> {audit.findings[control.id].condition || "Kondisi mengikuti fakta di atas."}</p>
+          {finding && <div className="box row">
+            <p className="grow">{findingStep(finding) === "Draf" ? "Draf temuan dibuat otomatis." : "Kontrol ini punya temuan."}</p>
             <button type="button" className="btn small" onClick={onFinding}>Buka Temuan</button>
           </div>}
-        </Step>
+        </div>
       )}
     </>
   );
 }
 
-const FACT_PARTS = [["apa", "Apa yang diperiksa"], ["jumlah", "Jumlah"], ["hasil", "Hasilnya"], ["pengecualian", "Pengecualian (atau tidak ada)"]] as const;
+const FACT_PARTS = [["apa", "Apa yang dicek?"], ["jumlah", "Berapa banyak?"], ["hasil", "Apa hasilnya?"], ["pengecualian", "Pengecualian, atau tulis tidak ada"]] as const;
 
 /** Builds the guided sentence. The result stays editable. */
 function FactsHelper({ save }: { save: (facts: string) => void }) {
   const [parts, setParts] = useState({ apa: "", jumlah: "", hasil: "", pengecualian: "" });
   const full = Object.values(parts).every((p) => p.trim());
   return (
-    <div className="box facts-helper">
+    <details className="facts-helper">
+      <summary>Bantu Susun Kalimat</summary>
       <div className="two">
         {FACT_PARTS.map(([key, label]) => (
           <label className="field" key={key}><span>{label}</span>
@@ -263,7 +248,7 @@ function FactsHelper({ save }: { save: (facts: string) => void }) {
         ))}
       </div>
       <button type="button" className="btn small" disabled={!full} onClick={() => save(`Saya memeriksa ${parts.apa.trim()}, ${parts.jumlah.trim()}, hasilnya ${parts.hasil.trim()}, pengecualian ${parts.pengecualian.trim()}.`)}>Susun Kalimat</button>
-    </div>
+    </details>
   );
 }
 
@@ -278,16 +263,17 @@ function SampleFields({ data, view, frequency, editable, save }: { data: AuditDa
     <AutoField label={label} type="number" value={sample[key]?.toString() ?? ""} disabled={!editable} save={(v) => save({ sample: { [key]: v === "" ? null : Number(v) } })} />
   );
   return (
-    <>
-      <p className="muted">Minimum {minimum} item ({frequency}, risiko {high ? "tinggi" : "normal"}). Anda yang memilih sampel, bukan klien.</p>
-      <div className="three">{number("population", "Jumlah populasi")}{number("tested", "Diuji")}{number("failed", "Gagal")}</div>
-      <label className="check"><input type="checkbox" checked={sample.populationComplete} disabled={!editable} onChange={(e) => void save({ sample: { populationComplete: e.target.checked } })} /> Populasi sudah dipastikan lengkap</label>
+    <section className="question" aria-labelledby="q-sample">
+      <h3 id="q-sample">Sampel: berapa yang Anda cek?</h3>
+      <p className="muted small">Minimal {minimum} item ({frequency}, risiko {high ? "tinggi" : "normal"}). Anda yang memilih sampel, bukan klien.</p>
+      <div className="three">{number("population", "Total data")}{number("tested", "Dicek")}{number("failed", "Gagal")}</div>
+      <label className="check"><input type="checkbox" checked={sample.populationComplete} disabled={!editable} onChange={(e) => void save({ sample: { populationComplete: e.target.checked } })} /> Daftar dari klien sudah lengkap</label>
       <div className="two">
-        <AutoField label="Cara memilih" placeholder="Contoh: acak dari daftar klien" value={sample.method} disabled={!editable} save={(method) => save({ sample: { method } })} />
-        <AutoField label="ID item" placeholder="Contoh: TRX-01, TRX-07" value={sample.items} disabled={!editable} save={(items) => save({ sample: { items } })} />
+        <AutoField label="Cara memilih sampel" placeholder="Contoh: acak" value={sample.method} disabled={!editable} save={(method) => save({ sample: { method } })} />
+        <AutoField label="Nomor yang dicek" placeholder="Contoh: TRX-01, TRX-07" value={sample.items} disabled={!editable} save={(items) => save({ sample: { items } })} />
       </div>
       <p className="small muted">{lacking.length ? `Belum cukup: ${lacking.join(", ")}.` : "Sampel cukup."} {library.sampling.note}</p>
-    </>
+    </section>
   );
 }
 
@@ -350,13 +336,13 @@ function LeadBox({ data, view, run }: { data: AuditData; view: ControlView; run:
   return (
     <>
     {!view.work.handover && !view.work.sent && (
-      <details className="box">
+      <details>
         <summary>Bagi Tugas</summary>
         <p className="muted small">Tidak wajib. Tugas ini muncul paling atas bagi junior. Konsultan tetap bisa mengerjakannya.</p>
         <NoteForm label={ASSIGN} button="Serahkan" onSubmit={(note) => run({ type: "handOver", ...target, note })} />
       </details>
     )}
-    <details className="box">
+    <details>
       <summary>{view.control.sample_frequency || risk ? "Risiko dan Lingkup" : "Lingkup"}{risk ? " (risiko tinggi)" : ""}</summary>
       <div className="two">
         {(view.control.sample_frequency || risk) && (

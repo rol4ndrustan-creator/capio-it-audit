@@ -7,7 +7,7 @@ Do not show this page to the tester. It contains the expected answers. The teste
 ## Setup, for each tester
 
 1. Laptop, a new browser profile, the app running (see `README.md`).
-2. Choose "Contoh SNAP". Keep the role Konsultan and the view Nyaman.
+2. Choose "Contoh SNAP". Keep the role Konsultan and the view Tabel.
 3. Give the tester the case material.
 
 **Say only this:** "Anda konsultan di audit ini. Selesaikan S01, S05, dan S12, lalu kirim ke Lead. Isi dokumennya ada di lembar ini. Tolong bicara sambil bekerja."
@@ -43,6 +43,6 @@ Time shows where people get stuck. It is not a score.
 
 **Pass:** all three sent, with no help on how the app works.
 
-**Ask afterwards:** What was unclear? Did you always know what to do next? Then let them try Ringkas: which view do you prefer?
+**Ask afterwards:** What was unclear? Did you always know what to do next? Then let them try Papan: which view do you prefer?
 
 Use two juniors if possible. The same hesitation twice is a design problem.

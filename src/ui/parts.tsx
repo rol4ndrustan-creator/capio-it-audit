@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import type { Tone } from "./words";
 
 export const Badge = ({ tone, children }: { tone: Tone; children: ReactNode }) => <span className={`badge ${tone}`}>{children}</span>;
@@ -31,6 +31,8 @@ interface AutoFieldProps {
   save: (value: string) => Promise<string | null>;
   multiline?: boolean;
   hideLabel?: boolean;
+  /** One line under the label that says what to write. */
+  hint?: string;
   type?: "text" | "url" | "number" | "date";
   placeholder?: string;
   disabled?: boolean;
@@ -41,9 +43,11 @@ interface AutoFieldProps {
 const SAVE_DELAY = 400;
 
 /** A text field that saves by itself: shortly after typing stops, on blur, and when it leaves the page. */
-export function AutoField({ label, value, save, multiline, hideLabel, type = "text", placeholder, disabled, list, className = "" }: AutoFieldProps) {
+export function AutoField({ label, value, save, multiline, hideLabel, hint, type = "text", placeholder, disabled, list, className = "" }: AutoFieldProps) {
   const [draft, setDraft] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [saved, setSaved] = useState(false);
+  const id = useId();
   const pending = useRef<{ timer: number; run: () => void } | null>(null);
 
   const flush = () => pending.current?.run();
@@ -60,12 +64,14 @@ export function AutoField({ label, value, save, multiline, hideLabel, type = "te
   const change = (next: string) => {
     setDraft(next);
     setError(null);
+    setSaved(false);
     if (pending.current) window.clearTimeout(pending.current.timer);
     const run = () => {
       if (pending.current) window.clearTimeout(pending.current.timer);
       pending.current = null;
       void save(next).then((message) => {
         setError(message);
+        setSaved(!message);
         // Show the saved value again, unless the user has typed on.
         if (!message) setDraft((d) => (d === next ? null : d));
       });
@@ -76,18 +82,37 @@ export function AutoField({ label, value, save, multiline, hideLabel, type = "te
   };
 
   const field = {
-    value: draft ?? value, placeholder, disabled, onBlur: flush, "aria-label": hideLabel ? label : undefined, "aria-invalid": error ? true : undefined,
+    id, value: draft ?? value, placeholder, disabled, onBlur: flush, "aria-label": hideLabel ? label : undefined, "aria-invalid": error ? true : undefined,
+    "aria-describedby": hint ? `${id}-hint` : undefined,
   };
   return (
-    <label className={`field ${className}`}>
-      {!hideLabel && <span>{label}</span>}
+    <div className={`field ${className}`}>
+      {!hideLabel && <label htmlFor={id}>{label}</label>}
+      {hint && <span className="muted small" id={`${id}-hint`}>{hint}</span>}
       {multiline ? (
         <textarea {...field} rows={4} onChange={(e) => change(e.target.value)} />
       ) : (
         <input {...field} type={type} list={list} min={type === "number" ? 0 : undefined} onChange={(e) => change(e.target.value)} />
       )}
-      {error && <span className="error" role="alert">{error}</span>}
-    </label>
+      {error ? <span className="error" role="alert">{error}</span> : saved && <span className="saved" role="status">Tersimpan</span>}
+    </div>
+  );
+}
+
+/** One question with a short list of answers. */
+export function Select<T extends string>({ label, hint, options, words, value, onPick, disabled }: {
+  label: string; hint?: string; options: readonly T[]; words?: Partial<Record<T, string>>; value: T | ""; onPick: (value: T | "") => void; disabled?: boolean;
+}) {
+  const id = useId();
+  return (
+    <div className="field">
+      <label htmlFor={id}>{label}</label>
+      {hint && <span className="muted small" id={`${id}-hint`}>{hint}</span>}
+      <select id={id} value={value} disabled={disabled} data-empty={!value || undefined} aria-describedby={hint ? `${id}-hint` : undefined} onChange={(e) => onPick(e.target.value as T | "")}>
+        <option value="">Pilih</option>
+        {options.map((o) => <option key={o} value={o}>{words?.[o] ?? o}</option>)}
+      </select>
+    </div>
   );
 }
 
@@ -147,6 +172,34 @@ export function Dialog({ labelledBy, onClose, children }: { labelledBy: string; 
     </dialog>
   );
 }
+
+/**
+ * Details open in this panel on the right, and the list stays beside it. On a phone it fills the screen.
+ * It takes the focus when it opens and when `subject` changes from inside it, and gives it back when it closes.
+ */
+export function SidePanel({ labelledBy, subject, onClose, children }: { labelledBy: string; subject: string; onClose: () => void; children: ReactNode }) {
+  const ref = useRef<HTMLElement>(null);
+  const opener = useRef<Element | null>(null);
+  useEffect(() => {
+    opener.current = document.activeElement;
+    return () => { if (opener.current instanceof HTMLElement && opener.current.isConnected) opener.current.focus({ preventScroll: true }); };
+  }, []);
+  useEffect(() => ref.current?.focus({ preventScroll: true }), [subject]);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape" && !document.querySelector("dialog[open]")) onClose(); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+  return <aside ref={ref} className="side" aria-labelledby={labelledBy} tabIndex={-1}>{children}</aside>;
+}
+
+export const PanelHead = ({ id, meta, title, onClose, children }: { id: string; meta: ReactNode; title: string; onClose: () => void; children?: ReactNode }) => (
+  <div className="panel-head">
+    <div className="row nowrap"><p className="row tight grow muted small">{meta}</p><button type="button" className="link quiet" onClick={onClose}>Tutup</button></div>
+    <h2 id={id}>{title}</h2>
+    {children}
+  </div>
+);
 
 /** One text answer with a button, for notes and reasons. */
 export function NoteForm({ label, button, onSubmit, onCancel }: {

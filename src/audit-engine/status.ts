@@ -1,7 +1,7 @@
 import { evidenceOf, isLinked, isSah } from "./evidence";
 import { EMPTY_SAMPLE, sampleProblems } from "./sampling";
 import { articleKey, effectiveControl, isDesignOnly, profileProblems, ruleScope } from "./scope";
-import type { Role, Audit, Control, EngineContext, Verdict, Work } from "./types";
+import type { Audit, Control, EngineContext, Verdict, Work } from "./types";
 
 export const EMPTY_WORK: Work = {
   design: "", operation: "", sample: EMPTY_SAMPLE, facts: "", verdict: "", reason: "", articleRead: null, sent: null,
@@ -118,7 +118,7 @@ export function missingItems(ctx: EngineContext, audit: Audit, control: Control)
   const designOnly = isDesignOnly(ctx.library, audit.profile);
   const tested = !!w.operation && w.operation !== "Tidak diuji";
   const records = control.evidence.map((code) => evidenceOf(ctx.evidence, code));
-  if (records.some((r) => (isLinked(r) ? !isSah(r) : w.verdict !== "Bukti belum cukup"))) out.push("bukti diterima");
+  if (records.some((r) => (isLinked(r) ? !isSah(r) : w.verdict !== "Bukti belum cukup"))) out.push("dokumen diterima");
   if (!w.design) out.push("desain");
   if (!w.operation) out.push("pelaksanaan");
   if (designOnly && tested) out.push("pelaksanaan harus Tidak diuji");
@@ -153,29 +153,4 @@ export function controlViews(ctx: EngineContext, audit: Audit, controls: Control
     return { control, work, status, group: statusGroup(status, work), sahCount: control.evidence.filter((c) => isSah(evidenceOf(ctx.evidence, c))).length,
       arrivedCount: control.evidence.filter((c) => isLinked(evidenceOf(ctx.evidence, c))).length };
   });
-}
-
-export interface NextControl {
-  id: string;
-  reason: string;
-}
-
-/** The most useful control to open next: returned, in progress, ready to test, evidence waiting for a check, then the rest. Controls marked for later come last. A junior starts with what was set aside for them; the consultant skips it. */
-export function nextControl(views: ControlView[], role: Role = "Konsultan"): NextControl | null {
-  const unsent = views.filter((v) => ["Dikembalikan", "Sedang dikerjakan", "Belum mulai"].includes(v.group));
-  const mine = role === "Junior" ? unsent.find((v) => v.work.handover && !v.work.later) : undefined;
-  if (mine) return { id: mine.control.id, reason: "Diserahkan kepada Anda" };
-  const open = unsent.filter((v) => !v.work.handover);
-  const pick = (reason: string, test: (v: ControlView) => boolean) => {
-    const hit = open.find((v) => test(v));
-    return hit ? { id: hit.control.id, reason } : null;
-  };
-  return (
-    pick("Dikembalikan oleh Lead", (v) => v.group === "Dikembalikan") ??
-    pick("Belum selesai", (v) => v.group === "Sedang dikerjakan" && !v.work.later) ??
-    pick("Semua bukti sudah diterima", (v) => !v.work.later && v.sahCount === v.control.evidence.length) ??
-    pick("Bukti sudah masuk, siap dicek", (v) => !v.work.later && v.arrivedCount === v.control.evidence.length) ??
-    pick("Bukti masih perlu dilengkapi", (v) => !v.work.later) ??
-    pick("Ditandai nanti", () => true)
-  );
 }

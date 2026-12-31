@@ -1,4 +1,4 @@
-import "@fontsource-variable/plus-jakarta-sans";
+import "@fontsource-variable/inter";
 import "./tokens.css";
 import "./app.css";
 import type { Metadata } from "next";

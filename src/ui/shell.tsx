@@ -5,7 +5,6 @@ import type { ReactNode } from "react";
 import logo from "../../public/mascots/capio-logo.jpeg";
 import { totalXp, type Role } from "@/audit-engine";
 import { TEAM } from "./demo";
-import { Badge } from "./parts";
 import { ROLES, useRole, type AuditData } from "./store";
 import { ROLE_HELP } from "./words";
 
@@ -15,8 +14,8 @@ export function Header({ title, subtitle, data, children }: { title: string; sub
     <header className="header">
       <Link href="/" aria-label="Daftar Audit"><Image src={logo} alt="Capio" width={96} height={32} priority /></Link>
       <div className="grow"><h1>{title}</h1>{subtitle && <p className="muted small">{subtitle}</p>}</div>
-      <Badge tone="warning">Data fiktif</Badge>
       {children}
+      <span className="muted small">Data fiktif</span>
       <details className="menu">
         <summary>{TEAM[role]} · {role}</summary>
         <div className="menu-body">

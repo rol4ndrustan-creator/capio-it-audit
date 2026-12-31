@@ -1,6 +1,7 @@
-/* Capio Blue tokens, from docs/capio-blue.md. The only file with raw colours, radii and font values. */
+/* Capio Blue colours, from docs/capio-blue.md. Font, sizes and radii differ on purpose: the user approved Inter 13 and flatter shapes
+   for this app (docs/wireframes/board-options.html). The only file with raw colours, radii and font values. */
 :root {
-  --font: "Plus Jakarta Sans Variable", system-ui, sans-serif;
+  --font: "Inter Variable", system-ui, sans-serif;
   --primary: #2454e0;
   --primary-hover: #1c42c2;
   --primary-deep: #1c379c;
@@ -28,16 +29,17 @@
   --teal: #0e6b66;
   --teal-soft: #e2f4f2;
   --scrim: rgb(20 22 27 / 0.4);
-  --shadow-card: 0 1px 2px rgb(20 22 27 / 0.04), 0 4px 16px -6px rgb(20 22 27 / 0.06);
+  --shadow-panel: -8px 0 24px -12px rgb(20 22 27 / 0.16);
   --shadow-dialog: 0 12px 32px -8px rgb(20 22 27 / 0.18);
-  --radius-card: 20px;
-  --radius-dialog: 28px;
-  --radius-field: 12px;
-  --radius-badge: 8px;
+  --radius-card: 10px;
+  --radius-dialog: 12px;
+  --radius-field: 6px;
+  --radius-badge: 6px;
   --radius-pill: 999px;
-  --text-title: 600 22px/30px var(--font);
-  --text-heading: 600 17px/24px var(--font);
-  --text-body: 400 14px/20px var(--font);
-  --text-small: 400 12.5px/18px var(--font);
-  --text-overline: 400 11px/16px var(--font);
+  --text-title: 600 16px/22px var(--font);
+  --text-heading: 600 14px/20px var(--font);
+  --text-body: 400 13px/20px var(--font);
+  --text-small: 400 12px/17px var(--font);
+  /* Phones zoom in on a field with smaller text. */
+  --text-touch: 400 16px/22px var(--font);
 }

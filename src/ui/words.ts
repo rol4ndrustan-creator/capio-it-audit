@@ -1,13 +1,21 @@
-import type { ClientStatus, ControlLabel, EvidenceStatus, FindingStatus, FindingStep, Level, Role, StatusGroup, Verdict } from "@/audit-engine";
+import type { ClientStatus, ControlState, DocumentState, EvidenceStatus, FindingState, FindingStatus, FindingStep, Level, Role, StatusGroup, Verdict } from "@/audit-engine";
 
 export type Tone = "neutral" | "info" | "warning" | "danger" | "success" | "violet" | "orange" | "teal";
 
 export const STATUS_TONE: Record<StatusGroup, Tone> = {
   "Belum mulai": "neutral", "Sedang dikerjakan": "info", "Menunggu Lead": "warning", Dikembalikan: "danger", Lengkap: "success", "Di luar lingkup": "neutral",
 };
-/** Marks for the small tiles, so status never depends on colour alone. */
-export const STATUS_MARK: Record<StatusGroup, string> = {
-  "Belum mulai": "", "Sedang dikerjakan": "•", "Menunggu Lead": "→", Dikembalikan: "↩", Lengkap: "✓", "Di luar lingkup": "",
+/** The Excel file uses the same words as the table. */
+export const STATUS_WORD: Record<StatusGroup, string> = { "Belum mulai": "Belum mulai", "Sedang dikerjakan": "Belum selesai", "Menunggu Lead": "Menunggu Lead", Dikembalikan: "Dikembalikan", Lengkap: "Disetujui", "Di luar lingkup": "Di luar lingkup" };
+export const CONTROL_TONE: Record<ControlState, Tone> = {
+  Pertanyaan: "warning", "Perlu disetujui": "info", Dikembalikan: "danger", "Tugas Anda": "info", "Belum selesai": "warning", "Siap dicek": "info", Nanti: "neutral",
+  "Menunggu klien": "neutral", "Dokumen belum diminta": "neutral", "Menunggu jawaban": "neutral", "Dikerjakan junior": "neutral", "Sedang diuji": "neutral", "Belum diuji": "neutral", "Menunggu Lead": "neutral", Disetujui: "success",
+};
+export const DOCUMENT_TONE: Record<DocumentState, Tone> = {
+  "Klien: tidak ada": "warning", "Perlu dicek": "info", "Belum diminta": "warning", "Perlu diperbaiki": "danger", "Lewat batas": "danger", "Menunggu klien": "neutral", Diterima: "success", "Tidak ada": "success",
+};
+export const FINDING_STATE_TONE: Record<FindingState, Tone> = {
+  "Tidak cocok lagi": "danger", Dikembalikan: "danger", Draf: "warning", "Perlu dirilis": "info", "Perlu diverifikasi": "info", "Menunggu Lead": "neutral", "Menunggu tanggapan": "neutral", "Sedang diperbaiki": "neutral", Ditutup: "success",
 };
 export const VERDICT_TONE: Record<Verdict, Tone> = {
   Memenuhi: "success", "Memenuhi sebagian": "warning", "Bukti belum cukup": "warning", "Tidak memenuhi": "danger", "Tidak berlaku": "neutral",
@@ -15,7 +23,7 @@ export const VERDICT_TONE: Record<Verdict, Tone> = {
 /** The library says "Diterima" for received; the interface keeps that word for accepted. */
 export const EVIDENCE_WORD: Record<EvidenceStatus, { word: string; tone: Tone }> = {
   "Belum diterima": { word: "Belum dikirim", tone: "neutral" },
-  Diterima: { word: "Sedang dicek", tone: "warning" },
+  Diterima: { word: "Perlu dicek", tone: "info" },
   "Perlu klarifikasi": { word: "Perlu diperbaiki", tone: "danger" },
   Valid: { word: "Diterima", tone: "success" },
   "Tidak ada (dikonfirmasi klien)": { word: "Tidak ada (dikonfirmasi klien)", tone: "neutral" },
@@ -43,9 +51,10 @@ export const ROLE_HELP: Record<Role, string> = {
   Admin: "Mengisi libur resmi di halaman Kalender. Hanya melihat isi audit, tidak bisa mengubahnya.",
   Penandatangan: "Menyetujui laporan setelah Lead dan QA. Hanya melihat isi audit, tidak bisa mengubahnya.",
 };
-export const LABEL_TONE: Record<ControlLabel, Tone> = { Wajib: "violet", Bersyarat: "orange", "Praktik baik": "teal", "Pasal belum dicek": "warning" };
 
 export const formatDate = (iso: string) =>
   new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Jakarta" }).format(new Date(iso));
+/** "6 Jan", for lists. */
+export const formatDay = (iso: string) => new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "short", timeZone: "Asia/Jakarta" }).format(new Date(iso));
 export const formatTime = (iso: string) =>
   `${formatDate(iso)}, ${new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" }).format(new Date(iso))}`;

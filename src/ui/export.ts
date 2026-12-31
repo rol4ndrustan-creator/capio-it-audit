@@ -4,7 +4,7 @@ import {
 } from "@/audit-engine";
 import { download } from "./download";
 import { auditLog, type AuditData } from "./store";
-import { DECISION_TONE, EVIDENCE_WORD, FINDING_TONE, FINDING_WORD, formatTime, LEVEL_TONE, LEVEL_WORD, STATUS_TONE, VERDICT_TONE, type Tone } from "./words";
+import { DECISION_TONE, EVIDENCE_WORD, FINDING_TONE, FINDING_WORD, formatTime, LEVEL_TONE, LEVEL_WORD, STATUS_TONE, STATUS_WORD, VERDICT_TONE, type Tone } from "./words";
 
 /** Text and fill per tone, read from the design tokens. */
 export type Palette = Record<Tone | "header", { text: string; fill: string }>;
@@ -59,7 +59,7 @@ export function checklistSheets({ audit, library, ctx, views }: AuditData, expor
     [text("Bukti diterima"), text(`${codes.filter((c) => EVIDENCE_WORD[evidenceOf(ctx.evidence, c).status].word === "Diterima").length} dari ${codes.length}`)],
     [],
     [head("Status"), head("Jumlah")],
-    ...STATUSES.map((s): Row => [tone(s, STATUS_TONE[s]), number(s === "Di luar lingkup" ? removed.length : count((v) => v.group === s))]),
+    ...STATUSES.map((s): Row => [tone(STATUS_WORD[s], STATUS_TONE[s]), number(s === "Di luar lingkup" ? removed.length : count((v) => v.group === s))]),
     [],
     [head("Putusan"), head("Jumlah")],
     ...VERDICTS.map((x): Row => [tone(x, VERDICT_TONE[x]), number(count((v) => v.work.verdict === x))]),
@@ -76,7 +76,7 @@ export function checklistSheets({ audit, library, ctx, views }: AuditData, expor
     ["Kode", 8], ["Sesi", 22], ["Kontrol", 48], ["Pasal", 40], ["Label", 13], ["Status", 18], ["Langkah Berikutnya", 38], ["Putusan", 18], ["Bukti Diterima", 10], ["Bukti Diperlukan", 11], ["Dikirim ke Lead", 17], ["Disetujui Oleh", 18], ["Tanggal Disetujui", 17],
   ], [
     ...views.map(({ control: c, work: w, status, group, sahCount }): Row => [
-      bold(c.id), text(session(c)), text(c.title), text(c.legal_basis), text(c.label), tone(group, STATUS_TONE[group]), text(group === "Lengkap" ? "" : status.message),
+      bold(c.id), text(session(c)), text(c.title), text(c.legal_basis), text(c.label), tone(STATUS_WORD[group], STATUS_TONE[group]), text(group === "Lengkap" ? "" : status.message),
       w.verdict ? tone(w.verdict, VERDICT_TONE[w.verdict]) : null, number(sahCount), number(c.evidence.length), moment(w.sent), text(w.approval?.by ?? ""), moment(w.approval),
     ]),
     ...removed.map((c): Row => [
@@ -96,7 +96,7 @@ export function checklistSheets({ audit, library, ctx, views }: AuditData, expor
     const f = audit.findings[c.id];
     const sampled = !!c.sample_frequency;
     return [
-      bold(c.id), text(c.title), tone(group, STATUS_TONE[group]), text(c.legal_basis), text(c.rule_summary), text(c.pass_if), text(c.fail_if),
+      bold(c.id), text(c.title), tone(STATUS_WORD[group], STATUS_TONE[group]), text(c.legal_basis), text(c.rule_summary), text(c.pass_if), text(c.fail_if),
       text(`${c.article_status}. ${validation ? `Divalidasi ${validation.by}${validation.demo ? " (demo)" : ""}.` : "Belum divalidasi Lead."}`),
       text(c.evidence.map((e) => `${e} ${names.get(e)} (${EVIDENCE_WORD[evidenceOf(ctx.evidence, e).status].word})`).join("\n")),
       text(c.test_design), text(w.design), text(c.test_operation), text(w.operation),

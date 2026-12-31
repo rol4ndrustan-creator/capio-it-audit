@@ -34,6 +34,17 @@ Scope from `PROMPT.md` section 11, phase 2. Started at the owner's request on 29
 - **Filters and downloads are in two small menus.** The compact view keeps them in one row.
 - **A first visit has one blue button,** a role choice and three lines on how it works.
 
+## Table, board and side panel (replaces the section above where they differ)
+
+The owner still found the screens intimidating and approved the table and the board in `docs/wireframes/board-options.html`.
+
+- **Three columns, most urgent first:** Kerjakan, Menunggu, Selesai (`src/audit-engine/board.ts`). The column holds the work of the person looking, so the Lead sees other items than the consultant. Only Kerjakan is open at the start. Nothing can be dragged: an item moves when it is sent or approved.
+- **Tabel and Papan show the same items.** They replace Nyaman and Ringkas. "Buka Semua" opens every part.
+- **Details open in a panel on the right** and the list stays beside it. On a phone the panel fills the screen and Back closes it. The open item is in the address, so a reload keeps it.
+- **One form, no steps.** Every field is a question. The criteria stand above the verdict, word for word. Rule, terms, samples and history are folded; the rule is open for the Lead.
+- **Documents are requested per session,** each with its own deadline. The client sees the nearest date first.
+- **Font, sizes and radii leave Capio Blue on purpose:** Inter 13 and flatter shapes. Colours stay Capio Blue. Fields use 16px on phones, because phones zoom in on smaller ones.
+
 ## Report outline
 
 - **The AI file follows Capio's report template BI-02** (`src/audit-engine/report.ts`, `src/ui/report-pack.ts`): same chapters, numbers and tables. The template itself is not in this public repository. Its fixed sentences are marked "[SALIN DARI TEMPLATE]", so attach the template together with the file.

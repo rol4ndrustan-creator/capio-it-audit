@@ -58,7 +58,8 @@ export type Action =
   | { type: "ask"; auditId: string; controlId: string; text: string }
   | { type: "answer"; auditId: string; controlId: string; text: string }
   | { type: "setEvidence"; auditId: string; code: string; patch: EvidencePatch }
-  | { type: "requestEvidence"; auditId: string; due: string }
+  /** Without codes, asks for everything that is still open. */
+  | { type: "requestEvidence"; auditId: string; due: string; codes?: string[] }
   | { type: "send"; auditId: string; controlId: string }
   | { type: "readArticle"; auditId: string; controlId: string }
   /** demo marks a validation that was not a real reading of the article. It never replaces an existing one. */
@@ -397,7 +398,7 @@ function change(
       let n = 0;
       for (const code of new Set(activeControls(library, audit).flatMap((c) => c.evidence))) {
         const e = map[code] ?? NO_EVIDENCE;
-        if (e.requested) continue;
+        if (e.requested || (action.codes && !action.codes.includes(code))) continue;
         map[code] = { ...e, requested: stamp, due: e.due || action.due };
         n++;
       }

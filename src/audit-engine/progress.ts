@@ -2,7 +2,8 @@ import { evidenceOf, isSah, requestedEvidence } from "./evidence";
 import { pendingQaChecks, readyForQa } from "./decisions";
 import { findingProblems, findingStep, isObsolete } from "./findings";
 import { profileProblems } from "./scope";
-import { nextControl, type ControlView } from "./status";
+import { nextControl } from "./board";
+import type { ControlView } from "./status";
 import type { Audit, EngineContext, Role } from "./types";
 
 export type StageKey = "profil" | "bukti" | "kontrol" | "temuan" | "rilis";
@@ -11,6 +12,8 @@ export interface Stage {
   name: string;
   /** Where this stage stands, in a few words. */
   note: string;
+  /** The same as a short count, for the tabs. */
+  count: string;
   done: boolean;
 }
 
@@ -27,12 +30,12 @@ export function stages(ctx: EngineContext, audit: Audit, views: ControlView[]): 
   const checks = ctx.library.qa_checks.length;
   const profile = !profileProblems(ctx.library, audit).length;
   return [
-    { key: "profil", name: "Profil Audit", note: profile ? "Selesai" : "Belum selesai", done: profile },
+    { key: "profil", name: "Profil Audit", note: profile ? "Selesai" : "Belum selesai", count: "", done: profile },
     // An approved control may rest on a document that never came, with a limitation. Then nothing is left to collect.
-    { key: "bukti", name: "Bukti", note: `${accepted} dari ${codes.length} diterima`, done: controlsDone || (codes.length > 0 && accepted === codes.length) },
-    { key: "kontrol", name: "Kontrol", note: `${approved} dari ${views.length} disetujui`, done: controlsDone },
-    { key: "temuan", name: "Temuan", note: findings.length ? `${released} dari ${findings.length} dirilis` : "Belum ada temuan", done: controlsDone && findings.every((f) => f.finding.released && !findingProblems(f.finding).length) },
-    { key: "rilis", name: "QA dan Rilis", note: audit.release.issued ? "Laporan terbit" : `${checks - pendingQaChecks(ctx, audit).length} dari ${checks} dicek`, done: !!audit.release.issued },
+    { key: "bukti", name: "Dokumen", note: `${accepted} dari ${codes.length} diterima`, count: `${accepted}/${codes.length}`, done: controlsDone || (codes.length > 0 && accepted === codes.length) },
+    { key: "kontrol", name: "Kontrol", note: `${approved} dari ${views.length} disetujui`, count: `${approved}/${views.length}`, done: controlsDone },
+    { key: "temuan", name: "Temuan", note: findings.length ? `${released} dari ${findings.length} dirilis` : "Belum ada temuan", count: findings.length ? `${released}/${findings.length}` : "", done: controlsDone && findings.every((f) => f.finding.released && !findingProblems(f.finding).length) },
+    { key: "rilis", name: "QA dan Rilis", note: audit.release.issued ? "Laporan terbit" : `${checks - pendingQaChecks(ctx, audit).length} dari ${checks} dicek`, count: audit.release.issued ? "" : `${checks - pendingQaChecks(ctx, audit).length}/${checks}`, done: !!audit.release.issued },
   ];
 }
 
@@ -73,7 +76,7 @@ export function nextStep(ctx: EngineContext, audit: Audit, views: ControlView[],
   const queue = leadQueue(audit, views);
 
   if (role === "Konsultan" || role === "Junior") {
-    const control = nextControl(views, role);
+    const control = nextControl(views, role, { highRisk: audit.highRisk, evidence: ctx.evidence });
     if (control) return { open: { kind: "control", id: control.id }, label: `Lanjutkan ${control.id}`, reason: control.reason };
     const findings = findingsOf(audit, views).filter((f) => !isObsolete(audit, f.view.control.id));
     const toWrite = findings.find((f) => findingStep(f.finding) === "Dikembalikan") ?? findings.find((f) => findingStep(f.finding) === "Draf");

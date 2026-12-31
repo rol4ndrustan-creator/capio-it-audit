@@ -2,28 +2,32 @@
 import Link from "next/link";
 import { useState } from "react";
 import {
-  addDays, can, evidenceOf, isFinished, isObsolete, isSah, jakartaDate, nextControl, profileProblems, leadQueue, requestedEvidence, type ControlView, type Role, type StatusGroup,
+  addDays, can, controlPlan, documentPlan, evidenceOf, findingPlan, isSah, jakartaDate, leadQueue, profileProblems, requestedEvidence, unrequestedBySession,
+  type Column, type ControlState, type Role,
 } from "@/audit-engine";
 import { ControlPanel } from "./control-panel";
 import { TEAM } from "./demo";
-import { FindingDialog, FindingRow } from "./finding-panel";
 import { EvidenceRow } from "./evidence-row";
 import { downloadChecklist } from "./export";
-import { AutoField, Badge, Bar, Dialog, Menu, Notice } from "./parts";
+import { FindingPanel } from "./finding-panel";
+import { AutoField, Bar, Dialog, Menu, Notice, PanelHead, SidePanel } from "./parts";
+import { usePlace } from "./place";
 import { ProfileForm } from "./profile-form";
 import { ReportPackDialog } from "./report-pack-panel";
 import { Header } from "./shell";
 import { NextStepButton, StageNav, type Tab } from "./stages";
-import { dispatch, useAudit, useMedia, usePref, useRole, useWorkspace, type AuditData } from "./store";
-import { formatDate, STATUS_MARK, STATUS_TONE, VERDICT_TONE } from "./words";
+import { dispatch, useAudit, usePref, useRole, useWorkspace, type AuditData } from "./store";
+import { CONTROL_TONE, DOCUMENT_TONE, FINDING_STATE_TONE, formatDate, formatDay, LEVEL_WORD } from "./words";
+import { WorkView, type Item, type ItemGroup } from "./work-view";
 
-const FILTERS: StatusGroup[] = ["Belum mulai", "Sedang dikerjakan", "Dikembalikan", "Menunggu Lead", "Lengkap"];
 const LABELS = ["Wajib", "Bersyarat", "Praktik baik", "Pasal belum dicek"];
-type Grouping = "sesi" | "aturan" | "status";
+const SEARCH = { kontrol: "Cari kontrol atau pasal", bukti: "Cari dokumen", temuan: "Cari temuan" };
 
-const counts = (views: ControlView[]) => ({
-  approved: views.filter((v) => v.group === "Lengkap").length, finished: views.filter((v) => isFinished(v.group)).length, total: views.length,
-});
+/** Column names per person: the first one always holds their own work. */
+const COLUMNS = (role: Role): [Column, string][] =>
+  role === "Lead" ? [["todo", "Perlu Anda Tinjau"], ["waiting", "Masih Dikerjakan Tim"], ["done", "Selesai"]]
+  : role === "Konsultan" || role === "Junior" ? [["todo", "Kerjakan"], ["waiting", "Menunggu"], ["done", "Selesai"]]
+  : [["todo", "Dikerjakan Tim"], ["waiting", "Menunggu"], ["done", "Selesai"]];
 
 export function AuditPage({ id }: { id: string }) {
   const { status, data } = useAudit(id);
@@ -31,280 +35,224 @@ export function AuditPage({ id }: { id: string }) {
 }
 
 function Checklist({ data }: { data: AuditData }) {
-  const { audit, library, ctx } = data;
+  const { audit, library, ctx, views } = data;
   const [role] = useRole();
-  const [density, setDensity] = usePref("tampilan", ["nyaman", "ringkas"] as const);
-  const wide = useMedia("(min-width: 901px)");
-  const compact = density === "ringkas" && wide;
   const { ws } = useWorkspace();
-
-  const [tab, setTab] = useState<Tab>("kontrol");
+  const place = usePlace();
+  const [mode, setMode] = usePref("tampilan", ["tabel", "papan"] as const);
+  const [length, setLength] = usePref("daftar", ["ringkas", "semua"] as const);
   const [query, setQuery] = useState("");
-  const [filter, setFilter] = useState<StatusGroup | "junior" | "">("");
+  const [state, setState] = useState<ControlState | "junior" | "">("");
+  const [session, setSession] = useState("");
   const [label, setLabel] = useState("");
-  const [grouping, setGrouping] = useState<Grouping>("sesi");
-  const [sessions, setSessions] = usePref("sesi", ["satu", "semua"] as const);
-  const [toggled, setToggled] = useState<Record<string, boolean>>({});
-  const [openId, setOpenId] = useState<string | null>(null);
-  const [findingId, setFindingId] = useState<string | null>(null);
-  const [profileOpen, setProfileOpen] = useState(false);
   const [hideVerdict, setHideVerdict] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
   const [packOpen, setPackOpen] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [exportError, setExportError] = useState<string | null>(null);
 
-  const { views } = data;
-  const suggestion = nextControl(views, role);
+  const tab: Tab = place.tab === "bukti" || place.tab === "temuan" ? place.tab : "kontrol";
+  const { open } = place;
+  const control = tab === "kontrol" ? views.find((v) => v.control.id === open) : undefined;
+  const finding = tab === "temuan" ? views.find((v) => v.control.id === open && audit.findings[open]) : undefined;
+  const document = tab === "bukti" && open && views.some((v) => v.control.evidence.includes(open)) ? open : undefined;
+  const openControl = (id: string) => place.go({ tab: null, open: id });
+  const openFinding = (id: string) => place.go({ tab: "temuan", open: id });
+
   const problem = profileProblems(library, audit)[0];
+  const locked = !!problem || !!audit.release.issued;
   const names = new Map(library.evidence.map((e) => [e.code, e.name]));
+  const codes = requestedEvidence(views.map((v) => v.control));
+  const plan = controlPlan(views, role, { highRisk: audit.highRisk, evidence: ctx.evidence });
+  const today = jakartaDate(new Date());
 
   const q = query.trim().toLowerCase();
-  const shown = views.filter(({ control: c, group, work }) =>
-    (!filter || (filter === "junior" ? !!work.handover : group === filter)) && (!label || c.label === label) &&
-    (!q || [c.id, c.title, c.legal_basis, ...c.evidence.map((e) => names.get(e))].join(" ").toLowerCase().includes(q)));
-  const groupOf = (v: ControlView) =>
-    grouping === "sesi" ? library.sessions.find((s) => s.id === v.control.session)!.name
-    : grouping === "status" ? v.group
-    : v.control.legal_basis.split(/ Pasal| butir|;/)[0];
-  const groups = new Map<string, ControlView[]>();
-  for (const v of shown) groups.set(groupOf(v), [...(groups.get(groupOf(v)) ?? []), v]);
-  const order = [...groups.values()].flat();
-  // The guided view opens the session with the next control. The compact view, a search and a filter open everything.
-  const everything = compact || !!(q || filter || label);
-  const startsOpen = everything || sessions === "semua";
-  const nextGroup = [...groups].find(([, list]) => list.some((v) => v.control.id === suggestion?.id))?.[0] ?? [...groups.keys()][0];
-  const [firstGroup] = useState(nextGroup);
-  const isOpen = (name: string) => toggled[name] ?? (startsOpen || name === firstGroup || name === nextGroup);
-  const allOpen = groups.size > 0 && [...groups.keys()].every(isOpen);
+  const has = (...texts: string[]) => !q || texts.join(" ").toLowerCase().includes(q);
+  const filtered = tab === "kontrol" && !!(state || session || label);
+  const group = (items: (Item & { column: Column })[], empty: ItemGroup["empty"]): ItemGroup[] =>
+    COLUMNS(role).map(([key, title]) => ({ key, title, items: items.filter((i) => i.column === key), empty: key === "todo" && !q && !filtered ? empty : undefined }));
 
-  const codes = requestedEvidence(data.views.map((v) => v.control));
-  const accepted = codes.filter((c) => isSah(evidenceOf(ctx.evidence, c))).length;
-  const all = counts(views);
+  const shown = plan.filter(({ view: { control: c, work }, state: s }) =>
+    (!state || (state === "junior" ? !!work.handover : s === state)) && (!session || c.session === Number(session)) && (!label || c.label === label) &&
+    has(c.id, c.title, c.legal_basis, ...c.evidence.map((e) => names.get(e)!)));
+  const unrequested = codes.some((c) => !evidenceOf(ctx.evidence, c).requested);
+  const groups =
+    tab === "bukti" ? group(documentPlan(codes, ctx.evidence, today).filter((d) => has(d.code, names.get(d.code)!)).map((d) => ({
+      key: d.code, id: d.code, title: names.get(d.code)!, column: d.column, tone: DOCUMENT_TONE[d.state], word: d.due ? `${d.state}, ${formatDay(d.due)}` : d.state,
+    })), "Tidak ada dokumen yang perlu dicek.")
+    : tab === "temuan" ? group(findingPlan(audit, views, role).filter(({ view: { control: c } }) => has(c.id, c.title, audit.findings[c.id].condition, audit.findings[c.id].pic)).map((f) => ({
+      key: f.view.control.id, id: f.view.control.id, title: f.view.control.title, column: f.column, tone: FINDING_STATE_TONE[f.state], word: f.state, note: f.level ? LEVEL_WORD[f.level] : "",
+    })), "Tidak ada temuan yang perlu Anda kerjakan.")
+    : group(shown.map(({ view: { control: c, work }, column, state: s, due }) => ({
+      key: c.id, id: c.id, title: c.title, hint: c.legal_basis, column, tone: CONTROL_TONE[s], word: due && s === "Menunggu klien" ? `${s}, ${formatDay(due)}` : s,
+      note: work.verdict && !hideVerdict ? work.verdict : audit.highRisk[c.id] ? "Risiko tinggi" : "",
+    })), role === "Konsultan" || role === "Junior"
+      ? <>Belum ada yang bisa dicek. {unrequested && <button type="button" className="link" onClick={() => place.go({ tab: "bukti", open: null })}>Minta Dokumen ke Klien</button>}</>
+      : "Tidak ada yang perlu ditinjau.");
+  const found = groups.some((g) => g.items.length);
+
+  const approved = views.filter((v) => v.group === "Lengkap").length;
+  const withLead = views.filter((v) => v.group === "Menunggu Lead").length;
   const linked = Object.values(ws.audits).filter((a) => a.engagementId === audit.engagementId && a.id !== audit.id);
-
-  // The compact view always shows a control beside the list.
-  const current = views.find((v) => v.control.id === openId) ?? (compact ? (views.find((v) => v.control.id === suggestion?.id) ?? views[0]) : undefined);
-  const step = (direction: 1 | -1) => {
-    const list = order.length ? order : views;
-    const at = list.findIndex((v) => v.control.id === current?.control.id);
-    const target = list[Math.min(list.length - 1, Math.max(0, at + direction))];
-    if (target) setOpenId(target.control.id);
-  };
-  const done = () => {
-    const list = order.some((v) => v.control.id === current?.control.id) ? order : views;
-    const at = list.findIndex((v) => v.control.id === current?.control.id);
-    const open = (v: ControlView) => v.control.id !== current?.control.id && (role === "Lead" ? v.group === "Menunggu Lead" : !isFinished(v.group) && !v.work.later && (role === "Junior" || !v.work.handover));
-    setOpenId([...list.slice(at + 1), ...list.slice(0, Math.max(0, at))].find(open)?.control.id ?? null);
-  };
-  const panel = current && <ControlPanel data={data} view={current} role={role} hideVerdict={hideVerdict} onStep={step} onDone={done} onFinding={() => setFindingId(current.control.id)} onClose={compact ? undefined : () => setOpenId(null)} />;
-  const exportButton = data.views.length > 0 && (
-    <button type="button" className="pill" disabled={exporting} title="Unduh daftar periksa, detail, dan status. File internal, jangan dikirim ke klien."
-      onClick={() => { setExporting(true); void downloadChecklist(data, TEAM[role]).then((m) => { setExportError(m); setExporting(false); }); }}>{exporting ? "Menyiapkan…" : "Ekspor Excel"}</button>
-  );
-  const filters = (
-    <>
-      <select aria-label="Kelompokkan" value={grouping} onChange={(e) => setGrouping(e.target.value as Grouping)}>
-        <option value="sesi">Per sesi</option><option value="aturan">Per aturan</option><option value="status">Per status</option>
-      </select>
-      <select aria-label="Status" value={filter} onChange={(e) => setFilter(e.target.value as typeof filter)}>
-        <option value="">Semua status ({views.length})</option>
-        {FILTERS.map((f) => <option key={f} value={f}>{f} ({views.filter((v) => v.group === f).length})</option>)}
-        <option value="junior">Tugas junior ({views.filter((v) => v.work.handover).length})</option>
-      </select>
-      <select aria-label="Label" value={label} onChange={(e) => setLabel(e.target.value)}>
-        <option value="">Semua label</option>{LABELS.map((l) => <option key={l}>{l}</option>)}
-      </select>
-      <button type="button" className="pill" aria-pressed={hideVerdict} onClick={() => setHideVerdict(!hideVerdict)}>Sembunyikan Putusan</button>
-    </>
-  );
-  const active = [filter, label, hideVerdict, grouping !== "sesi"].filter(Boolean).length;
-  const downloads = <>{exportButton}<button type="button" className="pill" onClick={() => setPackOpen(true)}>Bahan Laporan</button></>;
-  const findings = views.filter((v) => audit.findings[v.control.id]);
+  const active = [state, session, label, hideVerdict].filter(Boolean).length;
   const waiting = leadQueue(audit, views).total;
-  const finding = views.find((v) => v.control.id === findingId);
+
+  const step = (direction: 1 | -1) => {
+    const at = shown.findIndex((c) => c.view.control.id === open);
+    const target = shown[Math.min(shown.length - 1, Math.max(0, at + direction))];
+    if (target) openControl(target.view.control.id);
+  };
+  // The plan still shows the control where it was, so the next one is the next line of the same column.
+  const done = () => {
+    const mine = shown.filter((c) => c.column === "todo" && c.state !== "Nanti");
+    const at = mine.findIndex((c) => c.view.control.id === open);
+    const next = mine[at + 1] ?? mine.find((c) => c.view.control.id !== open);
+    if (next) openControl(next.view.control.id);
+    else place.close();
+  };
+  const panel =
+    control ? <ControlPanel data={data} view={control} role={role} hideVerdict={hideVerdict} onStep={step} onDone={done} onClose={place.close} onFinding={() => openFinding(control.control.id)} />
+    : finding ? <FindingPanel key={open} data={data} view={finding} finding={audit.findings[finding.control.id]} role={role} onClose={place.close} onControl={() => openControl(finding.control.id)} onNext={openFinding} />
+    : document ? <DocumentPanel key={document} data={data} code={document} role={role} locked={locked} onClose={place.close} onControl={openControl} />
+    : null;
 
   return (
-    <div className={compact ? "page compact" : "page"}>
-      <Header title={audit.profile.nama || "Audit Baru"} subtitle={[audit.profile.jenis, audit.profile.peran].filter(Boolean).join(" · ")} data={data}>
-        {compact && <span className="small"><b>{all.finished} dari {all.total} selesai</b> <span className="muted">· {all.approved} disetujui Lead · bukti {accepted} dari {codes.length}</span></span>}
-        {wide && (
-          <span className="switch" role="group" aria-label="Tampilan">
-            <button type="button" aria-pressed={density === "nyaman"} onClick={() => setDensity("nyaman")}>Nyaman</button>
-            <button type="button" aria-pressed={density === "ringkas"} onClick={() => setDensity("ringkas")}>Ringkas</button>
-          </span>
-        )}
-        {role === "Lead" && <Link className="pill" href={`/audit/lead?id=${audit.id}`}>Antrean Lead ({waiting})</Link>}
-        {linked.map((a) => <Link key={a.id} className="pill" href={`/audit?id=${a.id}`}>Audit {a.profile.peran || "peran lain"}</Link>)}
-      </Header>
-
-      <main>
-        {exportError && <p className="error" role="alert">{exportError}</p>}
-        {audit.release.issued && <p className="alert info"><b>Laporan sudah terbit.</b> Isi audit terkunci. Tindak lanjut temuan masih bisa dicatat.</p>}
-        {problem && (
-          <div className={`alert row ${problem.stop ? "danger" : "warning"}`}>
-            <span className="grow"><b>Pengujian terkunci.</b> {problem.message}</span>
-            <button type="button" className="btn small" onClick={() => setProfileOpen(true)}>Buka Profil</button>
-          </div>
-        )}
-
-        {!compact && (
-          <section className="card pad overview" aria-label="Kemajuan">
-            <div className="grow">
-              <h2>{all.finished} dari {all.total} kontrol selesai</h2>
-              <p className="muted">{all.approved} disetujui Lead, {all.finished - all.approved} menunggu Lead</p>
-              <Bar {...all} />
+    <div className="page board-page" data-panel={!!panel || undefined}>
+      {/* On a phone the panel covers the list, so the list must not take the focus. */}
+      <div inert={!!panel && !place.wide}>
+        <Header title={audit.profile.nama || "Audit Baru"} subtitle={[audit.profile.jenis, audit.profile.peran].filter(Boolean).join(" · ")} data={data}>
+          {views.length > 0 && <div className="overview small" role="group" aria-label="Kemajuan"><span><b>{approved} dari {views.length} disetujui</b>{withLead > 0 && <span className="muted">, {withLead} menunggu Lead</span>}</span><Bar approved={approved} finished={approved + withLead} total={views.length} /></div>}
+          {role === "Lead" && <Link className="pill" href={`/audit/lead?id=${audit.id}`}>Antrean Lead ({waiting})</Link>}
+          {linked.map((a) => <Link key={a.id} className="pill" href={`/audit?id=${a.id}`}>Audit {a.profile.peran || "peran lain"}</Link>)}
+        </Header>
+        <main>
+          <StageNav data={data} tab={tab} onTab={(t) => { place.go({ tab: t === "kontrol" ? null : t, open: null }); setQuery(""); }} onProfile={() => setProfileOpen(true)} />
+          {exportError && <p className="error" role="alert">{exportError}</p>}
+          {audit.release.issued && <p className="alert info"><b>Laporan sudah terbit.</b> Isi audit terkunci. Tindak lanjut temuan masih bisa dicatat.</p>}
+          {problem && (
+            <div className={`alert row ${problem.stop ? "danger" : "warning"}`}>
+              <span className="grow"><b>Pengujian terkunci.</b> {problem.message}</span>
+              <button type="button" className="btn small" onClick={() => setProfileOpen(true)}>Buka Profil</button>
             </div>
-            {!problem && <NextStepButton data={data} role={role} onControl={setOpenId} onFinding={setFindingId} />}
-          </section>
-        )}
+          )}
 
-        <StageNav data={data} tab={tab} onTab={(t) => { setTab(t); setQuery(""); }} onProfile={() => setProfileOpen(true)} />
-
-        {compact && <div className="tiles">
-          {library.sessions.map((s) => {
-            const list = views.filter((v) => v.control.session === s.id);
-            const c = counts(list);
-            return (
-              <section key={s.id} aria-label={s.name}>
-                <b>{s.name}</b> <span className="muted">{c.finished} dari {c.total}</span>
-                <div>
-                  {list.map((v) => (
-                    <button key={v.control.id} type="button" className={STATUS_TONE[v.group]} aria-current={v.control.id === current?.control.id || undefined}
-                      title={`${v.control.title} (${v.group})`} aria-label={`${v.control.id}, ${v.group}`} onClick={() => setOpenId(v.control.id)}>{v.control.id}{STATUS_MARK[v.group]}</button>
-                  ))}
-                </div>
-              </section>
-            );
-          })}
-        </div>}
-
-        <div className="split">
-          <div className="list-side">
-            <div className="tools" role="search">
-              <input type="search" placeholder={{ kontrol: "Cari pasal atau kontrol", bukti: "Cari dokumen", temuan: "Cari temuan" }[tab]} aria-label="Cari" value={query} onChange={(e) => setQuery(e.target.value)} />
-              {tab === "kontrol" && (compact ? filters : <Menu label={active ? `Filter (${active})` : "Filter"} active={active > 0}>{filters}</Menu>)}
-              {tab === "kontrol" && !everything && groups.size > 1 && <button type="button" className="pill" onClick={() => { setSessions(allOpen ? "satu" : "semua"); setToggled(allOpen ? Object.fromEntries([...groups.keys()].map((g) => [g, false])) : {}); }}>{allOpen ? "Tutup Semua" : "Buka Semua"}</button>}
-              {views.length > 0 && (compact ? downloads : <Menu label="Unduh">{downloads}</Menu>)}
-            </div>
-            <div className="list">
-              {tab === "bukti" ? <EvidenceList data={data} codes={codes} query={q} role={role} locked={!!problem || !!audit.release.issued} onOpen={setOpenId} />
-                : tab === "temuan" ? <FindingList data={data} views={findings} query={q} onOpen={setFindingId} />
-                : [...groups].map(([name, list]) => {
-                  const isClosed = !isOpen(name);
-                  return (
-                    <section className="card group" key={name} id={`grup-${name}`}>
-                      <h2><button type="button" aria-expanded={!isClosed} onClick={() => setToggled({ ...toggled, [name]: isClosed })}>
-                        <span>{name}</span><span className="muted normal">{counts(list).finished} dari {list.length} selesai</span><span className="muted normal end">{isClosed ? "Buka ▾" : "Tutup ▴"}</span>
-                      </button></h2>
-                      {!isClosed && list.map((v) => <Row key={v.control.id} view={v} selected={compact && v.control.id === current?.control.id} hideVerdict={hideVerdict} onOpen={() => setOpenId(v.control.id)} />)}
-                    </section>
-                  );
-                })}
-              {tab === "kontrol" && !order.length && <p className="card pad muted">{views.length ? "Tidak ada kontrol yang cocok." : "Belum ada kontrol."}</p>}
+          <div className="tools">
+            {!problem && <NextStepButton data={data} role={role} onControl={openControl} onFinding={openFinding} />}
+            <div className="row tight end" role="search">
+              <span className="switch" role="group" aria-label="Tampilan">
+                <button type="button" aria-pressed={mode === "tabel"} onClick={() => setMode("tabel")}>Tabel</button>
+                <button type="button" aria-pressed={mode === "papan"} onClick={() => setMode("papan")}>Papan</button>
+              </span>
+              <input type="search" placeholder={SEARCH[tab]} aria-label="Cari" value={query} onChange={(e) => setQuery(e.target.value)} />
+              {tab === "kontrol" && (
+                <Menu label={active ? `Filter (${active})` : "Filter"} active={active > 0}>
+                  <select aria-label="Status" value={state} onChange={(e) => setState(e.target.value as typeof state)}>
+                    <option value="">Semua status ({views.length})</option>
+                    {[...new Set(plan.map((c) => c.state))].map((s) => <option key={s} value={s}>{s} ({plan.filter((c) => c.state === s).length})</option>)}
+                    <option value="junior">Tugas junior ({views.filter((v) => v.work.handover).length})</option>
+                  </select>
+                  <select aria-label="Sesi" value={session} onChange={(e) => setSession(e.target.value)}>
+                    <option value="">Semua sesi rapat</option>{library.sessions.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+                  </select>
+                  <select aria-label="Label" value={label} onChange={(e) => setLabel(e.target.value)}>
+                    <option value="">Semua label</option>{LABELS.map((l) => <option key={l}>{l}</option>)}
+                  </select>
+                  <button type="button" className="pill" aria-pressed={hideVerdict} onClick={() => setHideVerdict(!hideVerdict)}>Sembunyikan Putusan</button>
+                </Menu>
+              )}
+              <button type="button" className="pill" onClick={() => setLength(length === "semua" ? "ringkas" : "semua")}>{length === "semua" ? "Ringkas Daftar" : "Buka Semua"}</button>
+              {views.length > 0 && (
+                <Menu label="Unduh">
+                  <button type="button" className="pill" disabled={exporting} title="Unduh daftar periksa, detail, dan status. File internal, jangan dikirim ke klien."
+                    onClick={() => { setExporting(true); void downloadChecklist(data, TEAM[role]).then((m) => { setExportError(m); setExporting(false); }); }}>{exporting ? "Menyiapkan…" : "Ekspor Excel"}</button>
+                  <button type="button" className="pill" onClick={() => setPackOpen(true)}>Bahan Laporan</button>
+                </Menu>
+              )}
             </div>
           </div>
-          {compact && <aside className="card side" aria-label="Detail kontrol">{panel}</aside>}
-        </div>
-      </main>
 
-      {!compact && panel && <Dialog labelledBy="panel-title" onClose={() => setOpenId(null)}>{panel}</Dialog>}
-      {finding && <FindingDialog data={data} view={finding} role={role} onClose={() => setFindingId(null)} onControl={() => { setFindingId(null); setOpenId(finding.control.id); }} onNext={setFindingId} />}
+          {tab === "bukti" && can(role, "requestEvidence") && <Requests data={data} codes={codes} locked={locked} />}
+          {tab === "temuan" && !Object.keys(audit.findings).length ? <p className="empty muted">Belum ada temuan. Putusan Memenuhi sebagian atau Tidak memenuhi membuat draf temuan otomatis.</p>
+            : !found && (q || filtered) ? <p className="empty muted">{{ kontrol: "Tidak ada kontrol yang cocok.", bukti: "Tidak ada dokumen yang cocok.", temuan: "Tidak ada temuan yang cocok." }[tab]}</p>
+            : !views.length ? <p className="empty muted">Belum ada kontrol. Isi Profil Audit dulu.</p>
+            : <WorkView key={`${tab}-${length}-${!!q || filtered}`} mode={mode} groups={groups} open={open} everything={length === "semua" || !!q || filtered} onOpen={(key) => place.go({ open: key })} />}
+        </main>
+      </div>
+
+      {panel && <SidePanel labelledBy={finding ? "finding-title" : document ? "document-title" : "panel-title"} subject={`${tab}-${open}`} onClose={place.close}>{panel}</SidePanel>}
       {packOpen && <ReportPackDialog data={data} onClose={() => setPackOpen(false)} />}
       {profileOpen && (
         <Dialog labelledBy="profile-title" onClose={() => setProfileOpen(false)}>
-          <div className="panel-head row nowrap"><h2 className="grow" id="profile-title">Profil Audit</h2><button type="button" className="icon" aria-label="Tutup" onClick={() => setProfileOpen(false)}>✕</button></div>
-          <div className="panel-body canvas"><ProfileForm data={data} role={role} /></div>
+          <div className="panel-head row nowrap"><h2 className="grow" id="profile-title">Profil Audit</h2><button type="button" className="link quiet" onClick={() => setProfileOpen(false)}>Tutup</button></div>
+          <div className="panel-body"><ProfileForm data={data} role={role} /></div>
         </Dialog>
       )}
     </div>
   );
 }
 
-function Row({ view: { control, group, work, sahCount }, selected, hideVerdict, onOpen }: { view: ControlView; selected: boolean; hideVerdict: boolean; onOpen: () => void }) {
-  return (
-    <button type="button" className="item" aria-current={selected || undefined} title={`${control.title} (${control.legal_basis})`} onClick={onOpen}>
-      <span className="muted">{control.id}</span>
-      <span className="item-text"><b>{control.title}</b><span className="muted small">{control.legal_basis}</span></span>
-      <span className="muted small wide-only">Bukti {sahCount}/{control.evidence.length}</span>
-      <span className="wide-only">{!hideVerdict && work.verdict && <Badge tone={VERDICT_TONE[work.verdict]}>{work.verdict}</Badge>}</span>
-      <span><Badge tone={STATUS_TONE[group]}>{group}</Badge>{work.later && <span className="muted small"> Nanti</span>}{work.handover && <span className="muted small"> Junior</span>}</span>
-    </button>
-  );
-}
-
-function FindingList({ data: { audit }, views, query, onOpen }: { data: AuditData; views: ControlView[]; query: string; onOpen: (id: string) => void }) {
-  const shown = views.filter(({ control: c }) => !query || `${c.id} ${c.title} ${audit.findings[c.id].condition} ${audit.findings[c.id].pic}`.toLowerCase().includes(query));
-  const released = views.filter((v) => audit.findings[v.control.id].released).length;
-  const closed = views.filter((v) => audit.findings[v.control.id].status === "Closed terverifikasi").length;
-  return (
-    <section className="card group">
-      <div className="pad">
-        <h2>Daftar Temuan</h2>
-        <p className="muted">{views.length ? `${views.length} temuan · ${released} dirilis ke klien · ${closed} ditutup. Draf dibuat otomatis dari kontrol yang gagal.` : "Belum ada temuan. Putusan Memenuhi sebagian atau Tidak memenuhi membuat draf temuan otomatis."}</p>
-      </div>
-      {shown.map((v) => <FindingRow key={v.control.id} view={v} finding={audit.findings[v.control.id]} obsolete={isObsolete(audit, v.control.id)} onOpen={() => onOpen(v.control.id)} />)}
-      {views.length > 0 && !shown.length && <p className="pad muted">Tidak ada temuan yang cocok.</p>}
-    </section>
-  );
-}
-
-function EvidenceList({ data, codes, query, role, locked, onOpen }: { data: AuditData; codes: string[]; query: string; role: Role; locked: boolean; onOpen: (id: string) => void }) {
+/** Asks for documents one session at a time, each with its own deadline, so the client never gets everything at once. */
+function Requests({ data, codes, locked }: { data: AuditData; codes: string[]; locked: boolean }) {
   const { audit, library, ctx, views } = data;
+  const [role] = useRole();
   const [due, setDue] = useState(() => addDays(jakartaDate(new Date()), 7));
+  const [picked, setPicked] = useState("");
   const [message, setMessage] = useState("");
-  const names = new Map(library.evidence.map((e) => [e.code, e.name]));
-  const shown = codes.filter((c) => !query || `${c} ${names.get(c)}`.toLowerCase().includes(query));
-  const waiting = codes.filter((c) => !evidenceOf(ctx.evidence, c).requested).length;
-  const editor = can(role, "setEvidence");
+  const batches = unrequestedBySession(ctx, views);
+  const all = batches.flatMap((b) => b.codes);
+  const batch = picked === "all" ? all : (batches.find((b) => String(b.session) === picked) ?? batches[0])?.codes ?? [];
 
-  const request = async () => setMessage((await dispatch(role, { type: "requestEvidence", auditId: audit.id, due })) ?? "Permintaan dicatat. Salin daftarnya untuk dikirim ke klien.");
+  const request = async () => {
+    const error = await dispatch(role, { type: "requestEvidence", auditId: audit.id, due, codes: batch });
+    setMessage(error ?? `${batch.length} permintaan dicatat, batas ${formatDate(due)}. Salin daftarnya untuk klien.`);
+    // The next session usually gets a later date.
+    if (!error) { setPicked(""); setDue(addDays(due, 7)); }
+  };
   const copy = async () => {
-    const text = codes.filter((c) => !isSah(evidenceOf(ctx.evidence, c))).map((c, i) => {
-      const e = evidenceOf(ctx.evidence, c);
-      return `${i + 1}. ${names.get(c)}${e.due ? ` (batas ${formatDate(e.due)})` : ""}`;
-    }).join("\n");
+    const open = codes.filter((c) => evidenceOf(ctx.evidence, c).requested && !isSah(evidenceOf(ctx.evidence, c))).sort((a, b) => (evidenceOf(ctx.evidence, a).due || "9").localeCompare(evidenceOf(ctx.evidence, b).due || "9"));
+    const text = open.map((c, i) => { const e = evidenceOf(ctx.evidence, c); return `${i + 1}. ${library.evidence.find((x) => x.code === c)!.name}${e.due ? ` (batas ${formatDate(e.due)})` : ""}`; }).join("\n");
     try {
       await navigator.clipboard.writeText(text);
-      setMessage("Daftar disalin.");
+      setMessage(open.length ? "Daftar disalin." : "Belum ada dokumen yang diminta.");
     } catch {
       setMessage("Browser tidak mengizinkan penyalinan.");
     }
   };
 
   return (
-    <section className="card group">
-      <div className="pad">
-        <h2>Daftar Bukti</h2>
-        <p className="muted">{codes.length} dokumen. Setiap dokumen diminta satu kali, walau dipakai banyak kontrol.</p>
-        {editor && (
-          <div className="row">
-            {waiting > 0 && (
-              <>
-                <label className="field inline"><span>Batas</span><input type="date" value={due} onChange={(e) => setDue(e.target.value)} /></label>
-                <button type="button" className="btn small" disabled={locked} onClick={() => void request()}>Catat {waiting} Permintaan</button>
-              </>
-            )}
-            <button type="button" className="btn small" onClick={() => void copy()}>Salin Daftar untuk Klien</button>
-            <span className="muted small" role="status">{message || (locked ? "Permintaan terkunci sampai Lead menyetujui lingkup. Batas waktu sudah bisa disiapkan." : "Belum ada email otomatis.")}</span>
-          </div>
-        )}
+    <div className="requests row">
+      {all.length > 0 && (
+        <>
+          <label className="field inline"><span>Minta dokumen</span>
+            <select value={picked || String(batches[0].session)} onChange={(e) => setPicked(e.target.value)}>
+              {batches.map((b) => <option key={b.session} value={b.session}>{library.sessions.find((s) => s.id === b.session)!.name} ({b.codes.length})</option>)}
+              <option value="all">Semua ({all.length})</option>
+            </select>
+          </label>
+          <label className="field inline"><span>Batas</span><input type="date" value={due} onChange={(e) => setDue(e.target.value)} /></label>
+          <button type="button" className="btn small" disabled={locked} onClick={() => void request()}>Catat {batch.length} Permintaan</button>
+        </>
+      )}
+      <button type="button" className="link" onClick={() => void copy()}>Salin Daftar untuk Klien</button>
+      <span className="muted small" role="status">{message || (locked && all.length ? "Terkunci sampai Lead menyetujui lingkup." : all.length ? "Aplikasi belum mengirim email. Salin daftarnya, lalu kirim sendiri." : "")}</span>
+    </div>
+  );
+}
+
+function DocumentPanel({ data, code, role, locked, onClose, onControl }: { data: AuditData; code: string; role: Role; locked: boolean; onClose: () => void; onControl: (id: string) => void }) {
+  const { audit, library, ctx, views } = data;
+  const record = evidenceOf(ctx.evidence, code);
+  const editor = can(role, "setEvidence");
+  return (
+    <>
+      <PanelHead id="document-title" title={library.evidence.find((e) => e.code === code)!.name} onClose={onClose} meta={<><span>{code}</span><span>{record.requested ? `Diminta ${formatDate(record.requested.at)}` : "Belum diminta"}</span></>} />
+      <div className="panel-body">
+        <EvidenceRow data={data} code={code} role={role} editable={editor && !locked} titled={false} />
+        {editor && <AutoField label="Batas waktu" type="date" value={record.due} disabled={!!audit.release.issued} save={(value) => dispatch(role, { type: "setEvidence", auditId: audit.id, code, patch: { due: value } })} />}
+        <section className="question" aria-labelledby="used"><h3 id="used">Dipakai di</h3>
+          <ul className="plain">{views.filter((v) => v.control.evidence.includes(code)).map((v) => <li key={v.control.id}><button type="button" className="link" onClick={() => onControl(v.control.id)}>{v.control.id} {v.control.title}</button></li>)}</ul>
+        </section>
       </div>
-      {shown.map((code) => {
-        const record = evidenceOf(ctx.evidence, code);
-        const users = views.filter((v) => v.control.evidence.includes(code));
-        const editable = !locked && editor;
-        return (
-          <div className="document" key={code}>
-            <EvidenceRow data={data} code={code} role={role} editable={editable} />
-            <div className="row tight small">
-              {editor && <AutoField className="inline" label="Batas" type="date" value={record.due} save={(value) => dispatch(role, { type: "setEvidence", auditId: audit.id, code, patch: { due: value } })} />}
-              <span className="muted">Dipakai di</span>
-              {users.map((v) => <button key={v.control.id} type="button" className="link" title={v.control.title} onClick={() => onOpen(v.control.id)}>{v.control.id}</button>)}
-            </div>
-          </div>
-        );
-      })}
-      {!shown.length && <p className="pad muted">Tidak ada dokumen yang cocok.</p>}
-    </section>
+    </>
   );
 }

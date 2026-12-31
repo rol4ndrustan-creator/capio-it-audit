@@ -14,7 +14,7 @@
     "check": "npm run typecheck && npm run lint && npm test && npm run build && npm run e2e"
   },
   "dependencies": {
-    "@fontsource-variable/plus-jakarta-sans": "^6.0.1",
+    "@fontsource-variable/inter": "^6.0.2",
     "idb": "^8.0.4",
     "next": "^16.5.3",
     "react": "^19.3.1",

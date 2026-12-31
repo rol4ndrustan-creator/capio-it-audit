@@ -1,4 +1,4 @@
-import { activeControls, addDays, jakartaDate, requestedEvidence, type Action, type Role } from "@/audit-engine";
+import { activeControls, addDays, jakartaDate, requestedEvidence, type Action, type Control, type Role } from "@/audit-engine";
 import { currentLibrary } from "@/library";
 
 /** Fictional people for the demo. Real sign-in comes in phase 3. */
@@ -26,6 +26,12 @@ export const approveScope = (auditId: string, today: string): [Role, Action][] =
   ["Lead", { type: "setProfile", auditId, key: "tglreg", value: today }],
 ];
 
+/** Asks for the documents one session at a time, a week apart. */
+export function requestBySession(auditId: string, controls: Control[], today: string): [Role, Action][] {
+  const sessions = [...new Set(controls.map((c) => c.session))].sort((a, b) => a - b);
+  return sessions.map((s, i) => ["Konsultan", { type: "requestEvidence", auditId, due: addDays(today, 7 * (i + 1)), codes: requestedEvidence(controls.filter((c) => c.session === s)) }]);
+}
+
 /** Steps that build a fictional audit with an approved scope and part of the evidence received. */
 export function demoSteps(kind: keyof typeof DEMOS, auditId: string, now = new Date()): [Role, Action][] {
   const today = jakartaDate(now);
@@ -34,7 +40,7 @@ export function demoSteps(kind: keyof typeof DEMOS, auditId: string, now = new D
   return [
     ["Konsultan", { type: "createAudit", auditId, profile }],
     ...approveScope(auditId, today),
-    ["Konsultan", { type: "requestEvidence", auditId, due: addDays(today, 14) }],
+    ...requestBySession(auditId, activeControls(currentLibrary, { profile, leadScope: {} }), today),
     ...evidence.slice(0, Math.ceil(evidence.length / 2)).map((code): [Role, Action] => [
       "Konsultan", { type: "setEvidence", auditId, code, patch: { link: `https://contoh.example/${code}` } },
     ]),

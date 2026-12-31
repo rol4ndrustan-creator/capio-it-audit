@@ -15,7 +15,9 @@ Two materials, in Bahasa Indonesia, for people at Capio who run IT audits.
 
 Why the guide is separate: 274 controls do not fit in slides. Slides teach the method with a few worked examples. The guide answers "how do I fill in E07?".
 
-The owner asked for something that looks and feels like Capio's company profile.
+Look: Capio Blue (`docs/capio-blue.md`), with the logo and mascots in `public/mascots/`, so the training matches the app. The owner decided it does not need to match the company profile.
+
+Do not change the app and do not push to `main`: that publishes the website. Save the training in `docs/training/` on your own branch, unless the owner wants it kept out of this public repository.
 
 ## 2. Ask the owner first
 
@@ -23,11 +25,10 @@ Ask these before building, one at a time, with your recommendation:
 
 1. **Who may see it?** This repository and its website are public. Recommended: keep the finished training out of the public website until the owner decides.
 2. **Which file format comes first?** Recommended: PPTX for material A, because people will present and edit it. HTML for material B, because the control guide needs search.
-3. **Which look?** Ask for the current company profile file. Show one sample slide in that style before making the rest. The other choice is Capio Blue, in `docs/capio-blue.md`.
-4. **Who is the Lead that checks the content?** Nothing here has been checked by a Lead yet.
-5. **Does Capio have its own kick-off agenda, request letter or NDA steps?** They are not in this repository. See section 6.
+3. **Who is the Lead that checks the content?** Nothing here has been checked by a Lead yet.
+4. **Does Capio have its own kick-off agenda, request letter or NDA steps?** They are not in this repository. See section 6.
 
-Show an outline and get approval before making slides.
+Show an outline and get approval before making slides. Then show one sample slide before making the rest.
 
 ## 3. Files
 
@@ -70,7 +71,7 @@ App: https://rol4ndrustan-creator.github.io/capio-it-audit/ . Open "Data untuk U
 2. **Say what is a draft.** `why`, `contains`, `example`, `draft_samples` and `terms` are marked "Draf, belum dicek Lead". Keep that mark until a Lead has checked them. Terms with `check: true` were not compared with the official text.
 3. **Never say that an audit guarantees acceptance by a regulator.** Show `known_gaps` where an audit type is explained.
 4. **The sample sizes are Capio's own proposal,** not a rule from a regulator. The library says so.
-5. **Fictional data only.** Use PT Contoh Pay Indonesia. No client names, not even from the company profile or old reports.
+5. **Fictional data only.** Use PT Contoh Pay Indonesia. No client names, not even from old reports.
 6. **"Memenuhi" is not the goal.** Never praise one verdict over another.
 7. **The app has no login yet.** Trainees must not enter real client data.
 8. Simple Bahasa Indonesia, short sentences, Title Case headings.
@@ -240,4 +241,5 @@ The steps and expected results are in `docs/use-case-test.xlsx`.
 Read docs/training/HANDOFF.md in rol4ndrustan-creator/capio-it-audit, branch claude/zen-bardeen-uaucl1, and follow it.
 Build the two training materials for my consultants, leads and juniors: the audit process, and how to use the app with a guide to every control.
 Ask me the questions in section 2 first, then show me the outline. Do not make slides until I approve it.
+Do not change the app or push to main. Ask me before publishing anything.
 ```
